@@ -10,7 +10,7 @@ namespace GestPro.Data
             if (context.Database.IsSqlite())
             {
                 UpgradeLegacyDatabase(context);
-                context.Database.EnsureCreated();
+                context.Database.Migrate();
             }
             else
             {
