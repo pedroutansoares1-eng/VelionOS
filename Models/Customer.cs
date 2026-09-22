@@ -33,5 +33,6 @@ namespace GestPro.Models
 
         public ICollection<Order> Orders { get; set; } = new List<Order>();
         public ICollection<FinancialTransaction> FinancialTransactions { get; set; } = new List<FinancialTransaction>();
+        public ICollection<NotaFiscal> NotasFiscais { get; set; } = new List<NotaFiscal>();
     }
 }

@@ -59,6 +59,40 @@ namespace GestPro.Data.Migrations
                     b.ToTable("Customers");
                 });
 
+            modelBuilder.Entity("GestPro.Models.EmailConfirmationToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("EmailConfirmationTokens");
+                });
+
             modelBuilder.Entity("GestPro.Models.FinancialTransaction", b =>
                 {
                     b.Property<int>("Id")
@@ -101,6 +135,80 @@ namespace GestPro.Data.Migrations
                     b.HasIndex("OrderId");
 
                     b.ToTable("FinancialTransactions");
+                });
+
+            modelBuilder.Entity("GestPro.Models.NotaFiscal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CanceladoPorId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ChaveAcesso")
+                        .IsRequired()
+                        .HasMaxLength(44)
+                        .HasColumnType("character varying(44)");
+
+                    b.Property<int>("ClienteId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("DataCancelamento")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DataEmissao")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("JustificativaCancelamento")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PedidoId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Serie")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("ValorCOFINS")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ValorICMS")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ValorIPI")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ValorPIS")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ValorTotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CanceladoPorId");
+
+                    b.HasIndex("ClienteId");
+
+                    b.HasIndex("PedidoId")
+                        .IsUnique();
+
+                    b.HasIndex("Numero", "Serie")
+                        .IsUnique();
+
+                    b.ToTable("NotasFiscais");
                 });
 
             modelBuilder.Entity("GestPro.Models.Order", b =>
@@ -223,6 +331,9 @@ namespace GestPro.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("EmailConfirmado")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -254,7 +365,24 @@ namespace GestPro.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("GestPro.Models.EmailConfirmationToken", b =>
+                {
+                    b.HasOne("GestPro.Models.User", "User")
+                        .WithMany("EmailConfirmationTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("GestPro.Models.FinancialTransaction", b =>
@@ -272,6 +400,32 @@ namespace GestPro.Data.Migrations
                     b.Navigation("Customer");
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("GestPro.Models.NotaFiscal", b =>
+                {
+                    b.HasOne("GestPro.Models.User", "CanceladoPor")
+                        .WithMany("NotasFiscaisCanceladas")
+                        .HasForeignKey("CanceladoPorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("GestPro.Models.Customer", "Cliente")
+                        .WithMany("NotasFiscais")
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GestPro.Models.Order", "Pedido")
+                        .WithOne("NotaFiscal")
+                        .HasForeignKey("GestPro.Models.NotaFiscal", "PedidoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CanceladoPor");
+
+                    b.Navigation("Cliente");
+
+                    b.Navigation("Pedido");
                 });
 
             modelBuilder.Entity("GestPro.Models.Order", b =>
@@ -319,6 +473,8 @@ namespace GestPro.Data.Migrations
                 {
                     b.Navigation("FinancialTransactions");
 
+                    b.Navigation("NotasFiscais");
+
                     b.Navigation("Orders");
                 });
 
@@ -328,11 +484,17 @@ namespace GestPro.Data.Migrations
 
                     b.Navigation("Items");
 
+                    b.Navigation("NotaFiscal");
+
                     b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("GestPro.Models.User", b =>
                 {
+                    b.Navigation("EmailConfirmationTokens");
+
+                    b.Navigation("NotasFiscaisCanceladas");
+
                     b.Navigation("Orders");
                 });
 #pragma warning restore 612, 618

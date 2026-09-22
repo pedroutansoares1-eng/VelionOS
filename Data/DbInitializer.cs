@@ -30,6 +30,7 @@ namespace GestPro.Data
                     Email = "admin@gestpro.com",
                     FullName = "Administrador Geral",
                     Role = "Admin",
+                    EmailConfirmado = true,
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword(adminPassword),
                     CreatedAt = DateTime.UtcNow
                 };
@@ -40,6 +41,7 @@ namespace GestPro.Data
                     Email = "vendedor@gestpro.com",
                     FullName = "Vendedor Operador",
                     Role = "Vendedor",
+                    EmailConfirmado = true,
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword(vendedorPassword),
                     CreatedAt = DateTime.UtcNow
                 };
@@ -186,14 +188,15 @@ namespace GestPro.Data
             var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             using (var reader = command.ExecuteReader())
                 while (reader.Read()) columns.Add(reader.GetString(1));
-            foreach (var column in new[] { "AccessFailedCount", "LockoutEnd", "LockoutEnabled" })
+            foreach (var column in new[] { "AccessFailedCount", "LockoutEnd", "LockoutEnabled", "EmailConfirmado" })
             {
                 if (columns.Contains(column)) continue;
                 command.CommandText = column switch
                 {
                     "AccessFailedCount" => "ALTER TABLE Users ADD COLUMN AccessFailedCount INTEGER NOT NULL DEFAULT 0",
                     "LockoutEnd" => "ALTER TABLE Users ADD COLUMN LockoutEnd TEXT NULL",
-                    _ => "ALTER TABLE Users ADD COLUMN LockoutEnabled INTEGER NOT NULL DEFAULT 1"
+                    "LockoutEnabled" => "ALTER TABLE Users ADD COLUMN LockoutEnabled INTEGER NOT NULL DEFAULT 1",
+                    _ => "ALTER TABLE Users ADD COLUMN EmailConfirmado INTEGER NOT NULL DEFAULT 1"
                 };
                 command.ExecuteNonQuery();
             }

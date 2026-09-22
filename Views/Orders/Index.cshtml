@@ -40,6 +40,7 @@
                 <option value="Pendente" selected="@(ViewBag.CurrentStatus == "Pendente")">Pendente</option>
                 <option value="Em produção" selected="@(ViewBag.CurrentStatus == "Em produção")">Em produção</option>
                 <option value="Pronto" selected="@(ViewBag.CurrentStatus == "Pronto")">Pronto</option>
+                <option value="Concluído" selected="@(ViewBag.CurrentStatus == "Concluído")">Concluído</option>
                 <option value="Entregue" selected="@(ViewBag.CurrentStatus == "Entregue")">Entregue</option>
                 <option value="Cancelado" selected="@(ViewBag.CurrentStatus == "Cancelado")">Cancelado</option>
             </select>
@@ -91,6 +92,7 @@
                             "Pendente" => "bg-warning text-dark",
                             "Em produção" => "bg-info text-white",
                             "Pronto" => "bg-primary",
+                            "Concluído" => "bg-success",
                             "Entregue" => "bg-success",
                             "Cancelado" => "bg-danger",
                             _ => "bg-secondary"

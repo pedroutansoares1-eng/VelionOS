@@ -6,6 +6,7 @@
         "Pendente" => "bg-warning text-dark",
         "Em produção" => "bg-info text-white",
         "Pronto" => "bg-primary",
+        "Concluído" => "bg-success",
         "Entregue" => "bg-success",
         "Cancelado" => "bg-danger",
         _ => "bg-secondary"
@@ -22,6 +23,14 @@
     </div>
     <div class="d-flex gap-2">
         <a href="@Url.Action("ExportOrderPdf", "Reports", new { id = Model.Id })" class="btn btn-outline-danger shadow-sm"><i class="fa-solid fa-file-pdf me-2"></i>Imprimir / PDF</a>
+        @if (Model.Status == "Concluído" && Model.NotaFiscal == null)
+        {
+            <form asp-controller="NotasFiscais" asp-action="Emitir" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="pedidoId" value="@Model.Id" /><button class="btn btn-success shadow-sm"><i class="fa-solid fa-file-invoice me-2"></i>Emitir NF</button></form>
+        }
+        @if (Model.NotaFiscal != null)
+        {
+            <a asp-controller="NotasFiscais" asp-action="Details" asp-route-id="@Model.NotaFiscal.Id" class="btn btn-outline-success">Ver NF</a>
+        }
         <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning shadow-sm"><i class="fa-solid fa-pen me-2"></i>Editar Pedido</a>
         <a href="@Url.Action("Index")" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-2"></i>Voltar</a>
     </div>
@@ -104,6 +113,7 @@
                         <option value="Pendente" selected="@(Model.Status == "Pendente")">Pendente</option>
                         <option value="Em produção" selected="@(Model.Status == "Em produção")">Em produção</option>
                         <option value="Pronto" selected="@(Model.Status == "Pronto")">Pronto</option>
+                        <option value="Concluído" selected="@(Model.Status == "Concluído")">Concluído</option>
                         <option value="Entregue" selected="@(Model.Status == "Entregue")">Entregue</option>
                         <option value="Cancelado" selected="@(Model.Status == "Cancelado")">Cancelado</option>
                     </select>

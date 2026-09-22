@@ -16,6 +16,8 @@ namespace GestPro.Data
         public DbSet<OrderItem> OrderItems { get; set; } = null!;
         public DbSet<Payment> Payments { get; set; } = null!;
         public DbSet<FinancialTransaction> FinancialTransactions { get; set; } = null!;
+        public DbSet<EmailConfirmationToken> EmailConfirmationTokens { get; set; } = null!;
+        public DbSet<NotaFiscal> NotasFiscais { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -78,6 +80,24 @@ namespace GestPro.Data
                 .WithMany(c => c.FinancialTransactions)
                 .HasForeignKey(t => t.CustomerId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+            modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
+            modelBuilder.Entity<EmailConfirmationToken>().HasIndex(t => t.TokenHash).IsUnique();
+            modelBuilder.Entity<EmailConfirmationToken>()
+                .HasOne(t => t.User).WithMany(u => u.EmailConfirmationTokens)
+                .HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<NotaFiscal>().HasIndex(n => new { n.Numero, n.Serie }).IsUnique();
+            modelBuilder.Entity<NotaFiscal>().HasIndex(n => n.PedidoId).IsUnique();
+            modelBuilder.Entity<NotaFiscal>()
+                .HasOne(n => n.Cliente).WithMany(c => c.NotasFiscais)
+                .HasForeignKey(n => n.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<NotaFiscal>()
+                .HasOne(n => n.Pedido).WithOne(o => o.NotaFiscal)
+                .HasForeignKey<NotaFiscal>(n => n.PedidoId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<NotaFiscal>()
+                .HasOne(n => n.CanceladoPor).WithMany(u => u.NotasFiscaisCanceladas)
+                .HasForeignKey(n => n.CanceladoPorId).OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

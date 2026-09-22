@@ -32,7 +32,10 @@ namespace GestPro.Models
 
         public string? PasswordResetToken { get; set; }
         public DateTime? ResetTokenExpires { get; set; }
+        public bool EmailConfirmado { get; set; }
 
         public ICollection<Order> Orders { get; set; } = new List<Order>();
+        public ICollection<EmailConfirmationToken> EmailConfirmationTokens { get; set; } = new List<EmailConfirmationToken>();
+        public ICollection<NotaFiscal> NotasFiscaisCanceladas { get; set; } = new List<NotaFiscal>();
     }
 }

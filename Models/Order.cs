@@ -34,5 +34,6 @@ namespace GestPro.Models
         public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
         public ICollection<Payment> Payments { get; set; } = new List<Payment>();
         public ICollection<FinancialTransaction> FinancialTransactions { get; set; } = new List<FinancialTransaction>();
+        public NotaFiscal? NotaFiscal { get; set; }
     }
 }

@@ -31,8 +31,22 @@ builder.Services.AddRateLimiter(options =>
         limiterOptions.PermitLimit = 30;
         limiterOptions.QueueLimit = 0;
     });
+    options.AddFixedWindowLimiter("register", limiterOptions =>
+    {
+        limiterOptions.Window = TimeSpan.FromMinutes(1);
+        limiterOptions.PermitLimit = 5;
+        limiterOptions.QueueLimit = 0;
+    });
+    options.AddFixedWindowLimiter("resend-confirmation", limiterOptions =>
+    {
+        limiterOptions.Window = TimeSpan.FromMinutes(2);
+        limiterOptions.PermitLimit = 1;
+        limiterOptions.QueueLimit = 0;
+    });
 });
 builder.Services.AddHttpClient<IReceitaService, ReceitaService>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<INotaFiscalEmissorService, NotaFiscalEmissorService>();
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? Environment.GetEnvironmentVariable("DATABASE_URL");
@@ -100,6 +114,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Dashboard}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

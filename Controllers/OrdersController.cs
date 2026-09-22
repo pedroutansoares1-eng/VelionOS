@@ -80,6 +80,7 @@ namespace GestPro.Controllers
                 .Include(o => o.User)
                 .Include(o => o.Items)
                 .Include(o => o.Payments)
+                .Include(o => o.NotaFiscal)
                 .FirstOrDefaultAsync(o => o.Id == id);
 
             if (order == null) return NotFound();
@@ -260,6 +261,12 @@ namespace GestPro.Controllers
                 return Forbid();
             }
 
+            var allowedStatuses = new[] { "Pendente", "Em produção", "Pronto", "Concluído", "Entregue", "Cancelado" };
+            if (!allowedStatuses.Contains(status))
+            {
+                TempData["ErrorMessage"] = "Status de pedido inválido.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
             order.Status = status;
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = $"Status do pedido {order.OrderNumber} alterado para '{status}'.";
