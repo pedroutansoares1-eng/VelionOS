@@ -1,0 +1,175 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using GestPro.Data;
+using GestPro.Models;
+using GestPro.Services;
+
+namespace GestPro.Controllers
+{
+    [Authorize]
+    public class CustomersController : Controller
+    {
+        private readonly AppDbContext _context;
+        private readonly IReceitaService _receita;
+        private readonly ILogger<CustomersController> _logger;
+
+        public CustomersController(AppDbContext context, IReceitaService receita, ILogger<CustomersController> logger)
+        {
+            _context = context;
+            _receita = receita;
+            _logger = logger;
+        }
+
+        public async Task<IActionResult> Index(string? search)
+        {
+            var query = _context.Customers
+                .AsNoTracking()
+                .Include(c => c.Orders)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim().ToLower();
+                query = query.Where(c => c.Name.ToLower().Contains(search) ||
+                                         (c.CpfCnpj != null && c.CpfCnpj.Contains(search)) ||
+                                         (c.Email != null && c.Email.ToLower().Contains(search)) ||
+                                         (c.Phone != null && c.Phone.Contains(search)));
+            }
+
+            ViewBag.Search = search;
+            var customers = await query.OrderByDescending(c => c.CreatedAt).ToListAsync();
+            return View(customers);
+        }
+
+        public async Task<IActionResult> Details(int id)
+        {
+            var customer = await _context.Customers
+                .Include(c => c.Orders)
+                    .ThenInclude(o => o.Items)
+                .Include(c => c.Orders)
+                    .ThenInclude(o => o.User)
+                .Include(c => c.FinancialTransactions)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (customer == null) return NotFound();
+
+            ViewBag.TotalSpent = customer.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.TotalAmount);
+            ViewBag.TotalPaid = customer.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.AmountPaid);
+            ViewBag.BalanceDue = ViewBag.TotalSpent - ViewBag.TotalPaid;
+
+            return View(customer);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CheckAvailability(string? cpfCnpj, string? email, int? id)
+        {
+            var digits = GestPro.Validation.ValidationRules.Digits(cpfCnpj);
+            var normalizedEmail = email?.Trim().ToLower();
+            var query = _context.Customers.Where(c => !id.HasValue || c.Id != id.Value);
+            var documentTaken = !string.IsNullOrWhiteSpace(digits) && await query.AnyAsync(c => c.CpfCnpj != null && GestPro.Validation.ValidationRules.Digits(c.CpfCnpj) == digits);
+            var emailTaken = !string.IsNullOrWhiteSpace(normalizedEmail) && await query.AnyAsync(c => c.Email != null && c.Email.ToLower() == normalizedEmail);
+            return Json(new { documentTaken, emailTaken });
+        }
+
+        [HttpGet]
+        [EnableRateLimiting("document-validation")]
+        public IActionResult ValidarDocumento(string? doc)
+        {
+            var tipo = ValidadorDocumento.DetectarTipo(doc);
+            return Json(new { valido = tipo != null && ValidadorDocumento.Validar(doc), tipo, mensagem = tipo == null ? "Informe 11 dígitos para CPF ou 14 para CNPJ." : "" });
+        }
+
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Customer customer)
+        {
+            customer.Name = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(customer.Name.Trim().ToLower());
+            if (!string.IsNullOrWhiteSpace(customer.CpfCnpj)) customer.CpfCnpj = GestPro.Validation.ValidationRules.Digits(customer.CpfCnpj);
+            if (await _context.Customers.AnyAsync(c => c.CpfCnpj == customer.CpfCnpj && customer.CpfCnpj != null)) ModelState.AddModelError(nameof(customer.CpfCnpj), "Este CPF/CNPJ já está cadastrado.");
+            if (!string.IsNullOrWhiteSpace(customer.Email) && (!ValidadorEmail.FormatoValido(customer.Email) || ValidadorEmail.DominioDescartavel(customer.Email))) ModelState.AddModelError(nameof(customer.Email), "Este e-mail parece não existir — verifique o domínio digitado");
+            ResultadoConsulta? consulta = null;
+            if (ModelState.IsValid && !string.IsNullOrWhiteSpace(customer.CpfCnpj))
+            {
+                consulta = ValidadorDocumento.DetectarTipo(customer.CpfCnpj) == "CPF"
+                    ? await _receita.ConsultarCpfAsync(customer.CpfCnpj)
+                    : await _receita.ConsultarCnpjAsync(customer.CpfCnpj);
+                if (consulta?.Situacao?.Equals("REGULAR", StringComparison.OrdinalIgnoreCase) == true && string.IsNullOrWhiteSpace(customer.Name)) customer.Name = consulta.Nome ?? consulta.RazaoSocial ?? customer.Name;
+                if (consulta?.MensagemErro != null) TempData["WarningMessage"] = consulta.MensagemErro;
+            }
+            if (!string.IsNullOrWhiteSpace(customer.Email) && await _context.Customers.AnyAsync(c => c.Email != null && c.Email.ToLower() == customer.Email.ToLower())) ModelState.AddModelError(nameof(customer.Email), "Este e-mail já está cadastrado.");
+            if (ModelState.IsValid)
+            {
+                customer.CreatedAt = DateTime.Now;
+                _context.Add(customer);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Cliente cadastrado com sucesso!";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(customer);
+        }
+
+        public async Task<IActionResult> Edit(int id)
+        {
+            var customer = await _context.Customers.FindAsync(id);
+            if (customer == null) return NotFound();
+            return View(customer);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Edit(int id, Customer customer)
+        {
+            if (id != customer.Id) return NotFound();
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.Update(customer);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = "Cliente atualizado com sucesso!";
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!CustomerExists(customer.Id)) return NotFound();
+                    else throw;
+                }
+                return RedirectToAction(nameof(Index));
+            }
+            return View(customer);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var customer = await _context.Customers.Include(c => c.Orders).FirstOrDefaultAsync(c => c.Id == id);
+            if (customer == null) return NotFound();
+
+            if (customer.Orders.Any())
+            {
+                TempData["ErrorMessage"] = "Não é possível excluir cliente com histórico de pedidos.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            _context.Customers.Remove(customer);
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Cliente excluído com sucesso!";
+            return RedirectToAction(nameof(Index));
+        }
+
+        private bool CustomerExists(int id)
+        {
+            return _context.Customers.Any(e => e.Id == id);
+        }
+    }
+}

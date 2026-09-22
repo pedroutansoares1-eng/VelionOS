@@ -1,0 +1,229 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using GestPro.Data;
+using GestPro.Models;
+
+namespace GestPro.Controllers
+{
+    [Authorize]
+    public class FinancialController : Controller
+    {
+        private readonly AppDbContext _context;
+
+        public FinancialController(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        // Cash flow overview & transaction list
+        public async Task<IActionResult> Index(string? period, string? type, DateTime? startDate, DateTime? endDate)
+        {
+            var now = DateTime.Now;
+            DateTime start = startDate ?? new DateTime(now.Year, now.Month, 1);
+            DateTime end = endDate ?? now;
+
+            if (!string.IsNullOrEmpty(period))
+            {
+                switch (period.ToLower())
+                {
+                    case "day":
+                    case "dia":
+                        start = now.Date;
+                        end = now.Date.AddDays(1).AddTicks(-1);
+                        break;
+                    case "week":
+                    case "semana":
+                        start = now.Date.AddDays(-(int)now.DayOfWeek);
+                        end = start.AddDays(7).AddTicks(-1);
+                        break;
+                    case "month":
+                    case "mes":
+                        start = new DateTime(now.Year, now.Month, 1);
+                        end = start.AddMonths(1).AddTicks(-1);
+                        break;
+                    case "year":
+                    case "ano":
+                        start = new DateTime(now.Year, 1, 1);
+                        end = new DateTime(now.Year, 12, 31, 23, 59, 59);
+                        break;
+                }
+            }
+
+            var query = _context.FinancialTransactions
+                .Include(t => t.Order)
+                .Include(t => t.Customer)
+                .Where(t => t.Date >= start && t.Date <= end)
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(type))
+            {
+                query = query.Where(t => t.Type == type);
+            }
+
+            var transactions = await query.OrderByDescending(t => t.Date).ToListAsync();
+
+            var totalEntradas = transactions.Where(t => t.Type == "Entrada").Sum(t => t.Amount);
+            var totalSaidas = transactions.Where(t => t.Type == "Saída").Sum(t => t.Amount);
+            var saldo = totalEntradas - totalSaidas;
+
+            ViewBag.Period = period ?? "month";
+            ViewBag.Type = type;
+            ViewBag.StartDate = start.ToString("yyyy-MM-dd");
+            ViewBag.EndDate = end.ToString("yyyy-MM-dd");
+            ViewBag.TotalEntradas = totalEntradas;
+            ViewBag.TotalSaidas = totalSaidas;
+            ViewBag.Saldo = saldo;
+
+            return View(transactions);
+        }
+
+        // Debtors List screen (Clientes Devedores)
+        public async Task<IActionResult> Debtors()
+        {
+            var customers = await _context.Customers
+                .Include(c => c.Orders)
+                .ToListAsync();
+
+            var debtorsList = customers.Select(c =>
+            {
+                var activeOrders = c.Orders.Where(o => o.Status != "Cancelado").ToList();
+                var totalSpent = activeOrders.Sum(o => o.TotalAmount);
+                var totalPaid = activeOrders.Sum(o => o.AmountPaid);
+                var balanceDue = totalSpent - totalPaid;
+
+                return new CustomerDebtorViewModel
+                {
+                    CustomerId = c.Id,
+                    CustomerName = c.Name,
+                    Phone = c.Phone,
+                    Email = c.Email,
+                    TotalSpent = totalSpent,
+                    TotalPaid = totalPaid,
+                    BalanceDue = balanceDue,
+                    UnpaidOrdersCount = activeOrders.Count(o => o.BalanceDue > 0)
+                };
+            })
+            .Where(d => d.BalanceDue > 0)
+            .OrderByDescending(d => d.BalanceDue)
+            .ToList();
+
+            ViewBag.TotalDebt = debtorsList.Sum(d => d.BalanceDue);
+            return View(debtorsList);
+        }
+
+        // Add payment to an order (Baixa de Pagamento)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddPayment(int orderId, decimal amount, string paymentMethod, string? notes)
+        {
+            var order = await _context.Orders
+                .Include(o => o.Customer)
+                .FirstOrDefaultAsync(o => o.Id == orderId);
+
+            if (order == null) return NotFound();
+
+            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
+            {
+                return Forbid();
+            }
+
+            if (amount <= 0)
+            {
+                TempData["ErrorMessage"] = "O valor do pagamento deve ser maior que zero.";
+                return RedirectToAction("Details", "Orders", new { id = orderId });
+            }
+
+            if (amount > order.BalanceDue)
+            {
+                TempData["ErrorMessage"] = $"O valor do pagamento (R$ {amount:N2}) não pode exceder o saldo devedor (R$ {order.BalanceDue:N2}).";
+                return RedirectToAction("Details", "Orders", new { id = orderId });
+            }
+
+            var payment = new Payment
+            {
+                OrderId = orderId,
+                Amount = amount,
+                Date = DateTime.Now,
+                PaymentMethod = paymentMethod,
+                Notes = notes
+            };
+
+            order.AmountPaid += amount;
+
+            var transaction = new FinancialTransaction
+            {
+                Description = $"Pagamento recebido - {order.OrderNumber} ({paymentMethod})",
+                Type = "Entrada",
+                Category = "Vendas",
+                Amount = amount,
+                Date = DateTime.Now,
+                OrderId = orderId,
+                CustomerId = order.CustomerId,
+                Notes = notes
+            };
+
+            _context.Payments.Add(payment);
+            _context.FinancialTransactions.Add(transaction);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Pagamento de R$ {amount:N2} registrado com sucesso!";
+            return RedirectToAction("Details", "Orders", new { id = orderId });
+        }
+
+        // Manual financial entry/expense creation
+        [HttpGet]
+        public async Task<IActionResult> CreateTransaction()
+        {
+            ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name");
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateTransaction(FinancialTransaction transaction)
+        {
+            if (ModelState.IsValid)
+            {
+                transaction.Date = DateTime.Now;
+                _context.FinancialTransactions.Add(transaction);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Lançamento financeiro registrado com sucesso!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name", transaction.CustomerId);
+            return View(transaction);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteTransaction(int id)
+        {
+            var transaction = await _context.FinancialTransactions.FindAsync(id);
+            if (transaction != null)
+            {
+                _context.FinancialTransactions.Remove(transaction);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Lançamento excluído com sucesso!";
+            }
+            return RedirectToAction(nameof(Index));
+        }
+    }
+
+    public class CustomerDebtorViewModel
+    {
+        public int CustomerId { get; set; }
+        public string CustomerName { get; set; } = string.Empty;
+        public string? Phone { get; set; }
+        public string? Email { get; set; }
+        public decimal TotalSpent { get; set; }
+        public decimal TotalPaid { get; set; }
+        public decimal BalanceDue { get; set; }
+        public int UnpaidOrdersCount { get; set; }
+    }
+}

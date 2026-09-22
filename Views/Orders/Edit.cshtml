@@ -1,0 +1,194 @@
+@model GestPro.ViewModels.OrderCreateEditViewModel
+@{
+    ViewData["Title"] = "Editar Pedido";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+        <div class="card card-custom p-4">
+            <h4 class="fw-bold text-dark border-bottom pb-3 mb-4"><i class="fa-solid fa-pen text-warning me-2"></i>Editar Pedido @Model.OrderNumber</h4>
+
+            <form asp-action="Edit" method="post" id="orderForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="OrderNumber" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-3">
+                        <label asp-for="OrderNumber" class="form-label fw-semibold">Número do Pedido</label>
+                        <input asp-for="OrderNumber" class="form-control fw-bold" disabled />
+                    </div>
+
+                    <div class="col-12 col-md-5">
+                        <label asp-for="CustomerId" class="form-label fw-semibold">Cliente *</label>
+                        <select asp-for="CustomerId" class="form-select" asp-items="ViewBag.Customers" required>
+                        </select>
+                        <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <label asp-for="OrderDate" class="form-label fw-semibold">Data</label>
+                        <input asp-for="OrderDate" type="date" class="form-control" asp-format="{0:yyyy-MM-dd}" required />
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <label asp-for="Status" class="form-label fw-semibold">Status *</label>
+                        <select asp-for="Status" class="form-select" required>
+                            <option value="Pendente">Pendente</option>
+                            <option value="Em produção">Em produção</option>
+                            <option value="Pronto">Pronto</option>
+                            <option value="Entregue">Entregue</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Products/Services Items -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-boxes-stacked text-primary me-2"></i>Produtos e Serviços</h5>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddItem">
+                            <i class="fa-solid fa-plus me-1"></i>Adicionar Item
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle" id="itemsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Descrição do Produto / Serviço *</th>
+                                    <th style="width: 120px;">Quantidade</th>
+                                    <th style="width: 160px;">Valor Unit. (R$)</th>
+                                    <th style="width: 160px;">Subtotal (R$)</th>
+                                    <th style="width: 60px;" class="text-center">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsContainer">
+                                @for (int i = 0; i < Model.Items.Count; i++)
+                                {
+                                    <tr class="item-row">
+                                        <td>
+                                            <input name="Items[@i].Description" value="@Model.Items[i].Description" class="form-control item-desc" required />
+                                        </td>
+                                        <td>
+                                            <input type="number" min="1" name="Items[@i].Quantity" value="@Model.Items[i].Quantity" class="form-control item-qty text-center" required />
+                                        </td>
+                                        <td>
+                                            <input type="number" step="0.01" min="0" name="Items[@i].UnitPrice" value="@Model.Items[i].UnitPrice" class="form-control item-price text-end" required />
+                                        </td>
+                                        <td>
+                                            <input type="text" class="form-control item-subtotal text-end fw-bold" readonly value="R$ 0,00" />
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-danger btn-remove-row"><i class="fa-solid fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">VALOR TOTAL DO PEDIDO:</td>
+                                    <td class="text-end fw-bold text-primary fs-5" id="grandTotal">R$ 0,00</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Observations" class="form-label fw-semibold">Observações / Detalhes</label>
+                    <textarea asp-for="Observations" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-2"></i>Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const itemsContainer = document.getElementById("itemsContainer");
+            const btnAddItem = document.getElementById("btnAddItem");
+            const grandTotalEl = document.getElementById("grandTotal");
+
+            function calculateTotals() {
+                let grandTotal = 0;
+                const rows = itemsContainer.querySelectorAll(".item-row");
+
+                rows.forEach(row => {
+                    const qty = parseFloat(row.querySelector(".item-qty").value) || 0;
+                    const price = parseFloat(row.querySelector(".item-price").value) || 0;
+                    const subtotal = qty * price;
+                    grandTotal += subtotal;
+
+                    row.querySelector(".item-subtotal").value = "R$ " + subtotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                });
+
+                grandTotalEl.textContent = "R$ " + grandTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function reindexRows() {
+                const rows = itemsContainer.querySelectorAll(".item-row");
+                rows.forEach((row, index) => {
+                    row.querySelector(".item-desc").setAttribute("name", `Items[${index}].Description`);
+                    row.querySelector(".item-qty").setAttribute("name", `Items[${index}].Quantity`);
+                    row.querySelector(".item-price").setAttribute("name", `Items[${index}].UnitPrice`);
+                });
+            }
+
+            btnAddItem.addEventListener("click", function () {
+                const index = itemsContainer.querySelectorAll(".item-row").length;
+                const tr = document.createElement("tr");
+                tr.className = "item-row";
+                tr.innerHTML = `
+                    <td>
+                        <input name="Items[${index}].Description" class="form-control item-desc" placeholder="Ex: Item ou serviço oferecido" required />
+                    </td>
+                    <td>
+                        <input type="number" min="1" name="Items[${index}].Quantity" value="1" class="form-control item-qty text-center" required />
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" min="0" name="Items[${index}].UnitPrice" value="0.00" class="form-control item-price text-end" required />
+                    </td>
+                    <td>
+                        <input type="text" class="form-control item-subtotal text-end fw-bold" readonly value="R$ 0,00" />
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-remove-row"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                itemsContainer.appendChild(tr);
+                calculateTotals();
+            });
+
+            itemsContainer.addEventListener("click", function (e) {
+                if (e.target.closest(".btn-remove-row")) {
+                    const rows = itemsContainer.querySelectorAll(".item-row");
+                    if (rows.length > 1) {
+                        e.target.closest(".item-row").remove();
+                        reindexRows();
+                        calculateTotals();
+                    } else {
+                        alert("O pedido deve conter pelo menos um item.");
+                    }
+                }
+            });
+
+            itemsContainer.addEventListener("input", function (e) {
+                if (e.target.classList.contains("item-qty") || e.target.classList.contains("item-price")) {
+                    calculateTotals();
+                }
+            });
+
+            calculateTotals();
+        });
+    </script>
+}

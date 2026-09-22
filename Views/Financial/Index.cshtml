@@ -1,0 +1,151 @@
+@model IEnumerable<GestPro.Models.FinancialTransaction>
+@{
+    ViewData["Title"] = "Fluxo de Caixa";
+    decimal totalEntradas = ViewBag.TotalEntradas ?? 0m;
+    decimal totalSaidas = ViewBag.TotalSaidas ?? 0m;
+    decimal saldo = ViewBag.Saldo ?? 0m;
+    string period = ViewBag.Period ?? "month";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-dark m-0"><i class="fa-solid fa-wallet text-primary me-2"></i>Fluxo de Caixa & Financeiro</h3>
+        <p class="text-muted small m-0">Acompanhe todas as entradas, saídas e movimentações financeiras</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="@Url.Action("ExportFinancialExcel", "Reports", new { type = ViewBag.Type, startDate = ViewBag.StartDate, endDate = ViewBag.EndDate })" class="btn btn-outline-success shadow-sm">
+            <i class="fa-solid fa-file-excel me-2"></i>Exportar Excel
+        </a>
+        <a href="@Url.Action("CreateTransaction")" class="btn btn-primary shadow-sm">
+            <i class="fa-solid fa-plus me-2"></i>Novo Lançamento
+        </a>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card card-custom p-3 border-start border-4 border-success">
+            <span class="text-muted small fw-semibold text-uppercase">Entradas / Receitas</span>
+            <h3 class="fw-bold text-success mt-1 mb-0">R$ @totalEntradas.ToString("N2")</h3>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card card-custom p-3 border-start border-4 border-danger">
+            <span class="text-muted small fw-semibold text-uppercase">Saídas / Despesas</span>
+            <h3 class="fw-bold text-danger mt-1 mb-0">R$ @totalSaidas.ToString("N2")</h3>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card card-custom p-3 border-start border-4 @(saldo >= 0 ? "border-primary" : "border-warning")">
+            <span class="text-muted small fw-semibold text-uppercase">Saldo Líquido do Período</span>
+            <h3 class="fw-bold @(saldo >= 0 ? "text-primary" : "text-danger") mt-1 mb-0">R$ @saldo.ToString("N2")</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Period Filter Buttons & Search -->
+<div class="card card-custom p-3 mb-4">
+    <form method="get" asp-action="Index" class="row g-2 align-items-center">
+        <div class="col-12 col-md-5">
+            <div class="btn-group w-100" role="group">
+                <a href="@Url.Action("Index", new { period = "dia" })" class="btn btn-sm btn-outline-primary @(period == "dia" ? "active" : "")">Hoje</a>
+                <a href="@Url.Action("Index", new { period = "semana" })" class="btn btn-sm btn-outline-primary @(period == "semana" ? "active" : "")">Esta Semana</a>
+                <a href="@Url.Action("Index", new { period = "mes" })" class="btn btn-sm btn-outline-primary @(period == "mes" || period == "month" ? "active" : "")">Este Mês</a>
+                <a href="@Url.Action("Index", new { period = "ano" })" class="btn btn-sm btn-outline-primary @(period == "ano" ? "active" : "")">Este Ano</a>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <select name="type" class="form-select form-select-sm">
+                <option value="">-- Todos os Tipos --</option>
+                <option value="Entrada" selected="@(ViewBag.Type == "Entrada")">Entradas</option>
+                <option value="Saída" selected="@(ViewBag.Type == "Saída")">Saídas</option>
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <input type="date" name="startDate" class="form-control form-control-sm" value="@ViewBag.StartDate" />
+        </div>
+
+        <div class="col-6 col-md-2">
+            <input type="date" name="endDate" class="form-control form-control-sm" value="@ViewBag.EndDate" />
+        </div>
+
+        <div class="col-6 col-md-1">
+            <button type="submit" class="btn btn-sm btn-primary w-100"><i class="fa-solid fa-filter"></i></button>
+        </div>
+    </form>
+</div>
+
+<!-- Transactions Table -->
+<div class="card card-custom p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Data</th>
+                    <th>Descrição</th>
+                    <th>Tipo</th>
+                    <th>Categoria</th>
+                    <th>Cliente / Pedido</th>
+                    <th class="text-end">Valor</th>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <th class="text-end">Ação</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        var isEntrada = item.Type == "Entrada";
+                        <tr>
+                            <td>@item.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="fw-semibold">@item.Description</td>
+                            <td>
+                                <span class="badge @(isEntrada ? "bg-success" : "bg-danger")">
+                                    <i class="fa-solid @(isEntrada ? "fa-arrow-down" : "fa-arrow-up") me-1"></i>@item.Type
+                                </span>
+                            </td>
+                            <td><span class="badge bg-secondary-subtle text-dark">@item.Category</span></td>
+                            <td>
+                                @if (item.Customer != null)
+                                {
+                                    <small><i class="fa-solid fa-user me-1 text-muted"></i>@item.Customer.Name</small>
+                                }
+                                @if (item.Order != null)
+                                {
+                                    <small class="ms-1"><i class="fa-solid fa-receipt me-1 text-muted"></i>@item.Order.OrderNumber</small>
+                                }
+                            </td>
+                            <td class="text-end fw-bold @(isEntrada ? "text-success" : "text-danger")">
+                                @(isEntrada ? "+" : "-") R$ @item.Amount.ToString("N2")
+                            </td>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <td class="text-end">
+                                    <form asp-action="DeleteTransaction" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Deseja excluir este lançamento?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="fa-solid fa-wallet display-6 d-block mb-2"></i>
+                            Nenhuma movimentação registrada no período selecionado.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

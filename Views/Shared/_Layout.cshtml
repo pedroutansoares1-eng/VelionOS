@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GestPro | Gestão Comercial</title>
+
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="topbar fixed-top d-flex align-items-center px-3 px-lg-4">
+        <button class="btn btn-icon d-lg-none me-2 text-secondary" type="button" id="sidebarToggle">
+            <i class="fa-solid fa-bars fs-5"></i>
+        </button>
+
+        <a class="d-flex align-items-center gap-2 text-decoration-none me-4 me-lg-5" href="@Url.Action("Index", "Dashboard")">
+            <div class="bg-primary text-white rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+                <i class="fa-solid fa-chart-line fs-6"></i>
+            </div>
+            <span class="fw-bold fs-5 text-main letter-spacing-tight">Gest<span class="text-primary">Pro</span></span>
+        </a>
+
+        <!-- Global Search Bar -->
+        <div class="d-none d-md-flex align-items-center flex-grow-1 max-w-md me-3" style="max-width: 380px;">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0 border-color"><i class="fa-solid fa-magnifying-glass text-muted small"></i></span>
+                <input type="text" id="globalSearchInput" class="form-control bg-transparent border-start-0 border-color text-main small" placeholder="Buscar pedidos, clientes..." />
+            </div>
+        </div>
+
+        <div class="ms-auto d-flex align-items-center gap-2 gap-md-3">
+            <!-- Theme Toggle Button -->
+            <button class="btn btn-sm btn-outline-secondary border-0 rounded-circle p-2" id="themeToggleBtn" title="Alternar Modo Claro/Escuro" style="width: 38px; height: 38px;">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+
+            <!-- Notifications Dropdown -->
+            @{
+                var notifications = ViewBag.Notifications as List<GestPro.Controllers.DashboardNotificationViewModel> ?? new List<GestPro.Controllers.DashboardNotificationViewModel>();
+            }
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary border-0 rounded-circle p-2 position-relative" type="button" data-bs-toggle="dropdown" style="width: 38px; height: 38px;">
+                    <i class="fa-solid fa-bell"></i>
+                    @if (notifications.Any())
+                    {
+                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
+                            <span class="visually-hidden">Notificações</span>
+                        </span>
+                    }
+                </button>
+                <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 card-saas p-0" style="width: 320px; border-radius: 12px;">
+                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="fw-bold small text-main">Notificações</span>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill small">@notifications.Count novas</span>
+                    </div>
+                    <div class="max-h-64 overflow-y-auto">
+                        @if (notifications.Any())
+                        {
+                            foreach (var n in notifications)
+                            {
+                                <a href="#" class="dropdown-item p-3 border-bottom d-flex align-items-start gap-3 text-wrap">
+                                    <div class="p-2 rounded-circle bg-light @n.Color">
+                                        <i class="fa-solid @n.Icon"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold small text-main">@n.Title</div>
+                                        <div class="text-muted small">@n.Message</div>
+                                        <div class="text-muted extra-small mt-1">@n.Time</div>
+                                    </div>
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <div class="p-3 text-center text-muted small">Nenhuma notificação nova.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Profile Dropdown -->
+            @if (User.Identity?.IsAuthenticated ?? false)
+            {
+                var userName = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? "Usuário";
+                var userInitial = userName.Length > 0 ? userName.Substring(0, 1).ToUpper() : "U";
+
+                <div class="dropdown">
+                    <button class="btn btn-link p-0 text-decoration-none d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <div class="avatar-initials">@userInitial</div>
+                        <div class="d-none d-lg-block text-start lh-sm">
+                            <div class="fw-bold small text-main">@userName</div>
+                            <div class="text-muted extra-small">@(User.IsInRole("Admin") ? "Administrador" : "Vendedor")</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-muted small d-none d-lg-block"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 card-saas p-2" style="border-radius: 12px;">
+                        <li><span class="dropdown-item-text text-muted small">Logado como: <strong>@User.Identity.Name</strong></span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item text-danger rounded-2 py-2">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i>Sair
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            }
+        </div>
+    </header>
+
+    <!-- Sidebar Fixed Left -->
+    <aside class="sidebar" id="sidebar">
+        <div class="py-3">
+            <div class="nav-section-title">Menu Principal</div>
+            <nav class="nav flex-column">
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")" href="@Url.Action("Index", "Dashboard")">
+                    <i class="fa-solid fa-grid-2 me-2"></i> Dashboard
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Customers" ? "active" : "")" href="@Url.Action("Index", "Customers")">
+                    <i class="fa-solid fa-users me-2"></i> Clientes
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Orders" ? "active" : "")" href="@Url.Action("Index", "Orders")">
+                    <i class="fa-solid fa-receipt me-2"></i> Pedidos
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Financial" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" href="@Url.Action("Index", "Financial")">
+                    <i class="fa-solid fa-wallet me-2"></i> Fluxo de Caixa
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Debtors" ? "active" : "")" href="@Url.Action("Debtors", "Financial")">
+                    <i class="fa-solid fa-user-minus me-2"></i> Clientes Devedores
+                </a>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="nav-section-title mt-2">Administração</div>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "active" : "")" href="@Url.Action("Index", "Users")">
+                        <i class="fa-solid fa-user-shield me-2"></i> Usuários
+                    </a>
+                }
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <!-- Breadcrumbs -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Dashboard")" class="text-decoration-none text-muted"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">@ViewData["Title"]</li>
+            </ol>
+        </nav>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm animate-fade-in mb-4" style="border-radius: 12px;" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm animate-fade-in mb-4" style="border-radius: 12px;" role="alert">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="animate-fade-in">
+            @RenderBody()
+        </div>
+    </div>
+
+    <!-- Floating Action Button (+ Novo Pedido) -->
+    <a href="@Url.Action("Create", "Orders")" class="fab-button" title="Novo Pedido">
+        <i class="fa-solid fa-plus"></i>
+    </a>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script src="https://unpkg.com/imask@7.6.1/dist/imask.min.js" crossorigin="anonymous"></script>
+    <script src="~/js/mascaras.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Theme toggle logic
+            const themeToggleBtn = document.getElementById("themeToggleBtn");
+            const themeIcon = document.getElementById("themeIcon");
+
+            function applyTheme(theme) {
+                document.documentElement.setAttribute("data-bs-theme", theme);
+                if (theme === "dark") {
+                    themeIcon.className = "fa-solid fa-sun text-warning";
+                } else {
+                    themeIcon.className = "fa-solid fa-moon text-secondary";
+                }
+                localStorage.setItem("gestpro_theme", theme);
+            }
+
+            const savedTheme = localStorage.getItem("gestpro_theme") || "light";
+            applyTheme(savedTheme);
+
+            themeToggleBtn.addEventListener("click", function () {
+                const currentTheme = document.documentElement.getAttribute("data-bs-theme");
+                const newTheme = currentTheme === "dark" ? "light" : "dark";
+                applyTheme(newTheme);
+            });
+
+            // Sidebar toggle for mobile
+            const sidebarToggle = document.getElementById("sidebarToggle");
+            const sidebar = document.getElementById("sidebar");
+
+            if (sidebarToggle && sidebar) {
+                sidebarToggle.addEventListener("click", function () {
+                    sidebar.classList.toggle("show");
+                });
+            }
+
+            // Global search trigger on ENTER
+            const searchInput = document.getElementById("globalSearchInput");
+            if (searchInput) {
+                searchInput.addEventListener("keypress", function (e) {
+                    if (e.key === "Enter" && searchInput.value.trim().length > 0) {
+                        window.location.href = "@Url.Action("Index", "Orders")?search=" + encodeURIComponent(searchInput.value.trim());
+                    }
+                });
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

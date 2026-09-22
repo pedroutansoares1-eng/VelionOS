@@ -1,0 +1,37 @@
+using System.ComponentModel.DataAnnotations;
+using GestPro.Services;
+using GestPro.Validation;
+
+namespace GestPro.Models
+{
+    public class Customer
+    {
+        public int Id { get; set; }
+
+        [Required(ErrorMessage = "Nome é obrigatório")]
+        [StringLength(100)]
+        [PersonName]
+        public string Name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Telefone é obrigatório")]
+        [BrazilianPhone]
+        public string? Phone { get; set; }
+
+        [EmailAddress]
+        public string? Email { get; set; }
+
+        public string? Address { get; set; }
+
+        [Display(Name = "CPF / CNPJ")]
+        [ValidarCpfCnpj]
+        public string? CpfCnpj { get; set; }
+
+        [Display(Name = "Observações Internas")]
+        public string? Notes { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        public ICollection<Order> Orders { get; set; } = new List<Order>();
+        public ICollection<FinancialTransaction> FinancialTransactions { get; set; } = new List<FinancialTransaction>();
+    }
+}

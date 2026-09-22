@@ -1,0 +1,28 @@
+@model GestPro.ViewModels.LoginViewModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - GestPro | Gestão Comercial</title>
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" asp-append-version="true" rel="stylesheet" />
+</head>
+<body class="login-page">
+    <div class="container p-3">
+        <div class="login-card mx-auto p-4 p-md-5">
+            <div class="text-center mb-4"><div class="display-6 fw-bold text-primary mb-1"><i class="fa-solid fa-chart-line me-2"></i>GestPro</div><p class="text-muted small">Sistema Completo de Gestão Comercial</p></div>
+            @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success small mb-3">@TempData["SuccessMessage"]</div> }
+            <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                <div class="form-floating mb-3"><input asp-for="Username" class="form-control" placeholder="Usuário" required autofocus /><label asp-for="Username"><i class="fa-solid fa-user me-2"></i>Usuário</label><span asp-validation-for="Username" class="text-danger small"></span></div>
+                <div class="form-floating mb-3"><input asp-for="Password" class="form-control" placeholder="Senha" required /><label asp-for="Password"><i class="fa-solid fa-lock me-2"></i>Senha</label><span asp-validation-for="Password" class="text-danger small"></span></div>
+                <div class="d-flex justify-content-between align-items-center mb-3"><div class="form-check"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label small">Lembrar de mim</label></div><a href="@Url.Action("ForgotPassword", "Account")" class="small text-decoration-none">Esqueceu a senha?</a></div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3"><i class="fa-solid fa-right-to-bracket me-2"></i>Entrar no Sistema</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

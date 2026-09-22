@@ -1,0 +1,77 @@
+using System.ComponentModel.DataAnnotations;
+using GestPro.Validation;
+
+namespace GestPro.ViewModels
+{
+    public class LoginViewModel
+    {
+        [Required(ErrorMessage = "Informe o nome de usuário")]
+        [Display(Name = "Usuário")]
+        public string Username { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Informe a senha")]
+        [DataType(DataType.Password)]
+        [Display(Name = "Senha")]
+        public string Password { get; set; } = string.Empty;
+
+        [Display(Name = "Lembrar de mim")]
+        public bool RememberMe { get; set; }
+    }
+
+    public class UserCreateViewModel
+    {
+        [Required(ErrorMessage = "Informe o usuário")]
+        [StringLength(20, MinimumLength = 4, ErrorMessage = "O usuário deve ter entre 4 e 20 caracteres")]
+        [Username]
+        public string Username { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Informe o e-mail")]
+        [EmailAddress(ErrorMessage = "E-mail inválido")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Informe o nome completo")]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Selecione o nível de acesso")]
+        public string Role { get; set; } = "Vendedor";
+
+        [Required(ErrorMessage = "Informe a senha")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "A senha deve ter no mínimo 8 caracteres")]
+        [StrongPassword]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Confirme a senha")]
+        [DataType(DataType.Password)]
+        [Compare("Password", ErrorMessage = "As senhas não conferem")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+
+    public class ForgotPasswordViewModel
+    {
+        [Required(ErrorMessage = "Informe o e-mail cadastrado")]
+        [EmailAddress(ErrorMessage = "E-mail inválido")]
+        public string Email { get; set; } = string.Empty;
+    }
+
+    public class ResetPasswordViewModel
+    {
+        [Required]
+        public string Token { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Informe o e-mail")]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Informe a nova senha")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "A senha deve ter no mínimo 8 caracteres")]
+        [StrongPassword]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Confirme a nova senha")]
+        [DataType(DataType.Password)]
+        [Compare("Password", ErrorMessage = "As senhas não conferem")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

@@ -1,0 +1,66 @@
+@model GestPro.Models.Customer
+@{
+    ViewData["Title"] = "Novo Cliente";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card card-custom p-4">
+            <h4 class="fw-bold text-dark border-bottom pb-3 mb-4"><i class="fa-solid fa-user-plus text-primary me-2"></i>Cadastrar Novo Cliente</h4>
+
+            <form asp-action="Create" method="post" data-preview-form>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold">Nome Completo / Razão Social *</label>
+                    <input asp-for="Name" class="form-control" placeholder="Ex: João da Silva ou Empresa XYZ" required data-name-field />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="CpfCnpj" class="form-label fw-semibold">CPF ou CNPJ</label>
+                        <input asp-for="CpfCnpj" class="form-control campo-cpf-cnpj" placeholder="___.___.___-__" data-check-document />
+                        <span asp-validation-for="CpfCnpj" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Phone" class="form-label fw-semibold">Telefone / WhatsApp</label>
+                        <input asp-for="Phone" class="form-control" placeholder="(00) 00000-0000" inputmode="numeric" class="campo-telefone" required />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold">E-mail</label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="cliente@email.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">CEP</label>
+                    <input id="cep" class="form-control campo-cep" placeholder="_____-___" inputmode="numeric" />
+                    <div class="form-text">O endereço será preenchido automaticamente quando o CEP existir.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Address" class="form-label fw-semibold">Endereço Completo</label>
+                    <input asp-for="Address" class="form-control" data-address-field placeholder="Rua, Número, Bairro, Cidade - UF" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Notes" class="form-label fw-semibold">Observações Internas</label>
+                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Anotações internas sobre o cliente, preferências, prazos, etc."></textarea>
+                    <span asp-validation-for="Notes" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-2"></i>Salvar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

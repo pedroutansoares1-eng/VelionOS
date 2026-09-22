@@ -1,0 +1,64 @@
+@model GestPro.ViewModels.UserCreateViewModel
+@{
+    ViewData["Title"] = "Novo Usuário";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card card-custom p-4">
+            <h4 class="fw-bold text-dark border-bottom pb-3 mb-4"><i class="fa-solid fa-user-plus text-primary me-2"></i>Cadastrar Novo Usuário</h4>
+
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label fw-semibold">Nome de Usuário (Login) *</label>
+                    <input asp-for="Username" class="form-control" placeholder="Ex: joao.vendas" required data-check-username maxlength="20" />
+                    <span asp-validation-for="Username" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label fw-semibold">Nome Completo *</label>
+                    <input asp-for="FullName" class="form-control" placeholder="Ex: João da Silva" required />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold">E-mail *</label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="joao@empresa.com" required data-check-email />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Role" class="form-label fw-semibold">Nível de Acesso *</label>
+                    <select asp-for="Role" class="form-select" required>
+                        <option value="Vendedor">Vendedor / Operador (Acesso aos próprios pedidos)</option>
+                        <option value="Admin">Administrador (Acesso total)</option>
+                    </select>
+                    <span asp-validation-for="Role" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Password" class="form-label fw-semibold">Senha *</label>
+                        <input asp-for="Password" class="form-control" required data-password />
+                         <div class="progress mt-2" style="height: 5px"><div id="password-strength" class="progress-bar" style="width: 0"></div></div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="ConfirmPassword" class="form-label fw-semibold">Confirmar Senha *</label>
+                        <input asp-for="ConfirmPassword" class="form-control" required data-confirm-password />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-2"></i>Criar Usuário</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
