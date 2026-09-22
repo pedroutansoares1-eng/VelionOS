@@ -101,7 +101,7 @@ namespace GestPro.Controllers
             var vm = new OrderCreateEditViewModel
             {
                 OrderNumber = $"PED-{count:D4}",
-                OrderDate = DateTime.Now,
+                OrderDate = DateTime.UtcNow,
                 Items = new List<OrderItemViewModel>
                 {
                     new OrderItemViewModel()

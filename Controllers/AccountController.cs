@@ -139,7 +139,7 @@ namespace GestPro.Controllers
             if (user != null)
             {
                 user.PasswordResetToken = Guid.NewGuid().ToString("N");
-                user.ResetTokenExpires = DateTime.Now.AddHours(2);
+                user.ResetTokenExpires = DateTime.UtcNow.AddHours(2);
                 await _context.SaveChangesAsync();
 
                 TempData["SuccessMessage"] = "Se o e-mail estiver cadastrado, enviamos as instruções de recuperação.";
@@ -171,7 +171,7 @@ namespace GestPro.Controllers
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == model.Email.ToLower() && u.PasswordResetToken == model.Token);
 
-            if (user == null || user.ResetTokenExpires < DateTime.Now)
+            if (user == null || user.ResetTokenExpires < DateTime.UtcNow)
             {
                 ModelState.AddModelError(string.Empty, "Token de recuperação inválido ou expirado.");
                 return View(model);

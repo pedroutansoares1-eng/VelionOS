@@ -86,7 +86,7 @@ namespace GestPro.Controllers
             workbook.SaveAs(stream);
             var content = stream.ToArray();
 
-            return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"GestPro_Pedidos_{DateTime.Now:yyyyMMdd}.xlsx");
+            return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"GestPro_Pedidos_{DateTime.UtcNow:yyyyMMdd}.xlsx");
         }
 
         // Export Financial Transactions to Excel (.xlsx)
@@ -153,7 +153,7 @@ namespace GestPro.Controllers
             workbook.SaveAs(stream);
             var content = stream.ToArray();
 
-            return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"GestPro_Financeiro_{DateTime.Now:yyyyMMdd}.xlsx");
+            return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"GestPro_Financeiro_{DateTime.UtcNow:yyyyMMdd}.xlsx");
         }
 
         // Export Order to PDF
@@ -347,7 +347,7 @@ namespace GestPro.Controllers
                             col.Item().Text($"Relatório de Clientes Devedores").FontSize(12).SemiBold();
                         });
 
-                        row.ConstantItem(120).Text($"Emissão: {DateTime.Now:dd/MM/yyyy}").AlignRight();
+                        row.ConstantItem(120).Text($"Emissão: {DateTime.UtcNow:dd/MM/yyyy}").AlignRight();
                     });
 
                     page.Content().PaddingVertical(1, Unit.Centimetre).Column(col =>
@@ -396,7 +396,7 @@ namespace GestPro.Controllers
                 });
             }).GeneratePdf();
 
-            return File(pdfStream, "application/pdf", $"Clientes_Devedores_{DateTime.Now:yyyyMMdd}.pdf");
+            return File(pdfStream, "application/pdf", $"Clientes_Devedores_{DateTime.UtcNow:yyyyMMdd}.pdf");
         }
     }
 }

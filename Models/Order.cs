@@ -16,7 +16,7 @@ namespace GestPro.Models
         public int UserId { get; set; }
         public User? User { get; set; }
 
-        public DateTime OrderDate { get; set; } = DateTime.Now;
+        public DateTime OrderDate { get; set; } = DateTime.UtcNow;
 
         [Required]
         public string Status { get; set; } = "Pendente"; // Pendente, Em produção, Pronto, Entregue, Cancelado

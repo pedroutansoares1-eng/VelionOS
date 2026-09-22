@@ -57,7 +57,7 @@ namespace GestPro.Controllers
                 FullName = model.FullName,
                 Role = model.Role,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow
             };
 
             _context.Users.Add(user);

@@ -106,7 +106,7 @@ namespace GestPro.Controllers
             if (!string.IsNullOrWhiteSpace(customer.Email) && await _context.Customers.AnyAsync(c => c.Email != null && c.Email.ToLower() == customer.Email.ToLower())) ModelState.AddModelError(nameof(customer.Email), "Este e-mail já está cadastrado.");
             if (ModelState.IsValid)
             {
-                customer.CreatedAt = DateTime.Now;
+                customer.CreatedAt = DateTime.UtcNow;
                 _context.Add(customer);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Cliente cadastrado com sucesso!";

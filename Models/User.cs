@@ -25,7 +25,7 @@ namespace GestPro.Models
         [Required]
         public string Role { get; set; } = "Vendedor"; // "Admin" or "Vendedor"
 
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public int AccessFailedCount { get; set; }
         public DateTime? LockoutEnd { get; set; }
         public bool LockoutEnabled { get; set; } = true;

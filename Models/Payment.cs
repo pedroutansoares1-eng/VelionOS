@@ -14,7 +14,7 @@ namespace GestPro.Models
         [Range(0.01, double.MaxValue, ErrorMessage = "Valor deve ser maior que zero")]
         public decimal Amount { get; set; }
 
-        public DateTime Date { get; set; } = DateTime.Now;
+        public DateTime Date { get; set; } = DateTime.UtcNow;
 
         [Required]
         public string PaymentMethod { get; set; } = "Pix"; // Pix, Cartão, Dinheiro, Transferência, Boleto

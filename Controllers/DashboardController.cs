@@ -22,7 +22,7 @@ namespace GestPro.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var now = DateTime.Now;
+            var now = DateTime.UtcNow;
             var startOfThisMonth = new DateTime(now.Year, now.Month, 1);
             var endOfThisMonth = startOfThisMonth.AddMonths(1).AddTicks(-1);
 

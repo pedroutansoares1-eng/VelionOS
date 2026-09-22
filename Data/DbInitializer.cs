@@ -31,7 +31,7 @@ namespace GestPro.Data
                     FullName = "Administrador Geral",
                     Role = "Admin",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword(adminPassword),
-                    CreatedAt = DateTime.Now
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 var vendedor = new User
@@ -41,7 +41,7 @@ namespace GestPro.Data
                     FullName = "Vendedor Operador",
                     Role = "Vendedor",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword(vendedorPassword),
-                    CreatedAt = DateTime.Now
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 context.Users.AddRange(admin, vendedor);
@@ -56,7 +56,7 @@ namespace GestPro.Data
                     CpfCnpj = "12.345.678/0001-90",
                     Address = "Av. Paulista, 1000 - São Paulo/SP",
                     Notes = "Cliente VIP com pagamento preferencial via Pix.",
-                    CreatedAt = DateTime.Now.AddDays(-30)
+                    CreatedAt = DateTime.UtcNow.AddDays(-30)
                 };
 
                 var c2 = new Customer
@@ -67,7 +67,7 @@ namespace GestPro.Data
                     CpfCnpj = "123.456.789-00",
                     Address = "Rua Copacabana, 45 - Rio de Janeiro/RJ",
                     Notes = "Solicita envio de nota fiscal por e-mail.",
-                    CreatedAt = DateTime.Now.AddDays(-20)
+                    CreatedAt = DateTime.UtcNow.AddDays(-20)
                 };
 
                 var c3 = new Customer
@@ -78,7 +78,7 @@ namespace GestPro.Data
                     CpfCnpj = "98.765.432/0001-10",
                     Address = "Rua da Bahia, 500 - Belo Horizonte/MG",
                     Notes = "Prazo de pagamento 15 dias.",
-                    CreatedAt = DateTime.Now.AddDays(-10)
+                    CreatedAt = DateTime.UtcNow.AddDays(-10)
                 };
 
                 context.Customers.AddRange(c1, c2, c3);
@@ -90,21 +90,21 @@ namespace GestPro.Data
                     OrderNumber = "PED-0001",
                     CustomerId = c1.Id,
                     UserId = admin.Id,
-                    OrderDate = DateTime.Now.AddDays(-15),
+                    OrderDate = DateTime.UtcNow.AddDays(-15),
                     Status = "Entregue",
                     TotalAmount = 1500.00m,
                     AmountPaid = 1500.00m,
                     Observations = "Pedido entregue com sucesso e pago integralmente."
                 };
                 o1.Items.Add(new OrderItem { Description = "Desenvolvimento Web Customizado", Quantity = 1, UnitPrice = 1500.00m });
-                o1.Payments.Add(new Payment { Amount = 1500.00m, Date = DateTime.Now.AddDays(-15), PaymentMethod = "Pix", Notes = "Pagamento à vista" });
+                o1.Payments.Add(new Payment { Amount = 1500.00m, Date = DateTime.UtcNow.AddDays(-15), PaymentMethod = "Pix", Notes = "Pagamento à vista" });
 
                 var o2 = new Order
                 {
                     OrderNumber = "PED-0002",
                     CustomerId = c2.Id,
                     UserId = vendedor.Id,
-                    OrderDate = DateTime.Now.AddDays(-5),
+                    OrderDate = DateTime.UtcNow.AddDays(-5),
                     Status = "Em produção",
                     TotalAmount = 2400.00m,
                     AmountPaid = 1000.00m,
@@ -112,14 +112,14 @@ namespace GestPro.Data
                 };
                 o2.Items.Add(new OrderItem { Description = "Consultoria em TI (horas)", Quantity = 10, UnitPrice = 150.00m });
                 o2.Items.Add(new OrderItem { Description = "Suporte Técnico", Quantity = 1, UnitPrice = 900.00m });
-                o2.Payments.Add(new Payment { Amount = 1000.00m, Date = DateTime.Now.AddDays(-5), PaymentMethod = "Cartão de Crédito", Notes = "Entrada 1/2" });
+                o2.Payments.Add(new Payment { Amount = 1000.00m, Date = DateTime.UtcNow.AddDays(-5), PaymentMethod = "Cartão de Crédito", Notes = "Entrada 1/2" });
 
                 var o3 = new Order
                 {
                     OrderNumber = "PED-0003",
                     CustomerId = c3.Id,
                     UserId = admin.Id,
-                    OrderDate = DateTime.Now.AddDays(-2),
+                    OrderDate = DateTime.UtcNow.AddDays(-2),
                     Status = "Pendente",
                     TotalAmount = 850.00m,
                     AmountPaid = 0.00m,
@@ -138,7 +138,7 @@ namespace GestPro.Data
                         Type = "Entrada",
                         Category = "Vendas",
                         Amount = 1500.00m,
-                        Date = DateTime.Now.AddDays(-15),
+                        Date = DateTime.UtcNow.AddDays(-15),
                         OrderId = o1.Id,
                         CustomerId = c1.Id
                     },
@@ -148,7 +148,7 @@ namespace GestPro.Data
                         Type = "Entrada",
                         Category = "Vendas",
                         Amount = 1000.00m,
-                        Date = DateTime.Now.AddDays(-5),
+                        Date = DateTime.UtcNow.AddDays(-5),
                         OrderId = o2.Id,
                         CustomerId = c2.Id
                     },
@@ -158,7 +158,7 @@ namespace GestPro.Data
                         Type = "Saída",
                         Category = "Suprimentos",
                         Amount = 350.00m,
-                        Date = DateTime.Now.AddDays(-10),
+                        Date = DateTime.UtcNow.AddDays(-10),
                         Notes = "Despesa fixa mensal"
                     },
                     new FinancialTransaction
@@ -167,7 +167,7 @@ namespace GestPro.Data
                         Type = "Saída",
                         Category = "Outros",
                         Amount = 200.00m,
-                        Date = DateTime.Now.AddDays(-3),
+                        Date = DateTime.UtcNow.AddDays(-3),
                         Notes = "Assinatura mensal de ferramentas"
                     }
                 );

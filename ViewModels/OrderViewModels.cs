@@ -26,7 +26,7 @@ namespace GestPro.ViewModels
         [Required(ErrorMessage = "Selecione um cliente")]
         public int CustomerId { get; set; }
 
-        public DateTime OrderDate { get; set; } = DateTime.Now;
+        public DateTime OrderDate { get; set; } = DateTime.UtcNow;
 
         [Required]
         public string Status { get; set; } = "Pendente";

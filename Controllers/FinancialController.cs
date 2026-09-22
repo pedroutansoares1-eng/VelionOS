@@ -21,7 +21,7 @@ namespace GestPro.Controllers
         // Cash flow overview & transaction list
         public async Task<IActionResult> Index(string? period, string? type, DateTime? startDate, DateTime? endDate)
         {
-            var now = DateTime.Now;
+            var now = DateTime.UtcNow;
             DateTime start = startDate ?? new DateTime(now.Year, now.Month, 1);
             DateTime end = endDate ?? now;
 
@@ -147,7 +147,7 @@ namespace GestPro.Controllers
             {
                 OrderId = orderId,
                 Amount = amount,
-                Date = DateTime.Now,
+                Date = DateTime.UtcNow,
                 PaymentMethod = paymentMethod,
                 Notes = notes
             };
@@ -160,7 +160,7 @@ namespace GestPro.Controllers
                 Type = "Entrada",
                 Category = "Vendas",
                 Amount = amount,
-                Date = DateTime.Now,
+                Date = DateTime.UtcNow,
                 OrderId = orderId,
                 CustomerId = order.CustomerId,
                 Notes = notes
@@ -188,7 +188,7 @@ namespace GestPro.Controllers
         {
             if (ModelState.IsValid)
             {
-                transaction.Date = DateTime.Now;
+                transaction.Date = DateTime.UtcNow;
                 _context.FinancialTransactions.Add(transaction);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Lançamento financeiro registrado com sucesso!";

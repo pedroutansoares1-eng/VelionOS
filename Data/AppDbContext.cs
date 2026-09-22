@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using GestPro.Models;
 
 namespace GestPro.Data
@@ -19,6 +20,28 @@ namespace GestPro.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            var utcDateTimeConverter = new ValueConverter<DateTime, DateTime>(
+                value => value.Kind == DateTimeKind.Utc ? value : value.ToUniversalTime(),
+                value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+            var nullableUtcDateTimeConverter = new ValueConverter<DateTime?, DateTime?>(
+                value => value.HasValue
+                    ? (value.Value.Kind == DateTimeKind.Utc ? value : value.Value.ToUniversalTime())
+                    : value,
+                value => value.HasValue
+                    ? DateTime.SpecifyKind(value.Value, DateTimeKind.Utc)
+                    : value);
+
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                foreach (var property in entityType.GetProperties())
+                {
+                    if (property.ClrType == typeof(DateTime))
+                        property.SetValueConverter(utcDateTimeConverter);
+                    else if (property.ClrType == typeof(DateTime?))
+                        property.SetValueConverter(nullableUtcDateTimeConverter);
+                }
+            }
 
             modelBuilder.Entity<Order>()
                 .HasOne(o => o.Customer)
