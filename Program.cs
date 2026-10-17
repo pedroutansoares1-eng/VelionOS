@@ -53,8 +53,11 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("register", ctx => FixedPerClient(ctx, 5, TimeSpan.FromMinutes(1)));
     options.AddPolicy("resend-confirmation", ctx => FixedPerClient(ctx, 1, TimeSpan.FromMinutes(2)));
     // Recuperação de senha: evita spam de e-mails de reset na caixa de entrada
-    // de um usuário alvo (enumeração +轰炸 de e-mail).
+    // de um usuário alvo (enumeração + bombardeio de e-mail).
     options.AddPolicy("password-recovery", ctx => FixedPerClient(ctx, 5, TimeSpan.FromMinutes(10)));
+    // CheckAvailability responde se username/email já existem (necessário no
+    // register, mas é um oracle de enumeração): limitamos a 30 req/min por IP.
+    options.AddPolicy("availability", ctx => FixedPerClient(ctx, 30, TimeSpan.FromMinutes(1)));
 });
 // Chaves de criptografia (cookies + antiforgery) persistidas no banco:
 // sem isso, cada restart/deploy do container em produção gera chaves novas e
@@ -212,6 +215,12 @@ app.Use(async (context, next) =>
         "base-uri 'self'; " +
         "form-action 'self'";
     context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+
+    // COOP isola a janela do navegador (impede atacantes de manipular
+    // window.opener) e CORP restringe quem pode carregar os recursos como
+    // cross-origin — camadas extras contra side-channel e embedding malicioso.
+    context.Response.Headers["Cross-Origin-Opener-Policy"] = "same-origin";
+    context.Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
 
     await next();
 });

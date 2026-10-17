@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,12 @@ namespace GestPro.Controllers
         private readonly ILogger<AccountController> _logger;
         private readonly IEmailSender _emailSender;
         private readonly IConfiguration _configuration;
+
+        // Hash bcrypt dummy: sempre verificado quando o usuário não existe, para
+        // que o tempo de resposta do login não revele se o username está
+        // cadastrado (enumeração por timing).
+        private static readonly string DummyPasswordHash =
+            BCrypt.Net.BCrypt.HashPassword("dummy-timing-equalizer", workFactor: 11);
 
         public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration)
         {
@@ -60,7 +67,10 @@ namespace GestPro.Controllers
                 return View(model);
             }
 
-            var validPassword = user != null && BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash);
+            // BCrypt roda mesmo quando o usuário não existe (hash dummy), para
+            // igualar o tempo de resposta e evitar enumeração de usernames.
+            var validPassword = BCrypt.Net.BCrypt.Verify(model.Password, user?.PasswordHash ?? DummyPasswordHash)
+                && user != null;
             if (validPassword && !user!.EmailConfirmado)
             {
                 ModelState.AddModelError(string.Empty, "Confirme seu email antes de entrar. Reenvie o link se necessário.");
@@ -221,6 +231,7 @@ namespace GestPro.Controllers
         }
 
         [HttpGet]
+        [EnableRateLimiting("availability")]
         public async Task<IActionResult> CheckAvailability(string? username, string? email)
         {
             var usernameTaken = !string.IsNullOrWhiteSpace(username) && await _context.Users.AnyAsync(u => u.Username.ToLower() == username.Trim().ToLower());
@@ -327,6 +338,66 @@ namespace GestPro.Controllers
         public IActionResult AccessDenied()
         {
             return View();
+        }
+
+        [Authorize]
+        [HttpGet]
+        public IActionResult ChangePassword() => View();
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("login")]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                return RedirectToAction(nameof(Login));
+
+            if (!BCrypt.Net.BCrypt.Verify(model.CurrentPassword, user.PasswordHash))
+            {
+                ModelState.AddModelError(nameof(model.CurrentPassword), "A senha atual está incorreta.");
+                return View(model);
+            }
+
+            if (BCrypt.Net.BCrypt.Verify(model.NewPassword, user.PasswordHash))
+            {
+                ModelState.AddModelError(nameof(model.NewPassword), "A nova senha deve ser diferente da atual.");
+                return View(model);
+            }
+
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.NewPassword);
+
+            // Rotaciona o stamp: as demais sessões abertas são derrubadas na
+            // próxima requisição. A sessão atual recebe um cookie novo com o
+            // stamp atualizado, senão o próprio usuário seria deslogado.
+            user.SecurityStamp = Guid.NewGuid().ToString("N");
+            await _context.SaveChangesAsync();
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.GivenName, user.FullName),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.Role),
+                new Claim("SecurityStamp", user.SecurityStamp)
+            };
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identity),
+                new AuthenticationProperties { IsPersistent = false, ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8) });
+
+            _logger.LogInformation("Senha alterada pelo próprio usuário {UserId} de {Ip}. Security stamp rotacionado.",
+                user.Id, HttpContext.Connection.RemoteIpAddress);
+
+            TempData["SuccessMessage"] = "Senha alterada com sucesso! As outras sessões foram encerradas.";
+            return RedirectToAction("Index", "Dashboard");
         }
     }
 }
