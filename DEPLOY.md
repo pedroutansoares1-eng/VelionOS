@@ -70,6 +70,10 @@ App__PublicUrl=https://seu-dominio.com
 # banco. Sem ele, um vazamento do banco permitiria forjar cookies.
 GESTPRO_DATAPROTECTION_CERT_PATH=/caminho/para/cert.pfx
 GESTPRO_DATAPROTECTION_CERT_PASSWORD=senha-do-certificado
+
+# Timeout de sessão em horas (padrão 8; aceita 1-720). Sem "lembrar de mim",
+# a sessão expira após esse período; valores fora da faixa caem para 8.
+GESTPRO_SESSION_HOURS=8
 ```
 
 Use os valores reais somente no painel do provedor. Não copie a connection string real para este arquivo.
@@ -117,3 +121,46 @@ docker run --rm -p 8080:8080 `
 ```
 
 Não use credenciais reais em histórico de shell compartilhado.
+
+## 6. Backup do banco de dados
+
+O banco (PostgreSQL no Neon) guarda todos os dados do negócio: clientes,
+pedidos, financeiro e notas fiscais. Sem backup, uma exclusão acidental ou
+corrupção significa perda permanente.
+
+### Estratégia recomendada (Neon)
+
+1. **Ponto de restauração (PITR) do próprio Neon** — ative no painel do Neon
+   (Settings → Restore). Guarda o histórico contínuo do banco e permite voltar
+   a qualquer ponto nas últimas 7 dias (plano gratuito) ou até 30 dias
+   (planos pagos). É a primeira linha de defesa.
+2. **Snapshots agendados** — no Neon, configure snapshots automáticos diários
+   ( Projects →Snapshots). Servem para "voltar ontem" de forma rápida sem
+   rodar PITR.
+3. **Dump fora da plataforma (defesa contra exclusão da conta)** — mesmo com
+   PITR, exporte uma cópia para um local que você controla:
+
+   ```bash
+   # Requer o pg_dump local (client PostgreSQL 14+)
+   pg_dump "$DATABASE_URL" -Fc -f gestpro-$(date +%Y%m%d).dump
+   ```
+
+   Agende (cron local ou GitHub Actions com `schedule`) para rodar diariamente
+   e envie o arquivo para um bucket/objeto storage com versionamento (ex.:
+   Cloudflare R2, Backblaze B2, S3). Mantenha ao menos 30 dias.
+
+### Restauração
+
+- **Neon PITR/snapshot:** use o botão de restore do painel do Neon.
+- **Dump manual:** `pg_restore --clean --if-exists -d "$DATABASE_URL" gestpro-AAAAMMDD.dump`
+
+### Checklist mínimo
+
+- [ ] PITR habilitado no Neon
+- [ ] Snapshots diários configurados
+- [ ] Dump `pg_dump` agendado para storage externo (além do Neon)
+- [ ] Teste de restauração executado ao menos uma vez (um backup só vale se
+      já foi restaurado com sucesso alguma vez)
+
+> Regra prática: **3-2-1** — 3 cópias dos dados, em 2 meios diferentes, com
+> 1 cópia fora da plataforma (não só no Neon).

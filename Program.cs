@@ -127,13 +127,22 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 
 // Authentication
+
+// Timeout de sessão configurável por ambiente (horas). Padrão 8h. Valor é
+// validado: fora de 1..720 (30 dias) cai para o padrão, evitando que um valor
+// inválido no painel do provedor derrube ou estique a sessão sem controle.
+var sessionHoursText = builder.Configuration["Session:Hours"]
+    ?? Environment.GetEnvironmentVariable("GESTPRO_SESSION_HOURS");
+var sessionHours = int.TryParse(sessionHoursText, out var h) && h is >= 1 and <= 720 ? h : 8;
+var sessionExpiry = TimeSpan.FromHours(sessionHours);
+
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
         options.LogoutPath = "/Account/Logout";
         options.AccessDeniedPath = "/Account/AccessDenied";
-         options.ExpireTimeSpan = TimeSpan.FromHours(8);
+         options.ExpireTimeSpan = sessionExpiry;
          options.SlidingExpiration = true;
          options.Cookie.HttpOnly = true;
          options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
