@@ -110,10 +110,19 @@ namespace GestPro.Controllers
             };
 
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            // Mesmo timeout de sessão configurável do Program.cs: sem "lembrar",
+            // expira após Session:Hours; com "lembrar", vale 14 dias.
+            var sessionHoursText = _configuration["Session:Hours"]
+                ?? Environment.GetEnvironmentVariable("GESTPRO_SESSION_HOURS");
+            var sessionHours = int.TryParse(sessionHoursText, out var h) && h is >= 1 and <= 720 ? h : 8;
+
             var authProperties = new AuthenticationProperties
             {
                 IsPersistent = model.RememberMe,
-                ExpiresUtc = model.RememberMe ? DateTimeOffset.UtcNow.AddDays(14) : DateTimeOffset.UtcNow.AddHours(8)
+                ExpiresUtc = model.RememberMe
+                    ? DateTimeOffset.UtcNow.AddDays(14)
+                    : DateTimeOffset.UtcNow.AddHours(sessionHours)
             };
 
             await HttpContext.SignInAsync(

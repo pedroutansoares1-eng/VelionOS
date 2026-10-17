@@ -13,6 +13,12 @@ namespace GestPro.Controllers
     [Authorize]
     public class ReportsController : Controller
     {
+        // Teto de linhas por exportação: evita que um filtro amplo (ou muitos
+        // dados) carregue a tabela inteira na memória e derrube o container.
+        // 50k linhas é suficiente para relatórios reais e mantém o pico de
+        // memória sob controle.
+        private const int MaxExportRows = 50_000;
+
         private readonly AppDbContext _context;
 
         static ReportsController()
@@ -50,7 +56,7 @@ namespace GestPro.Controllers
             if (endDate.HasValue)
                 query = query.Where(o => o.OrderDate.Date <= endDate.Value.Date);
 
-            var orders = await query.OrderByDescending(o => o.OrderDate).ToListAsync();
+            var orders = await query.OrderByDescending(o => o.OrderDate).Take(MaxExportRows).ToListAsync();
 
             using var workbook = new XLWorkbook();
             var worksheet = workbook.Worksheets.Add("Pedidos");
@@ -115,7 +121,7 @@ namespace GestPro.Controllers
             if (endDate.HasValue)
                 query = query.Where(t => t.Date.Date <= endDate.Value.Date);
 
-            var transactions = await query.OrderByDescending(t => t.Date).ToListAsync();
+            var transactions = await query.OrderByDescending(t => t.Date).Take(MaxExportRows).ToListAsync();
 
             using var workbook = new XLWorkbook();
             var worksheet = workbook.Worksheets.Add("Fluxo de Caixa");
@@ -329,7 +335,7 @@ namespace GestPro.Controllers
                 customersQuery = customersQuery.Where(c => c.Orders.Any(o => o.UserId == CurrentUserId));
             }
 
-            var customers = await customersQuery.ToListAsync();
+            var customers = await customersQuery.Take(MaxExportRows).ToListAsync();
 
             var debtorsList = customers.Select(c =>
             {
