@@ -20,6 +20,7 @@ namespace GestPro.Controllers
         private readonly ILogger<AccountController> _logger;
         private readonly IEmailSender _emailSender;
         private readonly IConfiguration _configuration;
+        private readonly IHostEnvironment _environment;
 
         // Hash bcrypt dummy: sempre verificado quando o usuário não existe, para
         // que o tempo de resposta do login não revele se o username está
@@ -27,12 +28,13 @@ namespace GestPro.Controllers
         private static readonly string DummyPasswordHash =
             BCrypt.Net.BCrypt.HashPassword("dummy-timing-equalizer", workFactor: 11);
 
-        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration)
+        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration, IHostEnvironment environment)
         {
             _context = context;
             _logger = logger;
             _emailSender = emailSender;
             _configuration = configuration;
+            _environment = environment;
         }
 
         [HttpGet]
@@ -229,6 +231,18 @@ namespace GestPro.Controllers
                 var host = new HostString(origin.Host, origin.Port).Value;
                 return Url.Action(action, "Account", routeValues, origin.Scheme, host, fragment: null)!;
             }
+
+            // Sem App:PublicUrl o host viria do header Host/X-Forwarded-Host, que
+            // o cliente controla: o link do e-mail apontaria para o domínio do
+            // atacante e o token (na query string) vazaria. Fora do ambiente de
+            // desenvolvimento a ausência de configuração é erro fatal (fail
+            // closed), nunca um fallback silencioso. O boot também já valida isso.
+            if (!_environment.IsDevelopment())
+            {
+                throw new InvalidOperationException(
+                    "App:PublicUrl não configurado: obrigatório para montar links de e-mail com segurança.");
+            }
+
             return Url.Action(action, "Account", routeValues, Request.Scheme, Request.Host.Value, fragment: null)!;
         }
 

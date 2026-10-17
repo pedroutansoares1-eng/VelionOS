@@ -65,6 +65,11 @@ namespace GestPro.Controllers
                 FullName = model.FullName,
                 Role = model.Role,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
+                // Usuário criado pelo admin já nasce confirmado: antes ficava com
+                // EmailConfirmado=false e sem receber e-mail de confirmação, então
+                // o login era recusado para sempre (falha silenciosa — a tela dizia
+                // "criado com sucesso" mas o usuário nunca conseguia entrar).
+                EmailConfirmado = true,
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -112,6 +117,15 @@ namespace GestPro.Controllers
                 return View(user);
             }
 
+            // Não permitir rebaixar o último Admin: sem outro Admin, ninguém
+            // conseguiria reverter o papel depois (lockout administrativo).
+            if (user.Role == "Admin" && role != "Admin"
+                && await _context.Users.CountAsync(u => u.Id != id && u.Role == "Admin") == 0)
+            {
+                ModelState.AddModelError(string.Empty, "Não é possível rebaixar o último administrador do sistema.");
+                return View(user);
+            }
+
             user.FullName = fullName.Trim();
             user.Email = normalizedEmail;
             user.Role = role;
@@ -149,6 +163,20 @@ namespace GestPro.Controllers
         {
             var user = await _context.Users.Include(u => u.Orders).FirstOrDefaultAsync(u => u.Id == id);
             if (user == null) return NotFound();
+
+            var currentUserId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+            if (user.Id == currentUserId)
+            {
+                TempData["ErrorMessage"] = "Você não pode excluir a própria conta.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (user.Role == "Admin"
+                && await _context.Users.CountAsync(u => u.Id != id && u.Role == "Admin") == 0)
+            {
+                TempData["ErrorMessage"] = "Não é possível excluir o último administrador do sistema.";
+                return RedirectToAction(nameof(Index));
+            }
 
             if (user.Orders.Any())
             {

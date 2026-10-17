@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using GestPro.Data;
 using GestPro.Models;
 using GestPro.Services;
@@ -53,10 +54,16 @@ namespace GestPro.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
+            // Vendedor só vê os próprios pedidos deste cliente: o filtro no Include
+            // garante que pedidos de outros vendedores (e os totais derivados deles)
+            // não vazem — sem isso, o isolamento por dono do OrdersController era
+            // anulado aqui.
+            var isVendedor = User.IsInRole("Vendedor");
+            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var customer = await _context.Customers
-                .Include(c => c.Orders)
+                .Include(c => c.Orders.Where(o => !isVendedor || o.UserId == currentUserId))
                     .ThenInclude(o => o.Items)
-                .Include(c => c.Orders)
+                .Include(c => c.Orders.Where(o => !isVendedor || o.UserId == currentUserId))
                     .ThenInclude(o => o.User)
                 .Include(c => c.FinancialTransactions)
                 .FirstOrDefaultAsync(c => c.Id == id);
@@ -137,22 +144,37 @@ namespace GestPro.Controllers
         {
             if (id != customer.Id) return NotFound();
 
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(customer);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = "Cliente atualizado com sucesso!";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!CustomerExists(customer.Id)) return NotFound();
-                    else throw;
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(customer);
+            // Mesmas normalizações/checagens do Create: antes o Edit aceitava o
+            // documento cru (sem normalizar dígitos) e não revalidava duplicidade,
+            // permitindo conviver "123.456.789-00" com "12345678900" e e-mails repetidos.
+            customer.Name = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(customer.Name.Trim().ToLower());
+            if (!string.IsNullOrWhiteSpace(customer.CpfCnpj)) customer.CpfCnpj = GestPro.Validation.ValidationRules.Digits(customer.CpfCnpj);
+            if (!string.IsNullOrWhiteSpace(customer.Email) && (!ValidadorEmail.FormatoValido(customer.Email) || ValidadorEmail.DominioDescartavel(customer.Email)))
+                ModelState.AddModelError(nameof(customer.Email), "Este e-mail parece não existir — verifique o domínio digitado");
+
+            if (await _context.Customers.AnyAsync(c => c.Id != id && customer.CpfCnpj != null && c.CpfCnpj == customer.CpfCnpj))
+                ModelState.AddModelError(nameof(customer.CpfCnpj), "Este CPF/CNPJ já está cadastrado.");
+            if (!string.IsNullOrWhiteSpace(customer.Email) && await _context.Customers.AnyAsync(c => c.Id != id && c.Email != null && c.Email.ToLower() == customer.Email.ToLower()))
+                ModelState.AddModelError(nameof(customer.Email), "Este e-mail já está cadastrado.");
+
+            if (!ModelState.IsValid) return View(customer);
+
+            var existing = await _context.Customers.FindAsync(id);
+            if (existing == null) return NotFound();
+
+            // Mapeamento campo a campo em vez de _context.Update(entidade): evita
+            // mass assignment (Id/CreatedAt/coleções vindos do formulário) e só
+            // grava o que o cadastro realmente permite editar.
+            existing.Name = customer.Name;
+            existing.Phone = customer.Phone;
+            existing.Email = customer.Email;
+            existing.Address = customer.Address;
+            existing.CpfCnpj = customer.CpfCnpj;
+            existing.Notes = customer.Notes;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Cliente atualizado com sucesso!";
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
@@ -173,11 +195,6 @@ namespace GestPro.Controllers
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Cliente excluído com sucesso!";
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool CustomerExists(int id)
-        {
-            return _context.Customers.Any(e => e.Id == id);
         }
     }
 }
