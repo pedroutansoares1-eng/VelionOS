@@ -25,10 +25,18 @@ namespace GestPro.Services
             var numero = (await _context.NotasFiscais.MaxAsync(n => (int?)n.Numero, cancellationToken) ?? 0) + 1;
             var nf = new NotaFiscal
             {
-                Numero = numero, Serie = "1", DataEmissao = DateTime.UtcNow, ClienteId = order.CustomerId, PedidoId = order.Id,
-                ValorTotal = order.TotalAmount, ValorICMS = decimal.Round(order.TotalAmount * .18m, 2),
-                ValorIPI = 0, ValorPIS = decimal.Round(order.TotalAmount * .0065m, 2), ValorCOFINS = decimal.Round(order.TotalAmount * .03m, 2),
-                Status = "Emitida", ChaveAcesso = Convert.ToHexString(RandomNumberGenerator.GetBytes(22)).ToLowerInvariant()
+                Numero = numero,
+                Serie = "1",
+                DataEmissao = DateTime.UtcNow,
+                ClienteId = order.CustomerId,
+                PedidoId = order.Id,
+                ValorTotal = order.TotalAmount,
+                ValorICMS = decimal.Round(order.TotalAmount * .18m, 2),
+                ValorIPI = 0,
+                ValorPIS = decimal.Round(order.TotalAmount * .0065m, 2),
+                ValorCOFINS = decimal.Round(order.TotalAmount * .03m, 2),
+                Status = "Emitida",
+                ChaveAcesso = Convert.ToHexString(RandomNumberGenerator.GetBytes(22)).ToLowerInvariant()
             };
             _context.NotasFiscais.Add(nf);
             await _context.SaveChangesAsync(cancellationToken);

@@ -5,3 +5,8 @@ obj/
 *.db-wal
 .env
 appsettings.Production.json
+
+# Resultados de teste e cobertura (artefatos gerados pelo `dotnet test`)
+GestPro.Tests/TestResults/
+TestResults/
+coverage.cobertura.xml

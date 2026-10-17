@@ -24,8 +24,28 @@ jobs:
       - name: Build
         run: dotnet build --no-restore
 
+      # Usa --no-restore (e não --no-build): garante que o projeto de teste é
+      # COMPILADO antes de rodar. Antes da solução (GestPro.slnx), o build da
+      # raiz não gerava GestPro.Tests.dll e o --no-build executava ZERO testes
+      # com exit 0 — o CI ficava verde sem exercitar nada.
       - name: Test
-        run: dotnet test GestPro.Tests/GestPro.Tests.csproj --no-build --verbosity normal
+        run: >-
+          dotnet test GestPro.Tests/GestPro.Tests.csproj
+          --no-restore --verbosity normal
+          --collect:"XPlat Code Coverage"
+          --settings coverlet.runsettings
+
+      # Piso de cobertura (ratchet): falha se a cobertura de linhas regredir.
+      - name: Cobertura de testes
+        run: python3 scripts/coverage_gate.py
+
+      - name: Publicar relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: GestPro.Tests/TestResults/**/coverage.cobertura.xml
+          if-no-files-found: warn
 
       # Auditoria de dependências (recomendada no SECURITY.md): o NuGet lista
       # vulnerabilidades conhecidas. A saída é sempre revisada — o comando não
