@@ -16,5 +16,12 @@
     document.querySelectorAll('[data-check-username]').forEach(input => input.addEventListener('blur', () => unique(input, '/Account/CheckAvailability', 'username')));
     document.querySelectorAll('[data-check-email]').forEach(input => input.addEventListener('blur', () => unique(input, '/Account/CheckAvailability', 'email')));
     document.querySelectorAll('form').forEach(form => form.addEventListener('submit', event => { if (!form.checkValidity()) { event.preventDefault(); form.querySelector(':invalid')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }));
+
+    // Substitui os antigos onsubmit="return confirm(...)" inline: o CSP com
+    // nonce bloqueia atributos de evento inline, então a confirmação passa a
+    // ser registrada por data-confirm.
+    document.querySelectorAll('form[data-confirm]').forEach(form => form.addEventListener('submit', event => {
+      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+    }));
   });
 })();

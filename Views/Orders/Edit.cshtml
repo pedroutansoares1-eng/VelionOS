@@ -113,8 +113,7 @@
 </div>
 
 @section Scripts {
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
+    <script nonce="@Context.Items["CspNonce"]">        document.addEventListener("DOMContentLoaded", function () {
             const itemsContainer = document.getElementById("itemsContainer");
             const btnAddItem = document.getElementById("btnAddItem");
             const grandTotalEl = document.getElementById("grandTotal");

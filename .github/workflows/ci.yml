@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
 
@@ -26,6 +26,12 @@ jobs:
 
       - name: Test
         run: dotnet test GestPro.Tests/GestPro.Tests.csproj --no-build --verbosity normal
+
+      # Auditoria de dependências (recomendada no SECURITY.md): o NuGet lista
+      # vulnerabilidades conhecidas. A saída é sempre revisada — o comando não
+      # classifica severidade automaticamente.
+      - name: Vulnerable packages check
+        run: dotnet list package --vulnerable --include-transitive
 
       # Detecta drift de schema: falha se o modelo do DbContext mudou sem uma
       # migration correspondente. Roda contra o factory de design-time (Npgsql),

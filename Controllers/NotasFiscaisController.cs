@@ -80,6 +80,7 @@ namespace GestPro.Controllers
                 }
 
                 await _emissor.EmitirAsync(pedidoId);
+                _logger.LogInformation("Nota fiscal emitida para o pedido {PedidoId} por {UserId}", pedidoId, CurrentUserId);
                 TempData["SuccessMessage"] = "Nota fiscal emitida com sucesso.";
             }
             catch (InvalidOperationException ex)
@@ -103,6 +104,7 @@ namespace GestPro.Controllers
             if (nf.Status == "Cancelada") { TempData["ErrorMessage"] = "A nota já está cancelada."; return RedirectToAction(nameof(Details), new { id }); }
             if (string.IsNullOrWhiteSpace(justificativa) || justificativa.Length < 10) { TempData["ErrorMessage"] = "Informe uma justificativa com pelo menos 10 caracteres."; return RedirectToAction(nameof(Details), new { id }); }
             nf.Status = "Cancelada"; nf.DataCancelamento = DateTime.UtcNow; nf.CanceladoPorId = CurrentUserId; nf.JustificativaCancelamento = justificativa;
+            _logger.LogInformation("Nota fiscal {NFId} cancelada por {UserId}. Justificativa: {Justificativa}", id, CurrentUserId, justificativa);
             await _context.SaveChangesAsync(); return RedirectToAction(nameof(Details), new { id });
         }
 

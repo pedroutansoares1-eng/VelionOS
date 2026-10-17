@@ -11,10 +11,12 @@ namespace GestPro.Controllers
     public class UsersController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly ILogger<UsersController> _logger;
 
-        public UsersController(AppDbContext context)
+        public UsersController(AppDbContext context, ILogger<UsersController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
@@ -50,6 +52,12 @@ namespace GestPro.Controllers
                 return View(model);
             }
 
+            if (!IsValidRole(model.Role))
+            {
+                ModelState.AddModelError("Role", "Papel inválido. Use Admin ou Vendedor.");
+                return View(model);
+            }
+
             var user = new User
             {
                 Username = model.Username,
@@ -62,6 +70,9 @@ namespace GestPro.Controllers
 
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Usuário {Username} (ID {UserId}) criado pelo admin {AdminId}",
+                user.Username, user.Id, int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value));
 
             TempData["SuccessMessage"] = $"Usuário '{user.Username}' criado com sucesso!";
             return RedirectToAction(nameof(Index));
@@ -88,19 +99,49 @@ namespace GestPro.Controllers
                 return View(user);
             }
 
-            user.FullName = fullName;
-            user.Email = email;
+            if (!IsValidRole(role))
+            {
+                ModelState.AddModelError(string.Empty, "Papel inválido. Use Admin ou Vendedor.");
+                return View(user);
+            }
+
+            var normalizedEmail = email.Trim();
+            if (await _context.Users.AnyAsync(u => u.Id != id && u.Email.ToLower() == normalizedEmail.ToLower()))
+            {
+                ModelState.AddModelError(string.Empty, "Este e-mail já está em uso.");
+                return View(user);
+            }
+
+            user.FullName = fullName.Trim();
+            user.Email = normalizedEmail;
             user.Role = role;
 
             if (!string.IsNullOrWhiteSpace(newPassword))
             {
+                // A política de senha vale também aqui: antes o admin podia
+                // definir uma senha sem os requisitos mínimos.
+                if (!Validation.ValidationRules.IsStrongPassword(newPassword))
+                {
+                    ModelState.AddModelError(string.Empty, "A senha deve ter 8 caracteres, maiúscula, minúscula, número e caractere especial; senhas óbvias não são permitidas.");
+                    return View(user);
+                }
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+
+                // Derruba as sessões abertas do usuário editado.
+                user.SecurityStamp = Guid.NewGuid().ToString("N");
             }
 
             await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Usuário {UserId} editado pelo admin {AdminId} (senha alterada: {PasswordChanged})",
+                id, int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value), !string.IsNullOrWhiteSpace(newPassword));
+
             TempData["SuccessMessage"] = "Usuário atualizado com sucesso!";
             return RedirectToAction(nameof(Index));
         }
+
+        private static bool IsValidRole(string? role) =>
+            role == "Admin" || role == "Vendedor";
 
         [HttpPost]
         [ValidateAntiForgeryToken]

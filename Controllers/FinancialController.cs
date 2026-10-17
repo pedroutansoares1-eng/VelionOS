@@ -152,8 +152,6 @@ namespace GestPro.Controllers
                 Notes = notes
             };
 
-            order.AmountPaid += amount;
-
             var transaction = new FinancialTransaction
             {
                 Description = $"Pagamento recebido - {order.OrderNumber} ({paymentMethod})",
@@ -166,9 +164,25 @@ namespace GestPro.Controllers
                 Notes = notes
             };
 
-            _context.Payments.Add(payment);
-            _context.FinancialTransactions.Add(transaction);
-            await _context.SaveChangesAsync();
+            await using (var tx = await _context.Database.BeginTransactionAsync())
+            {
+                // Incremento atomico: duas pagamentos simultaneos nao podem sobrescrever
+                // o valor um do outro nem ultrapassar o total do pedido.
+                var updated = await _context.Orders
+                    .Where(o => o.Id == orderId && o.AmountPaid + amount <= o.TotalAmount)
+                    .ExecuteUpdateAsync(s => s.SetProperty(o => o.AmountPaid, o => o.AmountPaid + amount));
+
+                if (updated == 0)
+                {
+                    TempData["ErrorMessage"] = "Não foi possível registrar o pagamento: saldo insuficiente ou concorrência.";
+                    return RedirectToAction("Details", "Orders", new { id = orderId });
+                }
+
+                _context.Payments.Add(payment);
+                _context.FinancialTransactions.Add(transaction);
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+            }
 
             TempData["SuccessMessage"] = $"Pagamento de R$ {amount:N2} registrado com sucesso!";
             return RedirectToAction("Details", "Orders", new { id = orderId });

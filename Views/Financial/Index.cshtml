@@ -127,7 +127,7 @@
                             @if (User.IsInRole("Admin"))
                             {
                                 <td class="text-end">
-                                    <form asp-action="DeleteTransaction" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Deseja excluir este lançamento?');">
+                                    <form asp-action="DeleteTransaction" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Deseja excluir este lançamento?">
                                         @Html.AntiForgeryToken()
                                         <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
                                     </form>
