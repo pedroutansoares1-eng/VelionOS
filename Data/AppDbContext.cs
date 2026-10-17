@@ -106,6 +106,24 @@ namespace GestPro.Data
             modelBuilder.Entity<NotaFiscal>()
                 .HasOne(n => n.CanceladoPor).WithMany(u => u.NotasFiscaisCanceladas)
                 .HasForeignKey(n => n.CanceladoPorId).OnDelete(DeleteBehavior.SetNull);
+
+            // Índices nas colunas mais filtradas/agrupadas e nas usadas pelas
+            // checagens de unicidade. Sem eles, listagens por status/período e as
+            // buscas de documento/numeração fazem full scan conforme a base cresce.
+            //
+            // O índice único em Orders.OrderNumber não é só performance: é o que
+            // transforma a numeração (MAX+1 / checagem em memória, que é
+            // check-then-act) em algo seguro sob concorrência — a colisão vira
+            // violação de unicidade detectável e o chamador tenta o próximo sufixo.
+            modelBuilder.Entity<Order>().HasIndex(o => o.OrderNumber).IsUnique();
+            modelBuilder.Entity<Order>().HasIndex(o => o.Status);
+            modelBuilder.Entity<Order>().HasIndex(o => o.OrderDate);
+            modelBuilder.Entity<Customer>().HasIndex(c => c.Name);
+            modelBuilder.Entity<Customer>().HasIndex(c => c.CpfCnpj);
+            modelBuilder.Entity<FinancialTransaction>().HasIndex(t => t.Type);
+            modelBuilder.Entity<FinancialTransaction>().HasIndex(t => t.Date);
+            modelBuilder.Entity<NotaFiscal>().HasIndex(n => n.DataEmissao);
+            modelBuilder.Entity<NotaFiscal>().HasIndex(n => n.Status);
         }
     }
 }

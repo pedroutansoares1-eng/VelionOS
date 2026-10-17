@@ -142,46 +142,54 @@ namespace GestPro.Controllers
                 var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
                 var validItems = (model.Items ?? new List<OrderItemViewModel>()).Where(i => !string.IsNullOrWhiteSpace(i.Description)).ToList();
 
-                // Numeracao sugerida no GET usa CountAsync()+1, o que repete numeros apos
-                // exclusoes e em requisicoes simultaneas. Garantimos unicidade aqui.
+                // A numeração sugerida no GET (maior sufixo + 1) é só uma sugestão:
+                // sob concorrência dois pedidos disputam o mesmo número. O índice
+                // único em Orders.OrderNumber detecta a colisão no INSERT e aqui
+                // tentamos o próximo sufixo em vez de devolver 500 (antes a
+                // checagem em memória era check-then-act e deixava passar duplicados).
                 var requestedNumber = string.IsNullOrWhiteSpace(model.OrderNumber)
                     ? $"PED-{Guid.NewGuid().ToString("N")[..6].ToUpper()}"
                     : model.OrderNumber.Trim();
-                var orderNumber = requestedNumber;
-                for (var attempt = 2;
-                     await _context.Orders.AnyAsync(o => o.OrderNumber == orderNumber);
-                     attempt++)
-                {
-                    orderNumber = $"{requestedNumber}-{attempt}";
-                }
 
-                var order = new Order
+                const int maxAttempts = 5;
+                for (var attempt = 1; ; attempt++)
                 {
-                    OrderNumber = orderNumber,
-                    CustomerId = model.CustomerId,
-                    UserId = currentUserId,
-                    OrderDate = model.OrderDate,
-                    Status = model.Status,
-                    Observations = model.Observations,
-                    TotalAmount = validItems.Sum(i => i.Quantity * i.UnitPrice),
-                    AmountPaid = 0
-                };
-
-                foreach (var item in validItems)
-                {
-                    order.Items.Add(new OrderItem
+                    var order = new Order
                     {
-                        Description = item.Description,
-                        Quantity = item.Quantity,
-                        UnitPrice = item.UnitPrice
-                    });
+                        OrderNumber = attempt == 1 ? requestedNumber : $"{requestedNumber}-{attempt}",
+                        CustomerId = model.CustomerId,
+                        UserId = currentUserId,
+                        OrderDate = model.OrderDate,
+                        Status = model.Status,
+                        Observations = model.Observations,
+                        TotalAmount = validItems.Sum(i => i.Quantity * i.UnitPrice),
+                        AmountPaid = 0
+                    };
+
+                    foreach (var item in validItems)
+                    {
+                        order.Items.Add(new OrderItem
+                        {
+                            Description = item.Description,
+                            Quantity = item.Quantity,
+                            UnitPrice = item.UnitPrice
+                        });
+                    }
+
+                    _context.Orders.Add(order);
+                    try
+                    {
+                        await _context.SaveChangesAsync();
+                        TempData["SuccessMessage"] = $"Pedido {order.OrderNumber} criado com sucesso!";
+                        return RedirectToAction(nameof(Details), new { id = order.Id });
+                    }
+                    catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex) && attempt < maxAttempts)
+                    {
+                        // Outro request gravou o mesmo número entre a checagem e o
+                        // INSERT. Descartamos o grafo e tentamos o próximo sufixo.
+                        _context.ChangeTracker.Clear();
+                    }
                 }
-
-                _context.Orders.Add(order);
-                await _context.SaveChangesAsync();
-
-                TempData["SuccessMessage"] = $"Pedido {order.OrderNumber} criado com sucesso!";
-                return RedirectToAction(nameof(Details), new { id = order.Id });
             }
 
             ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name", model.CustomerId);
