@@ -22,7 +22,7 @@ namespace GestPro.Controllers
             _logger = logger;
         }
 
-        public async Task<IActionResult> Index(string? search)
+        public async Task<IActionResult> Index(string? search, int pagina = 1)
         {
             var query = _context.Customers
                 .AsNoTracking()
@@ -39,7 +39,15 @@ namespace GestPro.Controllers
             }
 
             ViewBag.Search = search;
-            var customers = await query.OrderByDescending(c => c.CreatedAt).ToListAsync();
+            if (pagina < 1) pagina = 1;
+            const int tamanho = 20;
+            ViewBag.Pagina = pagina;
+            ViewBag.Total = await query.CountAsync();
+            var customers = await query
+                .OrderByDescending(c => c.CreatedAt)
+                .Skip((pagina - 1) * tamanho)
+                .Take(tamanho)
+                .ToListAsync();
             return View(customers);
         }
 
