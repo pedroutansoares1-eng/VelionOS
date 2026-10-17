@@ -6,6 +6,7 @@ using System.Security.Claims;
 using GestPro.Data;
 using GestPro.Models;
 using GestPro.Services;
+using GestPro.ViewModels;
 
 namespace GestPro.Controllers
 {
@@ -27,7 +28,6 @@ namespace GestPro.Controllers
         {
             var query = _context.Customers
                 .AsNoTracking()
-                .Include(c => c.Orders)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(search))
@@ -44,11 +44,28 @@ namespace GestPro.Controllers
             const int tamanho = 20;
             ViewBag.Pagina = pagina;
             ViewBag.Total = await query.CountAsync();
+
+            // Totais por agregação no banco (uma subconsulta por soma/contagem):
+            // antes o Include(c => c.Orders) trazia os pedidos dos clientes da
+            // página para a memória só para calcular esses números.
             var customers = await query
                 .OrderByDescending(c => c.CreatedAt)
                 .Skip((pagina - 1) * tamanho)
                 .Take(tamanho)
+                .Select(c => new CustomerListItemViewModel
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    CpfCnpj = c.CpfCnpj,
+                    Email = c.Email,
+                    Phone = c.Phone,
+                    Address = c.Address,
+                    OrdersCount = c.Orders.Count,
+                    TotalSpent = c.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.TotalAmount),
+                    TotalPaid = c.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.AmountPaid)
+                })
                 .ToListAsync();
+
             return View(customers);
         }
 

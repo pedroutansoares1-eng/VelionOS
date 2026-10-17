@@ -7,6 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using GestPro.Data;
 using GestPro.Models;
+using GestPro.Services;
 
 namespace GestPro.Controllers
 {
@@ -32,16 +33,36 @@ namespace GestPro.Controllers
             var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var isVendedor = User.IsInRole("Vendedor");
 
-            var ordersQuery = _context.Orders
-                .Include(o => o.Customer)
-                .Include(o => o.User)
-                .Include(o => o.Items)
-                .AsQueryable();
+            // Consulta base sem Include: as KPIs e os gráficos agregam no banco e
+            // não usam as navegações. Sem isso, cada KPI carregava cliente,
+            // vendedor e itens de todos os pedidos para depois jogar tudo fora na
+            // hora de somar. Os Includes ficam só em quem realmente renderiza
+            // linhas (pedidos recentes).
+            var ordersQuery = _context.Orders.AsNoTracking().AsQueryable();
 
             if (isVendedor)
             {
                 ordersQuery = ordersQuery.Where(o => o.UserId == currentUserId);
             }
+
+            // Donut Chart: contagem por status em uma única agregação (antes eram
+            // cinco COUNT separados) — e reaproveitada pelo KPI 3.
+            var statusGroups = await ordersQuery
+                .GroupBy(o => o.Status)
+                .Select(g => new { Status = g.Key, Count = g.Count() })
+                .ToListAsync();
+
+            int CountOf(string status) =>
+                statusGroups.FirstOrDefault(g => g.Status == status)?.Count ?? 0;
+
+            var statusCounts = new
+            {
+                Pendente = CountOf("Pendente"),
+                Producao = CountOf("Em produção"),
+                Pronto = CountOf("Pronto"),
+                Entregue = CountOf("Entregue"),
+                Cancelado = CountOf("Cancelado")
+            };
 
             // 1. KPI 1: Total a Receber
             var totalPendingThisMonth = await ordersQuery
@@ -69,9 +90,9 @@ namespace GestPro.Controllers
                 ? (double)((receivedThisMonth - receivedLastMonth) / receivedLastMonth * 100)
                 : (receivedThisMonth > 0 ? 100.0 : 0.0);
 
-            // 3. KPI 3: Pedidos Abertos
-            var openOrdersCount = await ordersQuery
-                .CountAsync(o => o.Status == "Pendente" || o.Status == "Em produção");
+            // 3. KPI 3: Pedidos Abertos — a contagem atual sai do donut, calculado
+            // uma única vez acima; aqui só falta a comparação com o mês passado.
+            var openOrdersCount = statusCounts.Pendente + statusCounts.Producao;
 
             var openOrdersLastMonth = await ordersQuery
                 .CountAsync(o => (o.Status == "Pendente" || o.Status == "Em produção") && o.OrderDate <= endOfLastMonth);
@@ -80,77 +101,67 @@ namespace GestPro.Controllers
                 ? (double)((openOrdersCount - openOrdersLastMonth) / (double)openOrdersLastMonth * 100)
                 : 0.0;
 
-            // 4. KPI 4: Clientes Devedores
-            var customers = await _context.Customers
-                .Include(c => c.Orders)
-                .ToListAsync();
+            // 4. KPI 4: Clientes Devedores — agregado no banco (GROUP BY), em vez
+            // de carregar todos os clientes com todos os seus pedidos e somar em
+            // memória.
+            var debtors = await DebtorQueries.Debtors(_context).ToListAsync();
 
-            var debtors = customers.Select(c =>
+            var debtorsList = debtors.Select(d =>
             {
-                var activeOrders = c.Orders.Where(o => o.Status != "Cancelado").ToList();
-                var totalSpent = activeOrders.Sum(o => o.TotalAmount);
-                var totalPaid = activeOrders.Sum(o => o.AmountPaid);
-                var balanceDue = totalSpent - totalPaid;
-                var oldestUnpaidDate = activeOrders.Where(o => o.BalanceDue > 0).OrderBy(o => o.OrderDate).Select(o => (DateTime?)o.OrderDate).FirstOrDefault();
-                int daysOverdue = oldestUnpaidDate.HasValue ? (now.Date - oldestUnpaidDate.Value.Date).Days : 0;
-                double pctPaid = totalSpent > 0 ? (double)(totalPaid / totalSpent * 100) : 0;
+                int daysOverdue = d.OldestUnpaidDate.HasValue
+                    ? (now.Date - d.OldestUnpaidDate.Value.Date).Days
+                    : 0;
+                double pctPaid = d.TotalSpent > 0 ? (double)(d.TotalPaid / d.TotalSpent * 100) : 0;
 
                 return new DashboardDebtorViewModel
                 {
-                    CustomerId = c.Id,
-                    CustomerName = c.Name,
-                    Initials = GetInitials(c.Name),
-                    Phone = c.Phone,
-                    TotalSpent = totalSpent,
-                    TotalPaid = totalPaid,
-                    BalanceDue = balanceDue,
+                    CustomerId = d.CustomerId,
+                    CustomerName = d.CustomerName,
+                    Initials = GetInitials(d.CustomerName),
+                    Phone = d.Phone,
+                    TotalSpent = d.TotalSpent,
+                    TotalPaid = d.TotalPaid,
+                    BalanceDue = d.BalanceDue,
                     DaysOverdue = daysOverdue,
                     PctPaid = Math.Min(100, Math.Round(pctPaid, 1))
                 };
             })
-            .Where(d => d.BalanceDue > 0)
-            .OrderByDescending(d => d.BalanceDue)
             .ToList();
 
-            var debtorsCount = debtors.Count;
-            var debtorsTotalAmount = debtors.Sum(d => d.BalanceDue);
+            var debtorsCount = debtorsList.Count;
+            var debtorsTotalAmount = debtorsList.Sum(d => d.BalanceDue);
 
-            // Donut Chart: Orders by Status
-            var statusCounts = new
-            {
-                Pendente = await ordersQuery.CountAsync(o => o.Status == "Pendente"),
-                Producao = await ordersQuery.CountAsync(o => o.Status == "Em produção"),
-                Pronto = await ordersQuery.CountAsync(o => o.Status == "Pronto"),
-                Entregue = await ordersQuery.CountAsync(o => o.Status == "Entregue"),
-                Cancelado = await ordersQuery.CountAsync(o => o.Status == "Cancelado")
-            };
+            // Line/Area Chart: Receita x Despesa (6 months) — uma agregação por
+            // ano/mês/tipo no banco no lugar de doze consultas dentro do laço.
+            var chartStart = new DateTime(now.Year, now.Month, 1).AddMonths(-5);
+            var monthlyTotals = await _context.FinancialTransactions
+                .AsNoTracking()
+                .Where(t => t.Date >= chartStart && t.Date <= endOfThisMonth)
+                .GroupBy(t => new { t.Date.Year, t.Date.Month, t.Type })
+                .Select(g => new { g.Key.Year, g.Key.Month, g.Key.Type, Total = g.Sum(t => t.Amount) })
+                .ToListAsync();
 
-            // Line/Area Chart: Receita x Despesa (6 months)
             var monthlyFinancialList = new List<object>();
             for (int i = 5; i >= 0; i--)
             {
                 var monthStart = new DateTime(now.Year, now.Month, 1).AddMonths(-i);
-                var monthEnd = monthStart.AddMonths(1).AddTicks(-1);
 
-                var receita = await _context.FinancialTransactions
-                    .Where(t => t.Type == "Entrada" && t.Date >= monthStart && t.Date <= monthEnd)
-                    .SumAsync(t => (decimal?)t.Amount) ?? 0m;
-
-                var despesa = await _context.FinancialTransactions
-                    .Where(t => t.Type == "Saída" && t.Date >= monthStart && t.Date <= monthEnd)
-                    .SumAsync(t => (decimal?)t.Amount) ?? 0m;
+                decimal MonthTotal(string type) => monthlyTotals
+                    .FirstOrDefault(m => m.Year == monthStart.Year && m.Month == monthStart.Month && m.Type == type)
+                    ?.Total ?? 0m;
 
                 monthlyFinancialList.Add(new
                 {
                     Month = monthStart.ToString("MMM", new CultureInfo("pt-BR")),
-                    Receita = receita,
-                    Despesa = despesa
+                    Receita = MonthTotal("Entrada"),
+                    Despesa = MonthTotal("Saída")
                 });
             }
 
-            // Top 5 Clientes
+            // Top 5 Clientes (o Include anterior era inútil: a projeção vira
+            // subconsulta no banco e o Include é descartado pelo EF).
             var topCustomers = await _context.Customers
-                .Include(c => c.Orders)
+                .AsNoTracking()
                 .Select(c => new
                 {
                     Name = c.Name,
@@ -164,8 +175,12 @@ namespace GestPro.Controllers
 
             var maxTopSpent = topCustomers.Any() ? topCustomers.Max(c => c.TotalSpent) : 1m;
 
-            // Recent Orders (Take 6)
+            // Recent Orders (Take 6) — aqui os Includes são necessários: a view
+            // renderiza cliente, vendedor e itens de cada linha.
             var recentOrders = await ordersQuery
+                .Include(o => o.Customer)
+                .Include(o => o.User)
+                .Include(o => o.Items)
                 .OrderByDescending(o => o.OrderDate)
                 .Take(6)
                 .ToListAsync();
@@ -208,7 +223,7 @@ namespace GestPro.Controllers
             ViewBag.DebtorsCount = debtorsCount;
             ViewBag.DebtorsTotalAmount = debtorsTotalAmount;
 
-            ViewBag.DebtorsList = debtors;
+            ViewBag.DebtorsList = debtorsList;
             ViewBag.RecentOrders = recentOrders;
 
             ViewBag.TopCustomersList = topCustomers.Select(c => new

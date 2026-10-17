@@ -1,4 +1,4 @@
-@model IEnumerable<GestPro.Models.Customer>
+@model IEnumerable<GestPro.ViewModels.CustomerListItemViewModel>
 @{
     ViewData["Title"] = "Gestão de Clientes";
 }
@@ -49,9 +49,7 @@
                 {
                     foreach (var customer in Model)
                     {
-                        var totalSpent = customer.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.TotalAmount);
-                        var totalPaid = customer.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.AmountPaid);
-                        var balanceDue = totalSpent - totalPaid;
+                        var balanceDue = customer.BalanceDue;
 
                         <tr>
                             <td>
@@ -70,7 +68,7 @@
                             </td>
                             <td><small class="text-muted">@(customer.Address ?? "-")</small></td>
                             <td>
-                                <span class="badge bg-secondary">@customer.Orders.Count pedido(s)</span>
+                                <span class="badge bg-secondary">@customer.OrdersCount pedido(s)</span>
                             </td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">

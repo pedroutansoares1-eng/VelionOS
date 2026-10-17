@@ -6,6 +6,7 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using GestPro.Data;
+using GestPro.Services;
 using System.Security.Claims;
 
 namespace GestPro.Controllers
@@ -325,40 +326,21 @@ namespace GestPro.Controllers
         // Export Debtors Report to PDF
         public async Task<IActionResult> ExportDebtorsPdf()
         {
-            var customersQuery = _context.Customers
-                .Include(c => c.Orders)
-                .AsQueryable();
-
-            if (IsVendedor)
-            {
-                // Vendedor so ve clientes/saldos dos proprios pedidos.
-                customersQuery = customersQuery.Where(c => c.Orders.Any(o => o.UserId == CurrentUserId));
-            }
-
-            var customers = await customersQuery.Take(MaxExportRows).ToListAsync();
-
-            var debtorsList = customers.Select(c =>
-            {
-                var activeOrders = c.Orders
-                    .Where(o => o.Status != "Cancelado" && (!IsVendedor || o.UserId == CurrentUserId))
-                    .ToList();
-                var totalSpent = activeOrders.Sum(o => o.TotalAmount);
-                var totalPaid = activeOrders.Sum(o => o.AmountPaid);
-                var balanceDue = totalSpent - totalPaid;
-
-                return new
+            // Agregação no banco. O Take agora limita os DEVEDORES (ordenados do
+            // maior saldo), não os clientes: antes o corte acontecia antes da soma,
+            // então uma base grande podia omitir devedores do relatório e do total.
+            var debtorsList = await DebtorQueries.Debtors(_context, IsVendedor ? CurrentUserId : null)
+                .Take(MaxExportRows)
+                .Select(d => new
                 {
-                    CustomerName = c.Name,
-                    Phone = c.Phone ?? "N/A",
-                    Email = c.Email ?? "N/A",
-                    TotalSpent = totalSpent,
-                    TotalPaid = totalPaid,
-                    BalanceDue = balanceDue
-                };
-            })
-            .Where(d => d.BalanceDue > 0)
-            .OrderByDescending(d => d.BalanceDue)
-            .ToList();
+                    CustomerName = d.CustomerName,
+                    Phone = d.Phone ?? "N/A",
+                    Email = d.Email ?? "N/A",
+                    d.TotalSpent,
+                    d.TotalPaid,
+                    d.BalanceDue
+                })
+                .ToListAsync();
 
             var pdfStream = Document.Create(container =>
             {

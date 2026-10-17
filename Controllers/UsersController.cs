@@ -21,10 +21,24 @@ namespace GestPro.Controllers
 
         public async Task<IActionResult> Index()
         {
+            // A contagem de pedidos vira subconsulta (COUNT) no banco. Antes o
+            // Include(u => u.Orders) materializava todos os pedidos de todos os
+            // usuários apenas para exibir esse número.
             var users = await _context.Users
-                .Include(u => u.Orders)
+                .AsNoTracking()
                 .OrderByDescending(u => u.CreatedAt)
+                .Select(u => new UserListItemViewModel
+                {
+                    Id = u.Id,
+                    Username = u.Username,
+                    FullName = u.FullName,
+                    Email = u.Email,
+                    Role = u.Role,
+                    CreatedAt = u.CreatedAt,
+                    OrdersCount = u.Orders.Count
+                })
                 .ToListAsync();
+
             return View(users);
         }
 

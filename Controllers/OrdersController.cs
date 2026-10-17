@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using GestPro.Data;
+using GestPro.Services;
 using GestPro.Models;
 using GestPro.ViewModels;
 
@@ -21,10 +21,13 @@ namespace GestPro.Controllers
 
         public async Task<IActionResult> Index(int? customerId, string? status, DateTime? startDate, DateTime? endDate, string? search, int pagina = 1)
         {
+            // AsNoTracking: a listagem é somente leitura. O Include de Items saiu —
+            // era a coleção mais pesada (várias linhas por pedido) e a view de
+            // listagem não renderiza itens.
             var query = _context.Orders
+                .AsNoTracking()
                 .Include(o => o.Customer)
                 .Include(o => o.User)
-                .Include(o => o.Items)
                 .AsQueryable();
 
             // Role filter: Vendedor only views their own orders unless Admin
@@ -63,7 +66,8 @@ namespace GestPro.Controllers
                                          o.Customer!.Name.ToLower().Contains(search));
             }
 
-            ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name", customerId);
+            // Só Id/Nome do cliente é necessário para o <select> do filtro.
+            ViewBag.Customers = await CustomerOptions.BuildAsync(_context, customerId);
             ViewBag.CurrentStatus = status;
             ViewBag.StartDate = startDate?.ToString("yyyy-MM-dd");
             ViewBag.EndDate = endDate?.ToString("yyyy-MM-dd");
@@ -105,7 +109,7 @@ namespace GestPro.Controllers
 
         public async Task<IActionResult> Create()
         {
-            ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name");
+            ViewBag.Customers = await CustomerOptions.BuildAsync(_context);
             // CountAsync()+1 repete numeros apos exclusoes; usamos o maior sufixo existente.
             var existingNumbers = await _context.Orders
                 .Where(o => o.OrderNumber != null && o.OrderNumber.StartsWith("PED-"))
@@ -192,7 +196,7 @@ namespace GestPro.Controllers
                 }
             }
 
-            ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name", model.CustomerId);
+            ViewBag.Customers = await CustomerOptions.BuildAsync(_context, model.CustomerId);
             return View(model);
         }
 
@@ -227,7 +231,7 @@ namespace GestPro.Controllers
                 }).ToList()
             };
 
-            ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name", vm.CustomerId);
+            ViewBag.Customers = await CustomerOptions.BuildAsync(_context, vm.CustomerId);
             return View(vm);
         }
 
@@ -298,7 +302,7 @@ namespace GestPro.Controllers
                 return RedirectToAction(nameof(Details), new { id = order.Id });
             }
 
-            ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name", model.CustomerId);
+            ViewBag.Customers = await CustomerOptions.BuildAsync(_context, model.CustomerId);
             return View(model);
         }
 
