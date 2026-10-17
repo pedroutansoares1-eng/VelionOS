@@ -524,6 +524,12 @@
             });
 
             // 3. Quick Order Preview Modal AJAX
+            // Escapa valores vindos do servidor antes de injetar via innerHTML.
+            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => (
+                { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+            ));
+            const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
             const orderPreviewModal = new bootstrap.Modal(document.getElementById('orderPreviewModal'));
             document.querySelectorAll('.btn-preview-order').forEach(btn => {
                 btn.addEventListener('click', function () {
@@ -540,14 +546,14 @@
                     fetch('/Dashboard/GetOrderDetailsJson?id=' + orderId)
                         .then(res => res.json())
                         .then(data => {
-                            document.getElementById('modalOrderTitle').innerHTML = `<i class="fa-solid fa-receipt text-primary me-2"></i>Pedido ${data.orderNumber}`;
+                            document.getElementById('modalOrderTitle').innerHTML = `<i class="fa-solid fa-receipt text-primary me-2"></i>Pedido ${esc(data.orderNumber)}`;
 
                             let itemsHtml = data.items.map(item => `
                                 <tr>
-                                    <td>${item.description}</td>
-                                    <td class="text-center">${item.quantity}</td>
-                                    <td class="text-end">R$ ${item.unitPrice.toLocaleString('pt-BR', {minimumFractionDigits:2})}</td>
-                                    <td class="text-end fw-bold">R$ ${item.totalPrice.toLocaleString('pt-BR', {minimumFractionDigits:2})}</td>
+                                    <td>${esc(item.description)}</td>
+                                    <td class="text-center">${Number(item.quantity || 0)}</td>
+                                    <td class="text-end">R$ ${brl(item.unitPrice)}</td>
+                                    <td class="text-end fw-bold">R$ ${brl(item.totalPrice)}</td>
                                 </tr>
                             `).join('');
 
@@ -555,13 +561,13 @@
                                 <div class="row g-3 mb-3">
                                     <div class="col-6">
                                         <small class="text-muted d-block">Cliente</small>
-                                        <strong class="text-main fs-6">${data.customerName}</strong>
-                                        <div class="extra-small text-muted">${data.phone || ''}</div>
+                                        <strong class="text-main fs-6">${esc(data.customerName)}</strong>
+                                        <div class="extra-small text-muted">${esc(data.phone) || ''}</div>
                                     </div>
                                     <div class="col-6 text-end">
                                         <small class="text-muted d-block">Data & Status</small>
-                                        <span class="badge bg-primary-subtle text-primary fw-semibold">${data.status}</span>
-                                        <div class="extra-small text-muted mt-1">${data.date}</div>
+                                        <span class="badge bg-primary-subtle text-primary fw-semibold">${esc(data.status)}</span>
+                                        <div class="extra-small text-muted mt-1">${esc(data.date)}</div>
                                     </div>
                                 </div>
 
@@ -583,10 +589,10 @@
 
                                 <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
                                     <div>
-                                        <span class="small text-muted">Pago: R$ ${data.amountPaid.toLocaleString('pt-BR', {minimumFractionDigits:2})}</span>
-                                        <span class="small fw-bold ms-3 ${data.balanceDue > 0 ? 'text-danger' : 'text-success'}">Pendente: R$ ${data.balanceDue.toLocaleString('pt-BR', {minimumFractionDigits:2})}</span>
+                                        <span class="small text-muted">Pago: R$ ${brl(data.amountPaid)}</span>
+                                        <span class="small fw-bold ms-3 ${data.balanceDue > 0 ? 'text-danger' : 'text-success'}">Pendente: R$ ${brl(data.balanceDue)}</span>
                                     </div>
-                                    <div class="fw-extrabold text-primary fs-5">Total: R$ ${data.totalAmount.toLocaleString('pt-BR', {minimumFractionDigits:2})}</div>
+                                    <div class="fw-extrabold text-primary fs-5">Total: R$ ${brl(data.totalAmount)}</div>
                                 </div>
                             `;
                         })

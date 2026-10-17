@@ -6,6 +6,7 @@ namespace GestPro.Services
     public interface IEmailSender
     {
         Task SendConfirmationAsync(string recipient, string confirmationLink, CancellationToken cancellationToken = default);
+        Task SendPasswordResetAsync(string recipient, string resetLink, CancellationToken cancellationToken = default);
     }
 
     public sealed class SmtpEmailSender : IEmailSender
@@ -21,7 +22,24 @@ namespace GestPro.Services
             _logger = logger;
         }
 
-        public async Task SendConfirmationAsync(string recipient, string confirmationLink, CancellationToken cancellationToken = default)
+        public Task SendConfirmationAsync(string recipient, string confirmationLink, CancellationToken cancellationToken = default)
+            => SendAsync(
+                recipient,
+                "Confirme seu e-mail - GestPro",
+                $"Olá!\n\nConfirme seu e-mail acessando:\n{confirmationLink}\n\nO link expira em 24 horas.",
+                "Link de confirmação",
+                cancellationToken);
+
+        public Task SendPasswordResetAsync(string recipient, string resetLink, CancellationToken cancellationToken = default)
+            => SendAsync(
+                recipient,
+                "Recuperação de senha - GestPro",
+                $"Olá!\n\nRedefina sua senha acessando:\n{resetLink}\n\nO link expira em 2 horas e só pode ser usado uma vez.\n" +
+                "Se você não solicitou esta alteração, ignore este e-mail — sua senha permanece inalterada.",
+                "Link de recuperação",
+                cancellationToken);
+
+        private async Task SendAsync(string recipient, string subject, string body, string linkLabel, CancellationToken cancellationToken)
         {
             var host = _configuration["Smtp:Host"] ?? Environment.GetEnvironmentVariable("Smtp__Host");
             var portText = _configuration["Smtp:Port"] ?? Environment.GetEnvironmentVariable("Smtp__Port");
@@ -33,7 +51,7 @@ namespace GestPro.Services
             {
                 if (_environment.IsDevelopment())
                 {
-                    _logger.LogInformation("Link de confirmação para {Recipient}: {ConfirmationLink}", recipient, confirmationLink);
+                    _logger.LogInformation("{Label} para {Recipient}: {Link}", linkLabel, recipient, body);
                     return;
                 }
                 throw new InvalidOperationException("O serviço de e-mail não está configurado.");
@@ -46,8 +64,8 @@ namespace GestPro.Services
             };
             using var message = new MailMessage(from, recipient)
             {
-                Subject = "Confirme seu e-mail - GestPro",
-                Body = $"Olá!\n\nConfirme seu e-mail acessando:\n{confirmationLink}\n\nO link expira em 24 horas.",
+                Subject = subject,
+                Body = body,
                 IsBodyHtml = false
             };
             await client.SendMailAsync(message, cancellationToken);

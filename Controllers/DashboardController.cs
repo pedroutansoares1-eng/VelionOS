@@ -242,6 +242,13 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
+            // Mesma regra de posse aplicada em OrdersController.Details/Edit/Delete.
+            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
+            {
+                return Forbid();
+            }
+
             return Json(new
             {
                 id = order.Id,
