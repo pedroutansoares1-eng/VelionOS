@@ -58,6 +58,9 @@ builder.Services.AddRateLimiter(options =>
     // CheckAvailability responde se username/email já existem (necessário no
     // register, mas é um oracle de enumeração): limitamos a 30 req/min por IP.
     options.AddPolicy("availability", ctx => FixedPerClient(ctx, 30, TimeSpan.FromMinutes(1)));
+    // Endpoint de relatório de CSP é anônimo e pode ser bombardeado por um
+    // atacante para inundar os logs: limitamos a 60 req/min por IP.
+    options.AddPolicy("csp-report", ctx => FixedPerClient(ctx, 60, TimeSpan.FromMinutes(1)));
 });
 // Chaves de criptografia (cookies + antiforgery) persistidas no banco:
 // sem isso, cada restart/deploy do container em produção gera chaves novas e
@@ -86,6 +89,12 @@ if (!string.IsNullOrWhiteSpace(dataProtectionCertPath))
 builder.Services.AddHttpClient<IReceitaService, ReceitaService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<INotaFiscalEmissorService, NotaFiscalEmissorService>();
+
+// Health check: /health responde 200 quando o banco está acessível, 503 caso
+// contrário. É o que o readiness probe do provedor consulta para decidir se o
+// container recebe tráfego.
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? Environment.GetEnvironmentVariable("DATABASE_URL");
@@ -213,7 +222,13 @@ app.Use(async (context, next) =>
         "frame-ancestors 'none'; " +
         "object-src 'none'; " +
         "base-uri 'self'; " +
-        "form-action 'self'";
+        "form-action 'self'; " +
+        "report-uri /CspReport";
+
+    // Reporting-Endpoints (Reporting API moderna) permite que o navegador
+    // envie violações de CSP estruturadas para o endpoint acima, ajudando a
+    // detectar tentativas de XSS em produção.
+    context.Response.Headers["Reporting-Endpoints"] = "csp-endpoint=\"/CspReport\"";
     context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
 
     // COOP isola a janela do navegador (impede atacantes de manipular
@@ -223,6 +238,38 @@ app.Use(async (context, next) =>
     context.Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
 
     await next();
+});
+
+// Logging estruturado de requisições: em produção os logs do console são a
+// fonte persistente (drenada pelo provedor). Cada request gera uma linha
+// consultável com método, rota, status, duração e usuário — trilha de
+// auditoria operacional e base para detectar anomalias (picos de 4xx/5xx,
+// latência, tentativas de acesso).
+app.Use(async (context, next) =>
+{
+    var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+    try
+    {
+        await next();
+    }
+    finally
+    {
+        stopwatch.Stop();
+        var logger = context.RequestServices.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("HttpRequest");
+        var userId = context.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+        var level = context.Response.StatusCode >= 500 ? LogLevel.Warning
+            : context.Response.StatusCode >= 400 ? LogLevel.Information
+            : LogLevel.Information;
+
+        logger.Log(level,
+            "HTTP {Method} {Path} -> {StatusCode} em {Duration}ms{User}",
+            context.Request.Method,
+            context.Request.Path.Value,
+            context.Response.StatusCode,
+            stopwatch.ElapsedMilliseconds,
+            userId != null ? $" (usuário {userId})" : "");
+    }
 });
 app.UseStaticFiles();
 
@@ -240,5 +287,27 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+// Health check para o readiness probe do provedor/monitoramento: 200 quando o
+// banco responde, 503 quando não. O filtro "ready" inclui apenas a checagem de
+// banco (tags: ["ready"] no registro). Corpo em JSON para leitura fácil.
+app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    ResponseWriter = async (context, report) =>
+    {
+        context.Response.ContentType = "application/json";
+        await context.Response.WriteAsJsonAsync(new
+        {
+            status = report.Status.ToString(),
+            checks = report.Entries.Select(e => new
+            {
+                name = e.Key,
+                status = e.Value.Status.ToString(),
+                description = e.Value.Description
+            }),
+            totalDuration = report.TotalDuration.TotalMilliseconds
+        });
+    }
+});
 
 app.Run();
