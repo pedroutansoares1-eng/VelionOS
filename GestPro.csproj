@@ -26,4 +26,12 @@
     <PackageReference Include="QuestPDF" Version="2026.9.0" />
   </ItemGroup>
 
+  <!-- O seed inicial (DbInitializer) expõe um ponto interno para o teste do
+       caminho de tolerância a corrida de startup. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>GestPro.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
 </Project>
