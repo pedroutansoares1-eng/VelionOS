@@ -56,6 +56,10 @@ namespace GestPro.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CpfCnpj");
+
+                    b.HasIndex("Name");
+
                     b.ToTable("Customers");
                 });
 
@@ -132,7 +136,11 @@ namespace GestPro.Data.Migrations
 
                     b.HasIndex("CustomerId");
 
+                    b.HasIndex("Date");
+
                     b.HasIndex("OrderId");
+
+                    b.HasIndex("Type");
 
                     b.ToTable("FinancialTransactions");
                 });
@@ -202,8 +210,12 @@ namespace GestPro.Data.Migrations
 
                     b.HasIndex("ClienteId");
 
+                    b.HasIndex("DataEmissao");
+
                     b.HasIndex("PedidoId")
                         .IsUnique();
+
+                    b.HasIndex("Status");
 
                     b.HasIndex("Numero", "Serie")
                         .IsUnique();
@@ -248,6 +260,13 @@ namespace GestPro.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("OrderDate");
+
+                    b.HasIndex("OrderNumber")
+                        .IsUnique();
+
+                    b.HasIndex("Status");
 
                     b.HasIndex("UserId");
 

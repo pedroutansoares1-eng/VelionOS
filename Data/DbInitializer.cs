@@ -85,7 +85,7 @@ namespace GestPro.Data
 
                 SeedDemoData(context, admin, vendedor);
             }
-            catch (DbUpdateException ex) when (IsDuplicateKeyViolation(ex))
+            catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex))
             {
                 // Outro pod venceu a corrida de startup e ja semeou os dados. Nao e
                 // erro: o banco esta pronto e este processo pode seguir normalmente.
@@ -93,16 +93,6 @@ namespace GestPro.Data
                     "Dados iniciais ja foram semeados por outro processo (corrida de startup); seguindo sem semear.");
             }
         }
-
-        // Detecta violacao de unicidade/pk nos dois provedores suportados. E a
-        // assinatura exata da corrida de seed: dois processos inserem a mesma
-        // linha (Users.Username, OrderNumber, ...) e um deles perde.
-        private static bool IsDuplicateKeyViolation(DbUpdateException ex) => ex.InnerException switch
-        {
-            Npgsql.PostgresException pg => pg.SqlState == Npgsql.PostgresErrorCodes.UniqueViolation,
-            Microsoft.Data.Sqlite.SqliteException sqlite => sqlite.SqliteErrorCode == 19, // SQLITE_CONSTRAINT
-            _ => false
-        };
 
         private static void SeedDemoData(AppDbContext context, User admin, User vendedor)
         {

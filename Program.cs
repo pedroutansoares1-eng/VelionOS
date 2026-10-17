@@ -109,26 +109,42 @@ builder.Services.AddScoped<INotaFiscalEmissorService, NotaFiscalEmissorService>(
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
-var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? Environment.GetEnvironmentVariable("DATABASE_URL");
-
-var usesPostgres = connectionString?.Contains("Host=", StringComparison.OrdinalIgnoreCase) == true
+// Detecta o provedor pelo formato da connection string. Centralizado porque o
+// valor é usado no fail-fast de produção, no registro do DbContext e no log de
+// inicialização.
+static bool UsesPostgres(string? connectionString) =>
+    connectionString?.Contains("Host=", StringComparison.OrdinalIgnoreCase) == true
     || connectionString?.Contains("postgres", StringComparison.OrdinalIgnoreCase) == true
     || connectionString?.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) == true
     || connectionString?.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase) == true;
 
+// Leitura "de boot": neste ponto só os provedores já registrados (variáveis de
+// ambiente e args) estão disponíveis. É o suficiente para o fail-fast abaixo.
+var bootConnectionString = builder.Configuration.GetConnectionString("Default")
+    ?? Environment.GetEnvironmentVariable("DATABASE_URL");
+
 // Sem nenhuma connection string em produção o app cairia num arquivo SQLite
 // local/efêmero, gravaria tudo nele e o /health ainda responderia "healthy" —
 // perdendo os dados no próximo deploy. Melhor falhar o boot explicitamente.
-if (builder.Environment.IsProduction() && string.IsNullOrWhiteSpace(connectionString))
+if (builder.Environment.IsProduction() && string.IsNullOrWhiteSpace(bootConnectionString))
 {
     throw new InvalidOperationException(
         "Nenhuma connection string configurada em produção (ConnectionStrings:Default ou DATABASE_URL).");
 }
 
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
 {
-    if (usesPostgres)
+    // Resolvida aqui, e não no topo do arquivo: a configuração só fica completa
+    // depois que o host é construído. Lendo cedo demais, fontes registradas
+    // depois — como a sobreposição de configuração usada pelos testes de
+    // integração — eram ignoradas e o processo caía no SQLite padrão
+    // ("gestpro.db" no diretório de trabalho), compartilhando estado entre
+    // execuções em vez de usar o banco isolado.
+    var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+    var connectionString = configuration.GetConnectionString("Default")
+        ?? Environment.GetEnvironmentVariable("DATABASE_URL");
+
+    if (UsesPostgres(connectionString))
     {
         options.UseNpgsql(connectionString);
     }
@@ -203,7 +219,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 var app = builder.Build();
 
-app.Logger.LogInformation("Banco de dados configurado: {Provider}", usesPostgres ? "PostgreSQL" : "SQLite");
+app.Logger.LogInformation("Banco de dados configurado: {Provider}",
+    UsesPostgres(app.Configuration.GetConnectionString("Default")
+        ?? Environment.GetEnvironmentVariable("DATABASE_URL")) ? "PostgreSQL" : "SQLite");
 
 // Seed Database
 using (var scope = app.Services.CreateScope())
