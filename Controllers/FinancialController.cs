@@ -19,7 +19,7 @@ namespace GestPro.Controllers
         }
 
         // Cash flow overview & transaction list
-        public async Task<IActionResult> Index(string? period, string? type, DateTime? startDate, DateTime? endDate)
+        public async Task<IActionResult> Index(string? period, string? type, DateTime? startDate, DateTime? endDate, int pagina = 1)
         {
             var now = DateTime.UtcNow;
             DateTime start = startDate ?? new DateTime(now.Year, now.Month, 1);
@@ -63,11 +63,20 @@ namespace GestPro.Controllers
                 query = query.Where(t => t.Type == type);
             }
 
-            var transactions = await query.OrderByDescending(t => t.Date).ToListAsync();
-
-            var totalEntradas = transactions.Where(t => t.Type == "Entrada").Sum(t => t.Amount);
-            var totalSaidas = transactions.Where(t => t.Type == "Saída").Sum(t => t.Amount);
+            // Totais calculados sobre TODA a consulta filtrada (SumAsync no
+            // banco), antes da paginação — senão mostrariam só a página atual.
+            var totalEntradas = await query.Where(t => t.Type == "Entrada").SumAsync(t => t.Amount);
+            var totalSaidas = await query.Where(t => t.Type == "Saída").SumAsync(t => t.Amount);
             var saldo = totalEntradas - totalSaidas;
+
+            if (pagina < 1) pagina = 1;
+            const int tamanho = 20;
+            var totalLinhas = await query.CountAsync();
+            var transactions = await query
+                .OrderByDescending(t => t.Date)
+                .Skip((pagina - 1) * tamanho)
+                .Take(tamanho)
+                .ToListAsync();
 
             ViewBag.Period = period ?? "month";
             ViewBag.Type = type;
@@ -76,6 +85,9 @@ namespace GestPro.Controllers
             ViewBag.TotalEntradas = totalEntradas;
             ViewBag.TotalSaidas = totalSaidas;
             ViewBag.Saldo = saldo;
+            ViewBag.Pagina = pagina;
+            ViewBag.Total = totalLinhas;
+            ViewBag.Tamanho = tamanho;
 
             return View(transactions);
         }

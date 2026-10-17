@@ -19,7 +19,7 @@ namespace GestPro.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(int? customerId, string? status, DateTime? startDate, DateTime? endDate, string? search)
+        public async Task<IActionResult> Index(int? customerId, string? status, DateTime? startDate, DateTime? endDate, string? search, int pagina = 1)
         {
             var query = _context.Orders
                 .Include(o => o.Customer)
@@ -69,7 +69,15 @@ namespace GestPro.Controllers
             ViewBag.EndDate = endDate?.ToString("yyyy-MM-dd");
             ViewBag.Search = search;
 
-            var orders = await query.OrderByDescending(o => o.OrderDate).ToListAsync();
+            if (pagina < 1) pagina = 1;
+            const int tamanho = 20;
+            ViewBag.Pagina = pagina;
+            ViewBag.Total = await query.CountAsync();
+            var orders = await query
+                .OrderByDescending(o => o.OrderDate)
+                .Skip((pagina - 1) * tamanho)
+                .Take(tamanho)
+                .ToListAsync();
             return View(orders);
         }
 

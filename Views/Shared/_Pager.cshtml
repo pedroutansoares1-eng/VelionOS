@@ -1,0 +1,82 @@
+@*
+    Controles de paginação reutilizável.
+
+    Espera nos ViewBag:
+      - ViewBag.Pagina (página atual, 1-based)
+      - ViewBag.Total  (total de linhas do conjunto completo)
+      - ViewBag.Tamanho (tamanho da página; padrão 20)
+
+    Preserva todos os parâmetros de filtro da query string atual (status,
+    search, datas etc.) e altera apenas "pagina", para que a paginação não
+    perca os filtros aplicados. Fica oculto quando há uma única página.
+*@
+@{
+    var pagina = ViewBag.Pagina as int? ?? 1;
+    var total = ViewBag.Total as int? ?? 0;
+    var tamanho = ViewBag.Tamanho as int? ?? 20;
+    if (tamanho < 1) tamanho = 20;
+    var totalPaginas = Math.Max(1, (int)Math.Ceiling(total / (double)tamanho));
+    if (pagina > totalPaginas) pagina = totalPaginas;
+
+    // Monta a URL de uma página preservando os filtros atuais da query string.
+    Func<int, string> montarUrl = p =>
+    {
+        var parametros = new List<string>();
+        foreach (var kv in Context.Request.Query)
+        {
+            if (string.Equals(kv.Key, "pagina", StringComparison.OrdinalIgnoreCase)) continue;
+            foreach (var valor in kv.Value)
+                parametros.Add($"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(valor ?? string.Empty)}");
+        }
+        parametros.Add($"pagina={p}");
+        return "?" + string.Join("&", parametros);
+    };
+}
+
+@if (totalPaginas > 1)
+{
+    <nav aria-label="Paginação" class="d-flex justify-content-between align-items-center mt-3 mb-4 flex-wrap gap-2">
+        <small class="text-muted">
+            Página @pagina de @totalPaginas (@total registro(s))
+        </small>
+        <ul class="pagination pagination-sm mb-0">
+            @* Anterior *@
+            <li class="page-item @(pagina <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@(pagina <= 1 ? "#" : montarUrl(pagina - 1))" aria-label="Anterior">&laquo;</a>
+            </li>
+
+            @* Janela de páginas ao redor da atual (máx. 7) *@
+            @{
+                var inicio = Math.Max(1, pagina - 3);
+                var fim = Math.Min(totalPaginas, pagina + 3);
+            }
+            @if (inicio > 1)
+            {
+                <li class="page-item"><a class="page-link" href="@montarUrl(1)">1</a></li>
+                if (inicio > 2)
+                {
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                }
+            }
+            @for (var p = inicio; p <= fim; p++)
+            {
+                <li class="page-item @(p == pagina ? "active" : "")">
+                    <a class="page-link" href="@montarUrl(p)">@p</a>
+                </li>
+            }
+            @if (fim < totalPaginas)
+            {
+                if (fim < totalPaginas - 1)
+                {
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                }
+                <li class="page-item"><a class="page-link" href="@montarUrl(totalPaginas)">@totalPaginas</a></li>
+            }
+
+            @* Próxima *@
+            <li class="page-item @(pagina >= totalPaginas ? "disabled" : "")">
+                <a class="page-link" href="@(pagina >= totalPaginas ? "#" : montarUrl(pagina + 1))" aria-label="Próxima">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+}
