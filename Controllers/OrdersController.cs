@@ -337,6 +337,15 @@ namespace GestPro.Controllers
                 return Forbid();
             }
 
+            // A FK NotasFiscais.PedidoId é RESTRICT: excluir o pedido com NF
+            // emitida estourava DbUpdateException (500) no SaveChanges. Bloqueamos
+            // antes, com mensagem clara.
+            if (await _context.NotasFiscais.AnyAsync(n => n.PedidoId == id))
+            {
+                TempData["ErrorMessage"] = "Não é possível excluir um pedido que possui nota fiscal emitida.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
             _context.FinancialTransactions.RemoveRange(order.FinancialTransactions);
             _context.Payments.RemoveRange(order.Payments);
             _context.OrderItems.RemoveRange(order.Items);

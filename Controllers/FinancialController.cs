@@ -18,6 +18,15 @@ namespace GestPro.Controllers
             _context = context;
         }
 
+        // Whitelist dos valores aceitos no formulário de lançamento manual: sem
+        // elas, Type/Category aceitariam qualquer texto e quebrariam os totais
+        // do dashboard (que agrupam por esses valores).
+        private static readonly HashSet<string> AllowedTransactionTypes =
+            new(StringComparer.Ordinal) { "Entrada", "Saída" };
+
+        private static readonly HashSet<string> AllowedTransactionCategories =
+            new(StringComparer.Ordinal) { "Vendas", "Suprimentos", "Aluguel", "Salários", "Serviços", "Outros" };
+
         // Cash flow overview & transaction list
         public async Task<IActionResult> Index(string? period, string? type, DateTime? startDate, DateTime? endDate, int pagina = 1)
         {
@@ -212,6 +221,23 @@ namespace GestPro.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateTransaction(FinancialTransaction transaction)
         {
+            // Whitelist dos campos controlados pelo formulário: sem isso o model
+            // binder aceitaria a entidade inteira (Id, OrderId arbitrário) e
+            // Type/Category como texto livre, permitindo injetar lançamentos
+            // inconsistentes ou amarrados a pedidos de terceiros.
+            if (transaction.Id != 0)
+                ModelState.AddModelError(string.Empty, "Lançamento inválido.");
+
+            if (!AllowedTransactionTypes.Contains(transaction.Type))
+                ModelState.AddModelError(nameof(transaction.Type), "Tipo inválido.");
+
+            if (!AllowedTransactionCategories.Contains(transaction.Category))
+                ModelState.AddModelError(nameof(transaction.Category), "Categoria inválida.");
+
+            // Lançamento manual não se vincula a um pedido: esse vínculo é feito
+            // pelo fluxo de baixa de pagamento, que valida o dono do pedido.
+            transaction.OrderId = null;
+
             if (ModelState.IsValid)
             {
                 transaction.Date = DateTime.UtcNow;
@@ -231,12 +257,15 @@ namespace GestPro.Controllers
         public async Task<IActionResult> DeleteTransaction(int id)
         {
             var transaction = await _context.FinancialTransactions.FindAsync(id);
-            if (transaction != null)
+            if (transaction == null)
             {
-                _context.FinancialTransactions.Remove(transaction);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Lançamento excluído com sucesso!";
+                TempData["ErrorMessage"] = "Lançamento não encontrado.";
+                return RedirectToAction(nameof(Index));
             }
+
+            _context.FinancialTransactions.Remove(transaction);
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Lançamento excluído com sucesso!";
             return RedirectToAction(nameof(Index));
         }
     }

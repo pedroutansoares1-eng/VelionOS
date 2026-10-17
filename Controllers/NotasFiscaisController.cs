@@ -87,10 +87,11 @@ namespace GestPro.Controllers
             {
                 TempData["ErrorMessage"] = ex.Message;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Mensagens internas de exceção não devem vazar para a UI.
-                _logger.LogError("Falha ao emitir NF para o pedido {PedidoId}", pedidoId);
+                // Loga a exceção completa (com stack trace): antes o catch genérico
+                // registrava só o id do pedido e o incidente ficava indiagnosticável.
+                _logger.LogError(ex, "Falha ao emitir NF para o pedido {PedidoId}", pedidoId);
                 TempData["ErrorMessage"] = "Não foi possível emitir a nota fiscal. Tente novamente.";
             }
             return RedirectToAction(nameof(Index));

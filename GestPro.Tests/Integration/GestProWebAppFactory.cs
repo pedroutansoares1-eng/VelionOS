@@ -22,6 +22,49 @@ public sealed class GestProWebAppFactory : WebApplicationFactory<Program>
     private readonly string _dbPath =
         Path.Combine(Path.GetTempPath(), $"gestpro-test-{Guid.NewGuid():N}.db");
 
+    // Clientes já autenticados, reaproveitados entre testes. O rate limiter de
+    // login é chaveado por IP e no TestServer todos os testes compartilham o
+    // mesmo endereço: refazer login em cada teste estouraria o limite de
+    // 10/min e deixaria a suíte intermitente (429).
+    private readonly Dictionary<string, HttpClient> _authedClients = new();
+
+    /// <summary>
+    /// Devolve um cliente HTTP já autenticado (cookie de sessão) para o usuário
+    /// informado. O login é feito uma única vez por usuário e reaproveitado.
+    /// </summary>
+    public async Task<HttpClient> GetAuthenticatedClientAsync(string username, string password)
+    {
+        lock (_authedClients)
+        {
+            if (_authedClients.TryGetValue(username, out var cached)) return cached;
+        }
+
+        var client = CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+
+        var token = await client.GetAntiForgeryTokenAsync("/Account/Login");
+        var response = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["Username"] = username,
+                ["Password"] = password,
+                ["__RequestVerificationToken"] = token
+            }));
+
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains("/Dashboard", response.Headers.Location!.ToString());
+
+        lock (_authedClients)
+        {
+            _authedClients[username] = client;
+        }
+
+        return client;
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // O DbInitializer lê estas variáveis direto do ambiente antes de semear
@@ -48,6 +91,10 @@ public sealed class GestProWebAppFactory : WebApplicationFactory<Program>
         base.Dispose(disposing);
 
         if (!disposing) return;
+
+        foreach (var client in _authedClients.Values) client.Dispose();
+        _authedClients.Clear();
+
         try
         {
             if (File.Exists(_dbPath)) File.Delete(_dbPath);

@@ -20,6 +20,17 @@ var builder = WebApplication.CreateBuilder(args);
 // Licença do QuestPDF configurada uma única vez (antes ficava em dois controllers).
 QuestPDF.Settings.License = LicenseType.Community;
 
+// Em produção, App:PublicUrl é obrigatório. Sem ele os links de e-mail
+// (confirmação/reset) usariam o header Host do cliente — um atacante poderia
+// apontá-los para o próprio domínio e roubar o token na query string (host
+// header injection). Falhamos o boot em vez de degradar em silêncio.
+if (builder.Environment.IsProduction()
+    && !Uri.TryCreate(builder.Configuration["App:PublicUrl"], UriKind.Absolute, out _))
+{
+    throw new InvalidOperationException(
+        "App:PublicUrl (App__PublicUrl) é obrigatório em produção para montar os links de e-mail com segurança.");
+}
+
 // Add services to the container.
 builder.Services.AddControllersWithViews(options =>
 {
@@ -101,9 +112,23 @@ builder.Services.AddHealthChecks()
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? Environment.GetEnvironmentVariable("DATABASE_URL");
 
+var usesPostgres = connectionString?.Contains("Host=", StringComparison.OrdinalIgnoreCase) == true
+    || connectionString?.Contains("postgres", StringComparison.OrdinalIgnoreCase) == true
+    || connectionString?.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) == true
+    || connectionString?.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase) == true;
+
+// Sem nenhuma connection string em produção o app cairia num arquivo SQLite
+// local/efêmero, gravaria tudo nele e o /health ainda responderia "healthy" —
+// perdendo os dados no próximo deploy. Melhor falhar o boot explicitamente.
+if (builder.Environment.IsProduction() && string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Nenhuma connection string configurada em produção (ConnectionStrings:Default ou DATABASE_URL).");
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-    if (connectionString?.Contains("Host=", StringComparison.OrdinalIgnoreCase) == true || connectionString?.Contains("postgres", StringComparison.OrdinalIgnoreCase) == true)
+    if (usesPostgres)
     {
         options.UseNpgsql(connectionString);
     }
@@ -177,6 +202,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 var app = builder.Build();
+
+app.Logger.LogInformation("Banco de dados configurado: {Provider}", usesPostgres ? "PostgreSQL" : "SQLite");
 
 // Seed Database
 using (var scope = app.Services.CreateScope())
