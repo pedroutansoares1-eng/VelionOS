@@ -10,24 +10,50 @@ namespace GestPro.Data
         public static void Initialize(AppDbContext context, bool includeDemoData = true, ILogger? logger = null)
         {
             MigrateWithRetry(context, logger);
+            BackfillSecurityStamps(context);
+            SeedInitialUsers(context, includeDemoData, logger);
+        }
 
-            // Backfill do security stamp: usuarios criados antes da coluna
-            // existir ficam com "" (default da migracao). Cada um recebe um
-            // GUID proprio para que a rotacao de senha derrube sessoes de verdade.
+        // Backfill do security stamp: usuarios criados antes da coluna existir
+        // ficam com "" (default da migracao). Cada um recebe um GUID proprio para
+        // que a rotacao de senha derrube sessoes de verdade.
+        private static void BackfillSecurityStamps(AppDbContext context)
+        {
             var usersWithoutStamp = context.Users.Where(u => u.SecurityStamp == "" || u.SecurityStamp == null).ToList();
-            if (usersWithoutStamp.Count > 0)
-            {
-                foreach (var u in usersWithoutStamp) u.SecurityStamp = Guid.NewGuid().ToString("N");
-                context.SaveChanges();
-            }
+            if (usersWithoutStamp.Count == 0) return;
 
-            if (!context.Users.Any())
-            {
-                var adminPassword = Environment.GetEnvironmentVariable("GESTPRO_ADMIN_PASSWORD");
-                var vendedorPassword = Environment.GetEnvironmentVariable("GESTPRO_VENDEDOR_PASSWORD");
-                if (string.IsNullOrWhiteSpace(adminPassword) || string.IsNullOrWhiteSpace(vendedorPassword))
-                    throw new InvalidOperationException("GESTPRO_ADMIN_PASSWORD and GESTPRO_VENDEDOR_PASSWORD must be configured before seeding users.");
+            foreach (var u in usersWithoutStamp) u.SecurityStamp = Guid.NewGuid().ToString("N");
+            context.SaveChanges();
+        }
 
+        /// <summary>
+        /// Semeia os usuarios iniciais quando o banco esta vazio. E tolerante a
+        /// corrida de startup: com varios pods subindo ao mesmo tempo, o primeiro
+        /// semeia e os demais recebem violacao de unicidade — tratada como "ja
+        /// semeado", nao como falha de boot.
+        /// </summary>
+        internal static void SeedInitialUsers(AppDbContext context, bool includeDemoData, ILogger? logger)
+        {
+            if (context.Users.Any()) return;
+
+            InsertInitialUsers(context, includeDemoData, logger);
+        }
+
+        /// <summary>
+        /// Insere usuarios (e dados de demonstracao) sem a checagem de existencia.
+        /// E separado para que o teste exercite diretamente o caminho de tolerancia
+        /// a corrida (violacao de unicidade), que e o que acontece quando outro
+        /// processo semeou o banco entre a checagem e o INSERT.
+        /// </summary>
+        internal static void InsertInitialUsers(AppDbContext context, bool includeDemoData, ILogger? logger)
+        {
+            var adminPassword = Environment.GetEnvironmentVariable("GESTPRO_ADMIN_PASSWORD");
+            var vendedorPassword = Environment.GetEnvironmentVariable("GESTPRO_VENDEDOR_PASSWORD");
+            if (string.IsNullOrWhiteSpace(adminPassword) || string.IsNullOrWhiteSpace(vendedorPassword))
+                throw new InvalidOperationException("GESTPRO_ADMIN_PASSWORD and GESTPRO_VENDEDOR_PASSWORD must be configured before seeding users.");
+
+            try
+            {
                 var admin = new User
                 {
                     Username = "admin",
@@ -57,133 +83,156 @@ namespace GestPro.Data
                 // explicitamente: em Producao a base comeca vazia de proposito.
                 if (!includeDemoData) return;
 
-                // Seed sample customers
-                var c1 = new Customer
-                {
-                    Name = "Empresa ABC Ltda",
-                    Email = "contato@abc.com",
-                    Phone = "(11) 98765-4321",
-                    CpfCnpj = "12.345.678/0001-90",
-                    Address = "Av. Paulista, 1000 - São Paulo/SP",
-                    Notes = "Cliente VIP com pagamento preferencial via Pix.",
-                    CreatedAt = DateTime.UtcNow.AddDays(-30)
-                };
-
-                var c2 = new Customer
-                {
-                    Name = "João Silva Santos",
-                    Email = "joao.silva@gmail.com",
-                    Phone = "(21) 99887-1122",
-                    CpfCnpj = "123.456.789-00",
-                    Address = "Rua Copacabana, 45 - Rio de Janeiro/RJ",
-                    Notes = "Solicita envio de nota fiscal por e-mail.",
-                    CreatedAt = DateTime.UtcNow.AddDays(-20)
-                };
-
-                var c3 = new Customer
-                {
-                    Name = "Maria Oliveira - Soluções Tech",
-                    Email = "maria@solucoestech.com.br",
-                    Phone = "(31) 97654-3210",
-                    CpfCnpj = "98.765.432/0001-10",
-                    Address = "Rua da Bahia, 500 - Belo Horizonte/MG",
-                    Notes = "Prazo de pagamento 15 dias.",
-                    CreatedAt = DateTime.UtcNow.AddDays(-10)
-                };
-
-                context.Customers.AddRange(c1, c2, c3);
-                context.SaveChanges();
-
-                // Seed sample orders
-                var o1 = new Order
-                {
-                    OrderNumber = "PED-0001",
-                    CustomerId = c1.Id,
-                    UserId = admin.Id,
-                    OrderDate = DateTime.UtcNow.AddDays(-15),
-                    Status = "Entregue",
-                    TotalAmount = 1500.00m,
-                    AmountPaid = 1500.00m,
-                    Observations = "Pedido entregue com sucesso e pago integralmente."
-                };
-                o1.Items.Add(new OrderItem { Description = "Desenvolvimento Web Customizado", Quantity = 1, UnitPrice = 1500.00m });
-                o1.Payments.Add(new Payment { Amount = 1500.00m, Date = DateTime.UtcNow.AddDays(-15), PaymentMethod = "Pix", Notes = "Pagamento à vista" });
-
-                var o2 = new Order
-                {
-                    OrderNumber = "PED-0002",
-                    CustomerId = c2.Id,
-                    UserId = vendedor.Id,
-                    OrderDate = DateTime.UtcNow.AddDays(-5),
-                    Status = "Em produção",
-                    TotalAmount = 2400.00m,
-                    AmountPaid = 1000.00m,
-                    Observations = "Entrada de R$ 1.000,00 efetuada. Restante na entrega."
-                };
-                o2.Items.Add(new OrderItem { Description = "Consultoria em TI (horas)", Quantity = 10, UnitPrice = 150.00m });
-                o2.Items.Add(new OrderItem { Description = "Suporte Técnico", Quantity = 1, UnitPrice = 900.00m });
-                o2.Payments.Add(new Payment { Amount = 1000.00m, Date = DateTime.UtcNow.AddDays(-5), PaymentMethod = "Cartão de Crédito", Notes = "Entrada 1/2" });
-
-                var o3 = new Order
-                {
-                    OrderNumber = "PED-0003",
-                    CustomerId = c3.Id,
-                    UserId = admin.Id,
-                    OrderDate = DateTime.UtcNow.AddDays(-2),
-                    Status = "Pendente",
-                    TotalAmount = 850.00m,
-                    AmountPaid = 0.00m,
-                    Observations = "Aguardando aprovação de orçamento."
-                };
-                o3.Items.Add(new OrderItem { Description = "Manutenção Preventiva de Servidores", Quantity = 1, UnitPrice = 850.00m });
-
-                context.Orders.AddRange(o1, o2, o3);
-                context.SaveChanges();
-
-                // Financial Transactions
-                context.FinancialTransactions.AddRange(
-                    new FinancialTransaction
-                    {
-                        Description = "Recebimento PED-0001 - Empresa ABC Ltda",
-                        Type = "Entrada",
-                        Category = "Vendas",
-                        Amount = 1500.00m,
-                        Date = DateTime.UtcNow.AddDays(-15),
-                        OrderId = o1.Id,
-                        CustomerId = c1.Id
-                    },
-                    new FinancialTransaction
-                    {
-                        Description = "Entrada PED-0002 - João Silva Santos",
-                        Type = "Entrada",
-                        Category = "Vendas",
-                        Amount = 1000.00m,
-                        Date = DateTime.UtcNow.AddDays(-5),
-                        OrderId = o2.Id,
-                        CustomerId = c2.Id
-                    },
-                    new FinancialTransaction
-                    {
-                        Description = "Pagamento de Hospedagem de Servidores",
-                        Type = "Saída",
-                        Category = "Suprimentos",
-                        Amount = 350.00m,
-                        Date = DateTime.UtcNow.AddDays(-10),
-                        Notes = "Despesa fixa mensal"
-                    },
-                    new FinancialTransaction
-                    {
-                        Description = "Licenças de Software",
-                        Type = "Saída",
-                        Category = "Outros",
-                        Amount = 200.00m,
-                        Date = DateTime.UtcNow.AddDays(-3),
-                        Notes = "Assinatura mensal de ferramentas"
-                    }
-                );
-                context.SaveChanges();
+                SeedDemoData(context, admin, vendedor);
+            }
+            catch (DbUpdateException ex) when (IsDuplicateKeyViolation(ex))
+            {
+                // Outro pod venceu a corrida de startup e ja semeou os dados. Nao e
+                // erro: o banco esta pronto e este processo pode seguir normalmente.
+                logger?.LogInformation(ex,
+                    "Dados iniciais ja foram semeados por outro processo (corrida de startup); seguindo sem semear.");
             }
         }
+
+        // Detecta violacao de unicidade/pk nos dois provedores suportados. E a
+        // assinatura exata da corrida de seed: dois processos inserem a mesma
+        // linha (Users.Username, OrderNumber, ...) e um deles perde.
+        private static bool IsDuplicateKeyViolation(DbUpdateException ex) => ex.InnerException switch
+        {
+            Npgsql.PostgresException pg => pg.SqlState == Npgsql.PostgresErrorCodes.UniqueViolation,
+            Microsoft.Data.Sqlite.SqliteException sqlite => sqlite.SqliteErrorCode == 19, // SQLITE_CONSTRAINT
+            _ => false
+        };
+
+        private static void SeedDemoData(AppDbContext context, User admin, User vendedor)
+        {
+            // Seed sample customers
+            var c1 = new Customer
+            {
+                Name = "Empresa ABC Ltda",
+                Email = "contato@abc.com",
+                Phone = "(11) 98765-4321",
+                CpfCnpj = "12.345.678/0001-90",
+                Address = "Av. Paulista, 1000 - São Paulo/SP",
+                Notes = "Cliente VIP com pagamento preferencial via Pix.",
+                CreatedAt = DateTime.UtcNow.AddDays(-30)
+            };
+
+            var c2 = new Customer
+            {
+                Name = "João Silva Santos",
+                Email = "joao.silva@gmail.com",
+                Phone = "(21) 99887-1122",
+                CpfCnpj = "123.456.789-00",
+                Address = "Rua Copacabana, 45 - Rio de Janeiro/RJ",
+                Notes = "Solicita envio de nota fiscal por e-mail.",
+                CreatedAt = DateTime.UtcNow.AddDays(-20)
+            };
+
+            var c3 = new Customer
+            {
+                Name = "Maria Oliveira - Soluções Tech",
+                Email = "maria@solucoestech.com.br",
+                Phone = "(31) 97654-3210",
+                CpfCnpj = "98.765.432/0001-10",
+                Address = "Rua da Bahia, 500 - Belo Horizonte/MG",
+                Notes = "Prazo de pagamento 15 dias.",
+                CreatedAt = DateTime.UtcNow.AddDays(-10)
+            };
+
+            context.Customers.AddRange(c1, c2, c3);
+            context.SaveChanges();
+
+            // Seed sample orders
+            var o1 = new Order
+            {
+                OrderNumber = "PED-0001",
+                CustomerId = c1.Id,
+                UserId = admin.Id,
+                OrderDate = DateTime.UtcNow.AddDays(-15),
+                Status = "Entregue",
+                TotalAmount = 1500.00m,
+                AmountPaid = 1500.00m,
+                Observations = "Pedido entregue com sucesso e pago integralmente."
+            };
+            o1.Items.Add(new OrderItem { Description = "Desenvolvimento Web Customizado", Quantity = 1, UnitPrice = 1500.00m });
+            o1.Payments.Add(new Payment { Amount = 1500.00m, Date = DateTime.UtcNow.AddDays(-15), PaymentMethod = "Pix", Notes = "Pagamento à vista" });
+
+            var o2 = new Order
+            {
+                OrderNumber = "PED-0002",
+                CustomerId = c2.Id,
+                UserId = vendedor.Id,
+                OrderDate = DateTime.UtcNow.AddDays(-5),
+                Status = "Em produção",
+                TotalAmount = 2400.00m,
+                AmountPaid = 1000.00m,
+                Observations = "Entrada de R$ 1.000,00 efetuada. Restante na entrega."
+            };
+            o2.Items.Add(new OrderItem { Description = "Consultoria em TI (horas)", Quantity = 10, UnitPrice = 150.00m });
+            o2.Items.Add(new OrderItem { Description = "Suporte Técnico", Quantity = 1, UnitPrice = 900.00m });
+            o2.Payments.Add(new Payment { Amount = 1000.00m, Date = DateTime.UtcNow.AddDays(-5), PaymentMethod = "Cartão de Crédito", Notes = "Entrada 1/2" });
+
+            var o3 = new Order
+            {
+                OrderNumber = "PED-0003",
+                CustomerId = c3.Id,
+                UserId = admin.Id,
+                OrderDate = DateTime.UtcNow.AddDays(-2),
+                Status = "Pendente",
+                TotalAmount = 850.00m,
+                AmountPaid = 0.00m,
+                Observations = "Aguardando aprovação de orçamento."
+            };
+            o3.Items.Add(new OrderItem { Description = "Manutenção Preventiva de Servidores", Quantity = 1, UnitPrice = 850.00m });
+
+            context.Orders.AddRange(o1, o2, o3);
+            context.SaveChanges();
+
+            // Financial Transactions
+            context.FinancialTransactions.AddRange(
+                new FinancialTransaction
+                {
+                    Description = "Recebimento PED-0001 - Empresa ABC Ltda",
+                    Type = "Entrada",
+                    Category = "Vendas",
+                    Amount = 1500.00m,
+                    Date = DateTime.UtcNow.AddDays(-15),
+                    OrderId = o1.Id,
+                    CustomerId = c1.Id
+                },
+                new FinancialTransaction
+                {
+                    Description = "Entrada PED-0002 - João Silva Santos",
+                    Type = "Entrada",
+                    Category = "Vendas",
+                    Amount = 1000.00m,
+                    Date = DateTime.UtcNow.AddDays(-5),
+                    OrderId = o2.Id,
+                    CustomerId = c2.Id
+                },
+                new FinancialTransaction
+                {
+                    Description = "Pagamento de Hospedagem de Servidores",
+                    Type = "Saída",
+                    Category = "Suprimentos",
+                    Amount = 350.00m,
+                    Date = DateTime.UtcNow.AddDays(-10),
+                    Notes = "Despesa fixa mensal"
+                },
+                new FinancialTransaction
+                {
+                    Description = "Licenças de Software",
+                    Type = "Saída",
+                    Category = "Outros",
+                    Amount = 200.00m,
+                    Date = DateTime.UtcNow.AddDays(-3),
+                    Notes = "Assinatura mensal de ferramentas"
+                }
+            );
+            context.SaveChanges();
+        }
+
         private static void MigrateWithRetry(AppDbContext context, ILogger? logger = null)
         {
             const int maxAttempts = 5;
@@ -203,8 +252,8 @@ namespace GestPro.Data
                 catch (Exception ex) when (attempt < maxAttempts)
                 {
                     // Varios pods sobem ao mesmo tempo e disputam a tabela de migracoes:
-                    // o perdedor recebe "already exists"/timeout. Nova tentativa enxerga o
-                    // historico ja completo e conclui sem reexecutar nada.
+                    // o perdedor recebe "already exists"/timeout. Nova tentativa enxerga
+                    // o historico ja completo e conclui sem reexecutar nada.
                     logger?.LogWarning(ex,
                         "Falha ao aplicar migracoes (tentativa {Attempt}/{MaxAttempts}). Nova tentativa em {Delay}s.",
                         attempt, maxAttempts, Math.Pow(2, attempt - 1));
