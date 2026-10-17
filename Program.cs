@@ -82,7 +82,9 @@ if (!string.IsNullOrWhiteSpace(dataProtectionCertPath))
 {
     var certPassword = builder.Configuration["DataProtection:CertPassword"]
         ?? Environment.GetEnvironmentVariable("GESTPRO_DATAPROTECTION_CERT_PASSWORD");
-    var certificate = new X509Certificate2(dataProtectionCertPath, certPassword);
+    // X509CertificateLoader substitui o construtor obsoleto (SYSLIB0057) e
+    // carrega o PFX sem os problemas de vazamento de handle do construtor antigo.
+    var certificate = X509CertificateLoader.LoadPkcs12FromFile(dataProtectionCertPath, certPassword);
     dataProtection.ProtectKeysWithCertificate(certificate);
 }
 
@@ -142,11 +144,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.LoginPath = "/Account/Login";
         options.LogoutPath = "/Account/Logout";
         options.AccessDeniedPath = "/Account/AccessDenied";
-         options.ExpireTimeSpan = sessionExpiry;
-         options.SlidingExpiration = true;
-         options.Cookie.HttpOnly = true;
-         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-         options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ExpireTimeSpan = sessionExpiry;
+        options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
 
         // Security stamp: a cada requisição o claim "SecurityStamp" é comparado
         // com o valor atual no banco. Quando a senha muda (reset ou edição pelo
@@ -223,7 +225,9 @@ app.Use(async (context, next) =>
     context.Items["CspNonce"] = cspNonce;
     context.Response.Headers["Content-Security-Policy"] =
         "default-src 'self'; " +
-        $"script-src 'self' 'nonce-{cspNonce}' https://unpkg.com; " +
+        // script-src sem origens externas: bootstrap, imask e Font Awesome são
+        // vendorizados em /lib, então nenhuma dependência roda de CDN pública.
+        $"script-src 'self' 'nonce-{cspNonce}'; " +
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
         "font-src 'self' https://fonts.gstatic.com; " +
         "img-src 'self' data:; " +
@@ -320,3 +324,7 @@ app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks
 });
 
 app.Run();
+
+// Exposta para os testes de integração: WebApplicationFactory<Program> precisa
+// de um tipo Program acessível para subir a aplicação em memória (TestServer).
+public partial class Program { }

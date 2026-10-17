@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Configuração de cobertura (coverlet) usada pelo `dotnet test` na coleta.
+
+  Exclui do cálculo o que não faz sentido medir por testes unitários/integração:
+  - Views Razor compiladas (.cshtml): marcação gerada, não lógica de aplicação;
+  - Migrations do EF Core: código gerado pelo scaffolder.
+  Assim o número de cobertura reflete controllers/serviços — o código com regra
+  de negócio de fato.
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <ExcludeByFile>**/Views/**/*.cshtml,**/Data/Migrations/**/*.cs</ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
