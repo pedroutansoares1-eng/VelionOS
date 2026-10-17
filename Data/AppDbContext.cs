@@ -89,8 +89,13 @@ namespace GestPro.Data
                 .HasForeignKey(t => t.CustomerId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
-            modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
+            // Unicidade caso-insensível: o índice é sobre a coluna normalizada.
+            // Antes ele ficava em Email/Username crus, então "Admin@x.com" e
+            // "admin@x.com" passavam como contas diferentes — e o app só evitava
+            // isso com ToLower() na checagem, que é check-then-act (duas
+            // requisições simultâneas furavam) e ainda anulava o índice.
+            modelBuilder.Entity<User>().HasIndex(u => u.EmailNormalized).IsUnique();
+            modelBuilder.Entity<User>().HasIndex(u => u.UsernameNormalized).IsUnique();
             modelBuilder.Entity<EmailConfirmationToken>().HasIndex(t => t.TokenHash).IsUnique();
             modelBuilder.Entity<EmailConfirmationToken>()
                 .HasOne(t => t.User).WithMany(u => u.EmailConfirmationTokens)
@@ -119,11 +124,61 @@ namespace GestPro.Data
             modelBuilder.Entity<Order>().HasIndex(o => o.Status);
             modelBuilder.Entity<Order>().HasIndex(o => o.OrderDate);
             modelBuilder.Entity<Customer>().HasIndex(c => c.Name);
-            modelBuilder.Entity<Customer>().HasIndex(c => c.CpfCnpj);
+            // Documento e e-mail do cliente: o cadastro já recusava duplicados,
+            // mas só por checagem prévia. O índice único impede o duplicado que
+            // nasce de duas requisições simultâneas.
+            modelBuilder.Entity<Customer>().HasIndex(c => c.CpfCnpjNormalized).IsUnique();
+            modelBuilder.Entity<Customer>().HasIndex(c => c.EmailNormalized).IsUnique();
             modelBuilder.Entity<FinancialTransaction>().HasIndex(t => t.Type);
             modelBuilder.Entity<FinancialTransaction>().HasIndex(t => t.Date);
             modelBuilder.Entity<NotaFiscal>().HasIndex(n => n.DataEmissao);
             modelBuilder.Entity<NotaFiscal>().HasIndex(n => n.Status);
+        }
+
+        /// <summary>
+        /// Mantém as colunas *Normalized em sincronia com o valor exibido antes de
+        /// qualquer gravação.
+        /// </summary>
+        /// <remarks>
+        /// Fica aqui, e não em cada controller, porque são muitos caminhos de
+        /// escrita (seed, cadastro público, admin, edição, backfills) e basta um
+        /// esquecer de preencher para o índice único não proteger nada. Como o
+        /// valor é sempre recalculado a partir da coluna exibida, um valor forjado
+        /// no formulário também é descartado.
+        /// </remarks>
+        private void NormalizeUniqueFields()
+        {
+            foreach (var entry in ChangeTracker.Entries())
+            {
+                if (entry.State != EntityState.Added && entry.State != EntityState.Modified)
+                {
+                    continue;
+                }
+
+                switch (entry.Entity)
+                {
+                    case User user:
+                        user.UsernameNormalized = Normalization.Key(user.Username);
+                        user.EmailNormalized = Normalization.Key(user.Email);
+                        break;
+                    case Customer customer:
+                        customer.CpfCnpjNormalized = Normalization.Document(customer.CpfCnpj);
+                        customer.EmailNormalized = Normalization.OptionalKey(customer.Email);
+                        break;
+                }
+            }
+        }
+
+        public override int SaveChanges()
+        {
+            NormalizeUniqueFields();
+            return base.SaveChanges();
+        }
+
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            NormalizeUniqueFields();
+            return base.SaveChangesAsync(cancellationToken);
         }
     }
 }

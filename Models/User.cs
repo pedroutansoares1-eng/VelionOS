@@ -16,6 +16,22 @@ namespace GestPro.Models
         [EmailAddress]
         public string Email { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Chave de unicidade de <see cref="Username"/> e <see cref="Email"/>:
+        /// minúsculas e sem espaços nas pontas. É o que o índice único protege.
+        /// </summary>
+        /// <remarks>
+        /// Preenchida automaticamente por <c>AppDbContext.SaveChanges</c>, nunca
+        /// pelo formulário. A comparação no banco é feita nesta coluna em vez de
+        /// <c>lower(Username)</c> porque só assim o índice é usado — e, o mais
+        /// importante, a unicidade passa a ser caso-insensível de verdade: o
+        /// índice antigo em <c>Email</c>/<c>Username</c> aceitava
+        /// "Admin@x.com" e "admin@x.com" como contas distintas.
+        /// </remarks>
+        public string UsernameNormalized { get; set; } = string.Empty;
+
+        public string EmailNormalized { get; set; } = string.Empty;
+
         [Required]
         public string PasswordHash { get; set; } = string.Empty;
 

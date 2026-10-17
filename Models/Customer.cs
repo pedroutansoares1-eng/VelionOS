@@ -26,6 +26,15 @@ namespace GestPro.Models
         [ValidarCpfCnpj]
         public string? CpfCnpj { get; set; }
 
+        /// <summary>
+        /// Chave de unicidade de <see cref="CpfCnpj"/> (só dígitos) e de
+        /// <see cref="Email"/> (minúsculo). Preenchida por
+        /// <c>AppDbContext.SaveChanges</c>; ver <see cref="GestPro.Data.Normalization"/>.
+        /// </summary>
+        public string? CpfCnpjNormalized { get; set; }
+
+        public string? EmailNormalized { get; set; }
+
         [Display(Name = "Observações Internas")]
         public string? Notes { get; set; }
 

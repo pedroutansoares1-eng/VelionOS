@@ -54,13 +54,15 @@ namespace GestPro.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            if (await _context.Users.AnyAsync(u => u.Username.ToLower() == model.Username.ToLower()))
+            var usernameKey = Normalization.Key(model.Username);
+            if (await _context.Users.AnyAsync(u => u.UsernameNormalized == usernameKey))
             {
                 ModelState.AddModelError("Username", "Este nome de usuário já está em uso.");
                 return View(model);
             }
 
-            if (await _context.Users.AnyAsync(u => u.Email.ToLower() == model.Email.ToLower()))
+            var emailKey = Normalization.Key(model.Email);
+            if (await _context.Users.AnyAsync(u => u.EmailNormalized == emailKey))
             {
                 ModelState.AddModelError("Email", "Este e-mail já está em uso.");
                 return View(model);
@@ -88,7 +90,16 @@ namespace GestPro.Controllers
             };
 
             _context.Users.Add(user);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex))
+            {
+                // Corrida entre a checagem acima e o INSERT: o índice único decide.
+                ModelState.AddModelError(string.Empty, "Já existe um usuário com este nome de usuário ou e-mail.");
+                return View(model);
+            }
 
             _logger.LogInformation("Usuário {Username} (ID {UserId}) criado pelo admin {AdminId}",
                 user.Username, user.Id, int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value));
@@ -125,7 +136,8 @@ namespace GestPro.Controllers
             }
 
             var normalizedEmail = email.Trim();
-            if (await _context.Users.AnyAsync(u => u.Id != id && u.Email.ToLower() == normalizedEmail.ToLower()))
+            var emailKey = Normalization.Key(normalizedEmail);
+            if (await _context.Users.AnyAsync(u => u.Id != id && u.EmailNormalized == emailKey))
             {
                 ModelState.AddModelError(string.Empty, "Este e-mail já está em uso.");
                 return View(user);
@@ -159,7 +171,15 @@ namespace GestPro.Controllers
                 user.SecurityStamp = Guid.NewGuid().ToString("N");
             }
 
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex))
+            {
+                ModelState.AddModelError(string.Empty, "Este e-mail já está em uso.");
+                return View(user);
+            }
 
             _logger.LogInformation("Usuário {UserId} editado pelo admin {AdminId} (senha alterada: {PasswordChanged})",
                 id, int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value), !string.IsNullOrWhiteSpace(newPassword));

@@ -35,7 +35,7 @@ namespace GestPro.Controllers
                 search = search.Trim().ToLower();
                 query = query.Where(c => c.Name.ToLower().Contains(search) ||
                                          (c.CpfCnpj != null && c.CpfCnpj.Contains(search)) ||
-                                         (c.Email != null && c.Email.ToLower().Contains(search)) ||
+                                         (c.EmailNormalized != null && c.EmailNormalized.Contains(search)) ||
                                          (c.Phone != null && c.Phone.Contains(search)));
             }
 
@@ -97,11 +97,11 @@ namespace GestPro.Controllers
         [HttpGet]
         public async Task<IActionResult> CheckAvailability(string? cpfCnpj, string? email, int? id)
         {
-            var digits = GestPro.Validation.ValidationRules.Digits(cpfCnpj);
-            var normalizedEmail = email?.Trim().ToLower();
+            var documentKey = Normalization.Document(cpfCnpj);
+            var emailKey = Normalization.OptionalKey(email);
             var query = _context.Customers.Where(c => !id.HasValue || c.Id != id.Value);
-            var documentTaken = !string.IsNullOrWhiteSpace(digits) && await query.AnyAsync(c => c.CpfCnpj != null && GestPro.Validation.ValidationRules.Digits(c.CpfCnpj) == digits);
-            var emailTaken = !string.IsNullOrWhiteSpace(normalizedEmail) && await query.AnyAsync(c => c.Email != null && c.Email.ToLower() == normalizedEmail);
+            var documentTaken = documentKey != null && await query.AnyAsync(c => c.CpfCnpjNormalized == documentKey);
+            var emailTaken = emailKey != null && await query.AnyAsync(c => c.EmailNormalized == emailKey);
             return Json(new { documentTaken, emailTaken });
         }
 
@@ -124,7 +124,8 @@ namespace GestPro.Controllers
         {
             customer.Name = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(customer.Name.Trim().ToLower());
             if (!string.IsNullOrWhiteSpace(customer.CpfCnpj)) customer.CpfCnpj = GestPro.Validation.ValidationRules.Digits(customer.CpfCnpj);
-            if (await _context.Customers.AnyAsync(c => c.CpfCnpj == customer.CpfCnpj && customer.CpfCnpj != null)) ModelState.AddModelError(nameof(customer.CpfCnpj), "Este CPF/CNPJ já está cadastrado.");
+            var documentKey = Normalization.Document(customer.CpfCnpj);
+            if (documentKey != null && await _context.Customers.AnyAsync(c => c.CpfCnpjNormalized == documentKey)) ModelState.AddModelError(nameof(customer.CpfCnpj), "Este CPF/CNPJ já está cadastrado.");
             if (!string.IsNullOrWhiteSpace(customer.Email) && (!ValidadorEmail.FormatoValido(customer.Email) || ValidadorEmail.DominioDescartavel(customer.Email))) ModelState.AddModelError(nameof(customer.Email), "Este e-mail parece não existir — verifique o domínio digitado");
             ResultadoConsulta? consulta = null;
             if (ModelState.IsValid && !string.IsNullOrWhiteSpace(customer.CpfCnpj))
@@ -135,12 +136,24 @@ namespace GestPro.Controllers
                 if (consulta?.Situacao?.Equals("REGULAR", StringComparison.OrdinalIgnoreCase) == true && string.IsNullOrWhiteSpace(customer.Name)) customer.Name = consulta.Nome ?? consulta.RazaoSocial ?? customer.Name;
                 if (consulta?.MensagemErro != null) TempData["WarningMessage"] = consulta.MensagemErro;
             }
-            if (!string.IsNullOrWhiteSpace(customer.Email) && await _context.Customers.AnyAsync(c => c.Email != null && c.Email.ToLower() == customer.Email.ToLower())) ModelState.AddModelError(nameof(customer.Email), "Este e-mail já está cadastrado.");
+            var emailKey = Normalization.OptionalKey(customer.Email);
+            if (emailKey != null && await _context.Customers.AnyAsync(c => c.EmailNormalized == emailKey)) ModelState.AddModelError(nameof(customer.Email), "Este e-mail já está cadastrado.");
             if (ModelState.IsValid)
             {
                 customer.CreatedAt = DateTime.UtcNow;
                 _context.Add(customer);
-                await _context.SaveChangesAsync();
+                try
+                {
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex))
+                {
+                    // Corrida entre a checagem acima e o INSERT: o índice único
+                    // decide e o usuário recebe a mensagem de negócio.
+                    ModelState.AddModelError(string.Empty, "Já existe um cliente com este CPF/CNPJ ou e-mail.");
+                    return View(customer);
+                }
+
                 TempData["SuccessMessage"] = "Cliente cadastrado com sucesso!";
                 return RedirectToAction(nameof(Index));
             }
@@ -169,9 +182,11 @@ namespace GestPro.Controllers
             if (!string.IsNullOrWhiteSpace(customer.Email) && (!ValidadorEmail.FormatoValido(customer.Email) || ValidadorEmail.DominioDescartavel(customer.Email)))
                 ModelState.AddModelError(nameof(customer.Email), "Este e-mail parece não existir — verifique o domínio digitado");
 
-            if (await _context.Customers.AnyAsync(c => c.Id != id && customer.CpfCnpj != null && c.CpfCnpj == customer.CpfCnpj))
+            var documentKey = Normalization.Document(customer.CpfCnpj);
+            if (documentKey != null && await _context.Customers.AnyAsync(c => c.Id != id && c.CpfCnpjNormalized == documentKey))
                 ModelState.AddModelError(nameof(customer.CpfCnpj), "Este CPF/CNPJ já está cadastrado.");
-            if (!string.IsNullOrWhiteSpace(customer.Email) && await _context.Customers.AnyAsync(c => c.Id != id && c.Email != null && c.Email.ToLower() == customer.Email.ToLower()))
+            var emailKey = Normalization.OptionalKey(customer.Email);
+            if (emailKey != null && await _context.Customers.AnyAsync(c => c.Id != id && c.EmailNormalized == emailKey))
                 ModelState.AddModelError(nameof(customer.Email), "Este e-mail já está cadastrado.");
 
             if (!ModelState.IsValid) return View(customer);
@@ -188,7 +203,15 @@ namespace GestPro.Controllers
             existing.Address = customer.Address;
             existing.CpfCnpj = customer.CpfCnpj;
             existing.Notes = customer.Notes;
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex))
+            {
+                ModelState.AddModelError(string.Empty, "Já existe um cliente com este CPF/CNPJ ou e-mail.");
+                return View(customer);
+            }
 
             TempData["SuccessMessage"] = "Cliente atualizado com sucesso!";
             return RedirectToAction(nameof(Index));
