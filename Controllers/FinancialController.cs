@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using GestPro.Data;
 using GestPro.Models;
+using GestPro.Services;
 
 namespace GestPro.Controllers
 {
@@ -104,32 +104,21 @@ namespace GestPro.Controllers
         // Debtors List screen (Clientes Devedores)
         public async Task<IActionResult> Debtors()
         {
-            var customers = await _context.Customers
-                .Include(c => c.Orders)
-                .ToListAsync();
-
-            var debtorsList = customers.Select(c =>
-            {
-                var activeOrders = c.Orders.Where(o => o.Status != "Cancelado").ToList();
-                var totalSpent = activeOrders.Sum(o => o.TotalAmount);
-                var totalPaid = activeOrders.Sum(o => o.AmountPaid);
-                var balanceDue = totalSpent - totalPaid;
-
-                return new CustomerDebtorViewModel
+            // Agregação no banco (GROUP BY): antes a tela carregava todos os
+            // clientes com todos os seus pedidos e somava em memória.
+            var debtorsList = await DebtorQueries.Debtors(_context)
+                .Select(d => new CustomerDebtorViewModel
                 {
-                    CustomerId = c.Id,
-                    CustomerName = c.Name,
-                    Phone = c.Phone,
-                    Email = c.Email,
-                    TotalSpent = totalSpent,
-                    TotalPaid = totalPaid,
-                    BalanceDue = balanceDue,
-                    UnpaidOrdersCount = activeOrders.Count(o => o.BalanceDue > 0)
-                };
-            })
-            .Where(d => d.BalanceDue > 0)
-            .OrderByDescending(d => d.BalanceDue)
-            .ToList();
+                    CustomerId = d.CustomerId,
+                    CustomerName = d.CustomerName,
+                    Phone = d.Phone,
+                    Email = d.Email,
+                    TotalSpent = d.TotalSpent,
+                    TotalPaid = d.TotalPaid,
+                    BalanceDue = d.BalanceDue,
+                    UnpaidOrdersCount = d.UnpaidOrdersCount
+                })
+                .ToListAsync();
 
             ViewBag.TotalDebt = debtorsList.Sum(d => d.BalanceDue);
             return View(debtorsList);
@@ -213,7 +202,7 @@ namespace GestPro.Controllers
         [HttpGet]
         public async Task<IActionResult> CreateTransaction()
         {
-            ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name");
+            ViewBag.Customers = await CustomerOptions.BuildAsync(_context);
             return View();
         }
 
@@ -247,7 +236,7 @@ namespace GestPro.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name", transaction.CustomerId);
+            ViewBag.Customers = await CustomerOptions.BuildAsync(_context, transaction.CustomerId);
             return View(transaction);
         }
 

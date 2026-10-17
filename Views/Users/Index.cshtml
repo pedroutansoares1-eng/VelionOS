@@ -1,4 +1,4 @@
-@model IEnumerable<GestPro.Models.User>
+@model IEnumerable<GestPro.ViewModels.UserListItemViewModel>
 @{
     ViewData["Title"] = "Gestão de Usuários";
 }
@@ -40,7 +40,7 @@
                             </span>
                         </td>
                         <td>@user.CreatedAt.ToString("dd/MM/yyyy")</td>
-                        <td><span class="badge bg-secondary">@user.Orders.Count</span></td>
+                        <td><span class="badge bg-secondary">@user.OrdersCount</span></td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
                                 <a href="@Url.Action("Edit", new { id = user.Id })" class="btn btn-outline-warning" title="Editar"><i class="fa-solid fa-pen"></i></a>
