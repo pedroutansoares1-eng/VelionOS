@@ -27,7 +27,7 @@ builder.Services.AddMemoryCache();
 // requisições compartilham um único contador global e 10 logins por minuto
 // travariam o sistema inteiro em vez de limitar cada atacante.
 // Chave do particionamento: IP real do cliente (o ForwardedHeaders abaixo
-// precisa estar correto para que atrás do proxy do Koyeb cada usuário tenha a
+// precisa estar correto para que atrás do proxy do provedor cada usuário tenha a
 // sua própria partição em vez do IP do proxy).
 static RateLimitPartition<string> FixedPerClient(HttpContext context, int permitLimit, TimeSpan window)
 {
@@ -50,7 +50,7 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("resend-confirmation", ctx => FixedPerClient(ctx, 1, TimeSpan.FromMinutes(2)));
 });
 // Chaves de criptografia (cookies + antiforgery) persistidas no banco:
-// sem isso, cada restart/deploy do container do Koyeb gera chaves novas e
+// sem isso, cada restart/deploy do container em produção gera chaves novas e
 // derruba a sessão de todos os usuários. SetApplicationName garante que
 // múltiplas instâncias troquem tokens entre si.
 builder.Services.AddDataProtection()
@@ -121,7 +121,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-// Confiar no proxy do Koyeb. Sem limpar KnownNetworks/KnownProxies, apenas
+// Confiar no proxy do provedor de hospedagem. Sem limpar KnownNetworks/KnownProxies, apenas
 // loopback é aceito, o X-Forwarded-For é ignorado e o RemoteIpAddress vira o
 // IP do proxy — o que reagruparia todos os usuários na mesma partição de
 // rate limiting e quebraria o redirect HTTPS.

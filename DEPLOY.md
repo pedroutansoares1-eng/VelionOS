@@ -1,8 +1,8 @@
-# Deploy do GestPro no Koyeb com Neon
+# Deploy do GestPro com Neon
 
 ## Pré-requisitos
 
-- Conta no GitHub, Neon e Koyeb.
+- Conta no GitHub, Neon e um provedor de hospedagem com suporte a Docker.
 - Docker instalado localmente apenas se desejar validar a imagem.
 - Nenhuma senha, arquivo `.db` ou arquivo `.env` deve ser enviado ao GitHub.
 
@@ -10,7 +10,7 @@
 
 1. Acesse `neon.tech` e crie um projeto gratuito.
 2. Crie ou copie a connection string do banco.
-3. Mantenha a string somente no gerenciador de secrets do Koyeb. Não grave a senha em `appsettings.json`, no código ou no Git.
+3. Mantenha a string somente no gerenciador de secrets do provedor de hospedagem. Não grave a senha em `appsettings.json`, no código ou no Git.
 
 Exemplo de formato, usando valores fictícios:
 
@@ -29,7 +29,7 @@ git status
 dotnet build
 dotnet test GestPro.Tests\GestPro.Tests.csproj
 git add .
-git commit -m "Prepare Koyeb deployment with Neon PostgreSQL"
+git commit -m "Prepare deployment with Neon PostgreSQL"
 git push origin main
 ```
 
@@ -42,9 +42,9 @@ Passed! - Failed: 0
 
 Antes do `git add`, confirme que `git status` não lista `*.db`, `.env`, `appsettings.Production.json` ou arquivos com secrets.
 
-## 3. Criar o serviço no Koyeb
+## 3. Criar o serviço no provedor de hospedagem
 
-1. Acesse `koyeb.com` e crie um serviço.
+1. Acesse o painel do seu provedor de hospedagem e crie um serviço.
 2. Escolha `Create Service` → `GitHub`.
 3. Selecione o repositório e a branch `main`.
 4. Escolha o modo de build por Dockerfile.
@@ -58,9 +58,9 @@ GESTPRO_ADMIN_PASSWORD=uma-senha-forte
 GESTPRO_VENDEDOR_PASSWORD=outra-senha-forte
 ```
 
-Use os valores reais somente no painel do Koyeb. Não copie a connection string real para este arquivo.
+Use os valores reais somente no painel do provedor. Não copie a connection string real para este arquivo.
 
-Saída esperada: o Koyeb inicia o build do Dockerfile e cria uma revisão do serviço.
+Saída esperada: o provedor inicia o build do Dockerfile e cria uma revisão do serviço.
 
 ## 4. Primeiro deploy
 
@@ -84,7 +84,7 @@ Se o banco já contiver dados, o seed não recria registros: ele só roda quando
 
 ## 5. Verificação pós-deploy
 
-1. Abra a URL pública do Koyeb.
+1. Abra a URL pública do serviço.
 2. Teste login com as credenciais definidas nas variáveis `GESTPRO_ADMIN_PASSWORD` e `GESTPRO_VENDEDOR_PASSWORD`.
 3. Crie um cliente de teste.
 4. Reinicie o serviço e confirme que o cliente continua no Neon.
