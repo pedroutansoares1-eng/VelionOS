@@ -1,10 +1,11 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using GestPro.Models;
 
 namespace GestPro.Data
 {
-    public class AppDbContext : DbContext
+    public class AppDbContext : DbContext, IDataProtectionKeyContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
@@ -18,6 +19,13 @@ namespace GestPro.Data
         public DbSet<FinancialTransaction> FinancialTransactions { get; set; } = null!;
         public DbSet<EmailConfirmationToken> EmailConfirmationTokens { get; set; } = null!;
         public DbSet<NotaFiscal> NotasFiscais { get; set; } = null!;
+
+        /// <summary>
+        /// Chaves do Data Protection persistidas no banco. Sem isso cada restart
+        /// do container gera chaves novas, invalidando todos os cookies de sessão
+        /// e os tokens antiforgery.
+        /// </summary>
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

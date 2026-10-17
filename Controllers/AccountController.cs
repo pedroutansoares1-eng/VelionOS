@@ -227,17 +227,27 @@ namespace GestPro.Controllers
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == model.Email.ToLower());
             if (user != null)
             {
-                user.PasswordResetToken = Guid.NewGuid().ToString("N");
+                var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+                user.PasswordResetToken = HashToken(token);
                 user.ResetTokenExpires = DateTime.UtcNow.AddHours(2);
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] = "Se o e-mail estiver cadastrado, enviamos as instruções de recuperação.";
-                return RedirectToAction("ResetPassword", new { token = user.PasswordResetToken, email = user.Email });
+                var link = Url.Action(nameof(ResetPassword), "Account", new { token, email = user.Email }, Request.Scheme, Request.Host.ToString())!;
+                try
+                {
+                    await _emailSender.SendPasswordResetAsync(user.Email, link);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Falha ao enviar e-mail de recuperação para {Email}", user.Email);
+                    ModelState.AddModelError(string.Empty, "Não foi possível enviar o e-mail de recuperação. Tente novamente em instantes.");
+                    return View(model);
+                }
             }
 
             // Message for security (don't reveal user existence)
             TempData["SuccessMessage"] = "Se o e-mail estiver cadastrado, enviamos as instruções de recuperação.";
-            return View();
+            return RedirectToAction(nameof(Login));
         }
 
         [HttpGet]
@@ -258,7 +268,8 @@ namespace GestPro.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == model.Email.ToLower() && u.PasswordResetToken == model.Token);
+            var tokenHash = HashToken(model.Token);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == model.Email.ToLower() && u.PasswordResetToken == tokenHash);
 
             if (user == null || user.ResetTokenExpires < DateTime.UtcNow)
             {
@@ -269,6 +280,10 @@ namespace GestPro.Controllers
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password);
             user.PasswordResetToken = null;
             user.ResetTokenExpires = null;
+
+            // Invalida tentativas de login anteriores junto com o token usado.
+            user.AccessFailedCount = 0;
+            user.LockoutEnd = null;
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Senha redefinida com sucesso! Faça login com a nova senha.";
