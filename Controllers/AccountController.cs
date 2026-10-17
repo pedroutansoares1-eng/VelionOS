@@ -61,7 +61,8 @@ namespace GestPro.Controllers
                 return View(model);
             }
 
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username.ToLower() == model.Username.ToLower());
+            var usernameKey = Normalization.Key(model.Username);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.UsernameNormalized == usernameKey);
             if (user?.LockoutEnabled == true && user.LockoutEnd > DateTime.UtcNow)
             {
                 var minutes = Math.Max(1, (int)Math.Ceiling((user.LockoutEnd.Value - DateTime.UtcNow).TotalMinutes));
@@ -154,7 +155,8 @@ namespace GestPro.Controllers
         {
             if (!ModelState.IsValid) return View(model);
             var email = model.Email.Trim().ToLowerInvariant();
-            if (await _context.Users.AnyAsync(u => u.Email.ToLower() == email))
+            var emailKey = Normalization.Key(email);
+            if (await _context.Users.AnyAsync(u => u.EmailNormalized == emailKey))
             {
                 ModelState.AddModelError(nameof(model.Email), "Este e-mail já está cadastrado.");
                 return View(model);
@@ -169,9 +171,26 @@ namespace GestPro.Controllers
                 Role = "Vendedor",
                 EmailConfirmado = false
             };
-            while (await _context.Users.AnyAsync(u => u.Username == user.Username)) user.Username = CreateUsername(email);
+            var usernameKey = Normalization.Key(user.Username);
+            while (await _context.Users.AnyAsync(u => u.UsernameNormalized == usernameKey))
+            {
+                user.Username = CreateUsername(email);
+                usernameKey = Normalization.Key(user.Username);
+            }
+
             _context.Users.Add(user);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex))
+            {
+                // Corrida: outra requisição gravou o mesmo e-mail/usuário entre a
+                // checagem acima e o INSERT. O índice único resolveu a disputa; o
+                // usuário recebe a mensagem de negócio, não um 500.
+                ModelState.AddModelError(nameof(model.Email), "Este e-mail já está cadastrado.");
+                return View(model);
+            }
             await SendConfirmationAsync(user);
             TempData["SuccessMessage"] = "Cadastro realizado. Verifique seu e-mail para confirmar a conta.";
             return RedirectToAction(nameof(Login));
@@ -195,7 +214,8 @@ namespace GestPro.Controllers
         public async Task<IActionResult> ResendConfirmation(ResendConfirmationViewModel model)
         {
             if (!ModelState.IsValid) return View("Login", new LoginViewModel());
-            var user = await _context.Users.SingleOrDefaultAsync(u => u.Email.ToLower() == model.Email.Trim().ToLower());
+            var emailKey = Normalization.Key(model.Email);
+            var user = await _context.Users.SingleOrDefaultAsync(u => u.EmailNormalized == emailKey);
             if (user != null && !user.EmailConfirmado)
             {
                 var recent = await _context.EmailConfirmationTokens.AnyAsync(t => t.UserId == user.Id && t.CreatedAt > DateTime.UtcNow.AddMinutes(-2));
@@ -264,8 +284,10 @@ namespace GestPro.Controllers
         [EnableRateLimiting("availability")]
         public async Task<IActionResult> CheckAvailability(string? username, string? email)
         {
-            var usernameTaken = !string.IsNullOrWhiteSpace(username) && await _context.Users.AnyAsync(u => u.Username.ToLower() == username.Trim().ToLower());
-            var emailTaken = !string.IsNullOrWhiteSpace(email) && await _context.Users.AnyAsync(u => u.Email.ToLower() == email.Trim().ToLower());
+            var usernameTaken = !string.IsNullOrWhiteSpace(username)
+                && await _context.Users.AnyAsync(u => u.UsernameNormalized == Normalization.Key(username));
+            var emailTaken = !string.IsNullOrWhiteSpace(email)
+                && await _context.Users.AnyAsync(u => u.EmailNormalized == Normalization.Key(email));
             return Json(new { usernameTaken, emailTaken });
         }
 
@@ -291,7 +313,8 @@ namespace GestPro.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == model.Email.ToLower());
+            var emailKey = Normalization.Key(model.Email);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.EmailNormalized == emailKey);
             if (user != null)
             {
                 var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
@@ -345,7 +368,8 @@ namespace GestPro.Controllers
                 return View(model);
 
             var tokenHash = HashToken(model.Token);
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == model.Email.ToLower() && u.PasswordResetToken == tokenHash);
+            var emailKey = Normalization.Key(model.Email);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.EmailNormalized == emailKey && u.PasswordResetToken == tokenHash);
 
             if (user == null || user.ResetTokenExpires < DateTime.UtcNow)
             {

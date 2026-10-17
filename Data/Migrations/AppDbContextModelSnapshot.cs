@@ -36,10 +36,16 @@ namespace GestPro.Data.Migrations
                     b.Property<string>("CpfCnpj")
                         .HasColumnType("text");
 
+                    b.Property<string>("CpfCnpjNormalized")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("EmailNormalized")
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
@@ -56,7 +62,11 @@ namespace GestPro.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CpfCnpj");
+                    b.HasIndex("CpfCnpjNormalized")
+                        .IsUnique();
+
+                    b.HasIndex("EmailNormalized")
+                        .IsUnique();
 
                     b.HasIndex("Name");
 
@@ -353,6 +363,10 @@ namespace GestPro.Data.Migrations
                     b.Property<bool>("EmailConfirmado")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("EmailNormalized")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -386,12 +400,16 @@ namespace GestPro.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("UsernameNormalized")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Email")
+                    b.HasIndex("EmailNormalized")
                         .IsUnique();
 
-                    b.HasIndex("Username")
+                    b.HasIndex("UsernameNormalized")
                         .IsUnique();
 
                     b.ToTable("Users");

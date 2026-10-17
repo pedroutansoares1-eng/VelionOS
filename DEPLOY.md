@@ -101,6 +101,23 @@ Application started
 
 Se o banco já contiver dados, o seed não recria registros: ele só roda quando a tabela `Users` está vazia.
 
+### Migração de unicidade (Fase 13)
+
+A migração `Fase13UnicidadeNormalizada` troca os índices únicos case-sensitive de
+`Users.Email`/`Username` por índices sobre colunas normalizadas (minúsculas, sem
+espaços) e cria índices únicos para documento/e-mail de cliente. Ela também
+resolve duplicados que a checagem em código deixou passar antes:
+
+- **Usuários**: a conta de menor `Id` é preservada; as demais são renomeadas para
+  `*_dup{Id}` (e-mail no formato `local_dup{Id}@dominio`) e continuam válidas.
+- **Clientes**: o cadastro e o histórico são preservados; o documento ou e-mail
+  repetido do registro mais novo é **limpo** (fica nulo) e deve ser recadastrado
+  pelo operador.
+
+Se existiam duplicados, o PostgreSQL registra um `NOTICE` no log do serviço
+durante a migração, com a contagem por tipo. Vale conferir esse log no primeiro
+deploy e revisar os cadastros afetados.
+
 ## 5. Verificação pós-deploy
 
 1. Abra a URL pública do serviço.
