@@ -8,7 +8,8 @@ namespace GestPro.Tests.Integration;
 /// AccountController através do pipeline real (antiforgery, rate limiting,
 /// cookie de sessão e CSP).
 /// </summary>
-public class AccountFlowTests : IClassFixture<GestProWebAppFactory>
+[Collection(nameof(IntegrationCollection))]
+public class AccountFlowTests
 {
     private readonly GestProWebAppFactory _factory;
 

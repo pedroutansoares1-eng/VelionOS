@@ -8,7 +8,8 @@ namespace GestPro.Tests.Integration;
 /// O /health é o que o readiness probe do provedor consulta para decidir se o
 /// container recebe tráfego: precisa responder 200 com o banco acessível.
 /// </summary>
-public class HealthTests : IClassFixture<GestProWebAppFactory>
+[Collection(nameof(IntegrationCollection))]
+public class HealthTests
 {
     private readonly GestProWebAppFactory _factory;
 
