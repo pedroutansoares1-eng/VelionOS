@@ -1,31 +1,273 @@
-html {
-  font-size: 14px;
-  position: relative;
-  min-height: 100%;
-}
+/* ============================================================
+   GestPro — Tema "Sovereign Slate"
+   Minimalismo corporativo editorial: sálvia + petróleo sobre Bootstrap 5.
+   Camada de tokens + override de componentes. Nenhuma marcação é reescrita:
+   as classes Bootstrap e as classes custom (.card-saas, .topbar, .sidebar...)
+   continuam as mesmas, apenas com a nova identidade aplicada.
+   ============================================================ */
+
+/* ---------- Escala base ---------- */
+html { font-size: 14px; position: relative; min-height: 100%; }
 @media (min-width: 768px) { html { font-size: 16px; } }
-body { margin-bottom: 60px; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg-body); color: var(--text-main); min-height: 100vh; transition: background-color .3s ease, color .3s ease; }
-:root { --bg-body:#f8fafc;--card-bg:#fff;--text-main:#0f172a;--text-muted:#64748b;--border-color:#e2e8f0;--primary-blue:#2563eb;--primary-blue-hover:#1d4ed8;--primary-light:#eff6ff;--success-green:#10b981;--success-light:#d1fae5;--danger-red:#ef4444;--danger-light:#fee2e2;--warning-amber:#f59e0b;--warning-light:#fef3c7;--sidebar-width:260px;--topbar-height:64px;--radius:12px; }
-[data-bs-theme="dark"] { --bg-body:#0f172a;--card-bg:#1e293b;--text-main:#f8fafc;--text-muted:#94a3b8;--border-color:#334155;--primary-light:#1e3a8a;--success-light:#064e3b;--danger-light:#7f1d1d;--warning-light:#78350f; }
-.topbar { height:var(--topbar-height);background:var(--card-bg);border-bottom:1px solid var(--border-color);z-index:1020;transition:background-color .3s ease; }
-.sidebar { width:var(--sidebar-width);background:var(--card-bg);border-end:1px solid var(--border-color);position:fixed;top:var(--topbar-height);bottom:0;left:0;z-index:1010;overflow-y:auto;transition:transform .3s ease,background-color .3s ease; }
-.main-wrapper { margin-left:var(--sidebar-width);margin-top:var(--topbar-height);padding:1.75rem;transition:margin-left .3s ease; }
-.nav-section-title { font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);padding:1rem 1.25rem .35rem; }
-.sidebar .nav-link { color:var(--text-muted);font-size:.9rem;font-weight:500;padding:.65rem 1.25rem;margin:2px 12px;border-radius:var(--radius);display:flex;align-items:center;gap:.75rem;transition:all .2s ease; }
-.sidebar .nav-link:hover { color:var(--text-main);background:var(--primary-light); }
-.sidebar .nav-link.active { color:#fff!important;background:var(--primary-blue)!important;font-weight:600;box-shadow:0 4px 12px rgba(37,99,235,.25); }
-.card-saas { background:var(--card-bg);border:1px solid var(--border-color);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.04);transition:transform .2s ease,box-shadow .2s ease,background-color .3s ease; }
-.card-saas-hover:hover { transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.06); }
-.btn-saas-primary { background:var(--primary-blue);color:#fff;border-radius:var(--radius);font-weight:600;padding:.5rem 1.25rem;border:0;transition:all .2s ease; }
-.btn-saas-primary:hover { background:var(--primary-blue-hover);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.3); }
-.fab-button { position:fixed;bottom:28px;right:28px;width:56px;height:56px;border-radius:50%;background:var(--primary-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 6px 20px rgba(37,99,235,.4);z-index:1040;transition:all .25s ease;text-decoration:none; }
-.fab-button:hover { transform:scale(1.08) rotate(90deg);color:#fff;background:var(--primary-blue-hover); }
-.avatar-initials { width:36px;height:36px;border-radius:50%;background:var(--primary-blue);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center; }
-.avatar-initials-danger { background:var(--danger-light);color:var(--danger-red); }
+
+/* ---------- Tokens (tema claro) ---------- */
+:root {
+  /* Paleta Sovereign Slate */
+  --ss-primary:#2a9d8f;         /* sálvia — confirmações, ações afirmativas */
+  --ss-primary-strong:#238276;  /* sálvia escura — hover */
+  --ss-primary-on:#1c6f65;      /* sálvia legível sobre tinturas claras */
+  --ss-primary-tint:#e7f4f2;
+  --ss-secondary:#123c69;       /* petróleo — âncoras estruturais */
+  --ss-secondary-dark:#0f2942;  /* navy profundo */
+  --ss-ink:#1a1f2c;             /* grafite — texto principal */
+  --ss-ink-muted:#5b6675;
+  --ss-surface:#ffffff;
+  --ss-surface-subtle:#f8f9fa;  /* canvas do app */
+  --ss-surface-muted:#f1f3f5;
+  --ss-border:#e2e5e9;
+  --ss-success:#12976b;
+  --ss-warning:#b7791f;
+  --ss-danger:#ba1a1a;
+  --ss-info:#465e79;
+
+  --ss-font-head:'Hanken Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ss-font-body:'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Sombras difusas (profundidade tonal, nunca pesada) */
+  --ss-shadow-card:0 2px 8px -2px rgba(18,60,105,.05), 0 1px 3px -1px rgba(26,31,44,.05);
+  --ss-shadow-float:0 12px 28px -6px rgba(15,41,66,.10), 0 4px 10px -2px rgba(26,31,44,.05);
+
+  /* Variáveis legadas do app (mantidas para as classes custom) */
+  --bg-body:var(--ss-surface-subtle);
+  --card-bg:var(--ss-surface);
+  --text-main:var(--ss-ink);
+  --text-muted:var(--ss-ink-muted);
+  --border-color:var(--ss-border);
+  --primary-blue:var(--ss-primary);
+  --primary-blue-hover:var(--ss-primary-strong);
+  --primary-light:var(--ss-primary-tint);
+  --success-green:var(--ss-success);
+  --success-light:#e4f4ee;
+  --danger-red:var(--ss-danger);
+  --danger-light:#fbe9e8;
+  --warning-amber:var(--ss-warning);
+  --warning-light:#f9efdd;
+  --sidebar-width:260px;
+  --topbar-height:64px;
+  --radius:10px;
+
+  /* Override de tokens do Bootstrap */
+  --bs-primary:#2a9d8f; --bs-primary-rgb:42,157,143;
+  --bs-primary-text-emphasis:#1c6f65;
+  --bs-primary-bg-subtle:#e7f4f2;
+  --bs-primary-border-subtle:#b7e3dc;
+  --bs-secondary:#123c69; --bs-secondary-rgb:18,60,105;
+  --bs-secondary-text-emphasis:#0f2942;
+  --bs-secondary-bg-subtle:#e7edf5;
+  --bs-secondary-border-subtle:#c2d0e2;
+  --bs-link-color:#238276; --bs-link-color-rgb:35,130,118;
+  --bs-link-hover-color:#1c6f65; --bs-link-hover-color-rgb:28,111,101;
+  --bs-body-font-family:var(--ss-font-body);
+  --bs-body-color:var(--ss-ink);
+  --bs-body-color-rgb:26,31,44;
+  --bs-border-color:var(--ss-border);
+  --bs-border-radius:0.5rem;
+  --bs-border-radius-sm:0.375rem;
+  --bs-border-radius-lg:0.625rem;
+  --bs-border-radius-xl:0.75rem;
+  --bs-heading-color:var(--ss-ink);
+  --bs-emphasis-color:var(--ss-ink);
+  --bs-secondary-color:var(--ss-ink-muted);
+  --bs-tertiary-color:var(--ss-ink-muted);
+}
+
+/* ---------- Tokens (tema escuro) ---------- */
+[data-bs-theme="dark"] {
+  --ss-ink:#e8eaf0;
+  --ss-ink-muted:#9aa4b2;
+  --ss-surface:#1a2233;
+  --ss-surface-subtle:#141a28;
+  --ss-surface-muted:#232c40;
+  --ss-border:#2c3548;
+  --ss-primary-on:#6fd8c8;
+  --ss-primary-tint:#123c34;
+
+  --bg-body:#141a28;
+  --card-bg:#1a2233;
+  --text-main:#e8eaf0;
+  --text-muted:#9aa4b2;
+  --border-color:#2c3548;
+  --primary-light:#123c34;
+  --success-light:#0f2e26;
+  --danger-light:#3a1f1f;
+  --warning-light:#33270f;
+
+  --bs-body-color:#e8eaf0;
+  --bs-body-color-rgb:232,234,240;
+  --bs-border-color:#2c3548;
+  --bs-heading-color:#e8eaf0;
+  --bs-emphasis-color:#ffffff;
+  --bs-secondary-color:#9aa4b2;
+  --bs-link-color:#6fd8c8; --bs-link-color-rgb:111,216,200;
+  --bs-link-hover-color:#8cf5e4;
+
+  --ss-shadow-card:0 2px 8px -2px rgba(0,0,0,.4);
+  --ss-shadow-float:0 12px 28px -6px rgba(0,0,0,.5);
+}
+
+/* ---------- Base ---------- */
+body {
+  margin-bottom: 60px;
+  font-family: var(--ss-font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  background: var(--bg-body);
+  color: var(--text-main);
+  min-height: 100vh;
+  transition: background-color .3s ease, color .3s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Títulos em Hanken Grotesk. Obs.: NÃO incluímos .display-* aqui porque no app
+   eles são usados como tamanho de <i class="fa-..."> (ícones) nos estados
+   vazios — forçar a fonte quebraria o glifo do Font Awesome. */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--ss-font-head);
+  color: var(--ss-ink);
+  letter-spacing: -.015em;
+}
+
+/* ---------- Botões ---------- */
+.btn { --bs-btn-font-family:var(--ss-font-head); --bs-btn-font-weight:600; border-radius:.5rem; }
+.btn-lg { --bs-btn-border-radius:.625rem; }
+.btn-sm { --bs-btn-border-radius:.375rem; }
+.btn-primary {
+  --bs-btn-bg:var(--ss-primary); --bs-btn-border-color:var(--ss-primary);
+  --bs-btn-color:#fff; --bs-btn-hover-color:#fff; --bs-btn-active-color:#fff; --bs-btn-disabled-color:#fff;
+  --bs-btn-hover-bg:var(--ss-primary-strong); --bs-btn-hover-border-color:var(--ss-primary-strong);
+  --bs-btn-active-bg:var(--ss-primary-strong); --bs-btn-active-border-color:var(--ss-primary-strong);
+  --bs-btn-disabled-bg:var(--ss-primary); --bs-btn-disabled-border-color:var(--ss-primary);
+  --bs-btn-focus-shadow-rgb:42,157,143;
+}
+.btn-outline-primary {
+  --bs-btn-color:var(--ss-primary-on); --bs-btn-border-color:var(--ss-primary);
+  --bs-btn-hover-bg:var(--ss-primary); --bs-btn-hover-border-color:var(--ss-primary); --bs-btn-hover-color:#fff;
+  --bs-btn-active-bg:var(--ss-primary-strong); --bs-btn-active-border-color:var(--ss-primary-strong); --bs-btn-active-color:#fff;
+  --bs-btn-focus-shadow-rgb:42,157,143;
+}
+.btn-secondary {
+  --bs-btn-bg:var(--ss-secondary); --bs-btn-border-color:var(--ss-secondary);
+  --bs-btn-hover-bg:var(--ss-secondary-dark); --bs-btn-hover-border-color:var(--ss-secondary-dark);
+  --bs-btn-active-bg:var(--ss-secondary-dark); --bs-btn-active-border-color:var(--ss-secondary-dark);
+}
+.btn-success { --bs-btn-bg:var(--ss-success); --bs-btn-border-color:var(--ss-success); --bs-btn-hover-bg:#0f8059; --bs-btn-hover-border-color:#0f8059; --bs-btn-active-bg:#0f8059; --bs-btn-active-border-color:#0f8059; }
+.btn-danger { --bs-btn-bg:var(--ss-danger); --bs-btn-border-color:var(--ss-danger); --bs-btn-hover-bg:#9d1414; --bs-btn-hover-border-color:#9d1414; --bs-btn-active-bg:#9d1414; --bs-btn-active-border-color:#9d1414; }
+.btn-outline-secondary { --bs-btn-color:var(--ss-ink-muted); --bs-btn-border-color:var(--ss-border); --bs-btn-hover-bg:var(--ss-surface-subtle); --bs-btn-hover-color:var(--ss-ink); --bs-btn-hover-border-color:var(--ss-border); --bs-btn-active-bg:var(--ss-surface-muted); --bs-btn-active-color:var(--ss-ink); }
+.btn-outline-info { --bs-btn-color:var(--ss-info); --bs-btn-border-color:#c2d0e2; --bs-btn-hover-bg:var(--ss-info); --bs-btn-hover-border-color:var(--ss-info); }
+
+/* ---------- Formulários ---------- */
+.form-control, .form-select { border-color:var(--ss-border); border-radius:.5rem; font-family:var(--ss-font-body); font-size:1rem; }
+.form-control:focus, .form-select:focus { border-color:var(--ss-primary); box-shadow:0 0 0 .2rem rgba(42,157,143,.18); }
+.form-label, .form-check-label, .form-floating > label { font-family:var(--ss-font-head); font-weight:600; color:var(--ss-ink); }
+.form-control::placeholder { color:#9aa4b2; }
+.form-check-input:checked { background-color:var(--ss-primary); border-color:var(--ss-primary); }
+.form-check-input:focus { border-color:var(--ss-primary); box-shadow:0 0 0 .2rem rgba(42,157,143,.18); }
+.input-group-text { border-color:var(--ss-border); }
+
+/* ---------- Tabelas ---------- */
+.table { --bs-table-hover-bg:var(--ss-surface-subtle); --bs-table-border-color:var(--ss-border); color:var(--ss-ink); }
+.table > :not(caption) > * > * { border-bottom-color:var(--ss-border); padding:.75rem 1rem; }
+.table thead th { font-family:var(--ss-font-head); font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ss-ink-muted); border-bottom:2px solid var(--ss-border); }
+.table-light { --bs-table-bg:var(--ss-surface-subtle); --bs-table-color:var(--ss-ink-muted); --bs-table-border-color:var(--ss-border); }
+.table-hover > tbody > tr:hover > * { --bs-table-bg-state:var(--ss-surface-subtle); }
+
+/* ---------- Badges e Alertas ---------- */
+.badge { font-family:var(--ss-font-head); font-weight:600; letter-spacing:.01em; }
+.alert { border:1px solid var(--ss-border); border-radius:.625rem; font-family:var(--ss-font-body); }
+.alert-success { background:var(--success-light); border-color:#bfe8d8; color:#0f6e50; }
+.alert-danger { background:var(--danger-light); border-color:#f0c9c7; color:#8f1d1d; }
+
+/* ---------- Progress e Paginação ---------- */
+.progress { background:var(--ss-surface-muted); border-radius:999px; }
+.pagination {
+  --bs-pagination-color:var(--ss-ink);
+  --bs-pagination-border-color:var(--ss-border);
+  --bs-pagination-hover-color:var(--ss-primary-on); --bs-pagination-hover-bg:var(--ss-primary-tint); --bs-pagination-hover-border-color:var(--ss-border);
+  --bs-pagination-focus-color:var(--ss-primary-on); --bs-pagination-focus-bg:var(--ss-primary-tint); --bs-pagination-focus-box-shadow:0 0 0 .2rem rgba(42,157,143,.18);
+  --bs-pagination-active-bg:var(--ss-primary); --bs-pagination-active-border-color:var(--ss-primary);
+  --bs-pagination-disabled-color:var(--ss-ink-muted);
+  --bs-pagination-border-radius:.5rem;
+}
+.page-link { font-family:var(--ss-font-head); font-weight:600; }
+
+/* ---------- Dropdown, Modal, Breadcrumb ---------- */
+.dropdown-menu { border:1px solid var(--ss-border); border-radius:.75rem; box-shadow:var(--ss-shadow-float); }
+.dropdown-item { border-radius:.5rem; font-family:var(--ss-font-body); }
+.dropdown-item:hover, .dropdown-item:focus { background:var(--ss-surface-subtle); }
+.modal-content { border:1px solid var(--ss-border); border-radius:.875rem; box-shadow:var(--ss-shadow-float); }
+.modal-header, .modal-footer { border-color:var(--ss-border); }
+.breadcrumb { font-family:var(--ss-font-head); }
+.nav-tabs .nav-link.active { color:var(--ss-primary-on); }
+
+/* ============================================================
+   Layout do aplicativo
+   ============================================================ */
+.topbar { height:var(--topbar-height); background:var(--card-bg); border-bottom:1px solid var(--border-color); z-index:1020; transition:background-color .3s ease; }
+.topbar .fw-bold { font-family:var(--ss-font-head); }
+.letter-spacing-tight { letter-spacing:-.02em; }
+
+.sidebar { width:var(--sidebar-width); background:var(--card-bg); border-right:1px solid var(--border-color); position:fixed; top:var(--topbar-height); bottom:0; left:0; z-index:1010; overflow-y:auto; transition:transform .3s ease, background-color .3s ease; }
+.main-wrapper { margin-left:var(--sidebar-width); margin-top:var(--topbar-height); padding:1.75rem; transition:margin-left .3s ease; }
+.nav-section-title { font-family:var(--ss-font-head); font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted); padding:1rem 1.25rem .35rem; }
+.sidebar .nav-link { font-family:var(--ss-font-head); color:var(--text-muted); font-size:.9rem; font-weight:500; padding:.65rem 1.25rem; margin:2px 12px; border-radius:var(--radius); display:flex; align-items:center; gap:.75rem; position:relative; transition:all .2s ease; }
+.sidebar .nav-link:hover { color:var(--ss-ink); background:var(--ss-surface-subtle); }
+.sidebar .nav-link.active { color:var(--ss-primary-on)!important; background:var(--ss-primary-tint)!important; font-weight:700; box-shadow:none; }
+.sidebar .nav-link.active::before { content:""; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:3px; background:var(--ss-primary); }
+
+/* ---------- Cards ---------- */
+.card-saas { background:var(--card-bg); border:1px solid var(--border-color); border-radius:var(--radius); box-shadow:var(--ss-shadow-card); transition:transform .2s ease, box-shadow .2s ease, background-color .3s ease; }
+.card-saas-hover:hover { transform:translateY(-2px); box-shadow:var(--ss-shadow-float); }
+
+/* .card-custom é usada em 29 pontos das views e nunca havia sido definida —
+   sem ela os cards ficavam sem borda, raio e sombra. Alinhada ao .card-saas. */
+.card-custom { background:var(--card-bg); border:1px solid var(--border-color); border-radius:var(--radius); box-shadow:var(--ss-shadow-card); transition:transform .2s ease, box-shadow .2s ease, background-color .3s ease; }
+
+/* ---------- Botão de marca, FAB e Avatar ---------- */
+.btn-saas-primary { background:var(--primary-blue); color:#fff; border-radius:.5rem; font-family:var(--ss-font-head); font-weight:600; padding:.5rem 1.25rem; border:0; transition:all .2s ease; }
+.btn-saas-primary:hover { background:var(--primary-blue-hover); color:#fff; box-shadow:0 6px 16px rgba(42,157,143,.32); }
+.fab-button { position:fixed; bottom:28px; right:28px; width:56px; height:56px; border-radius:50%; background:var(--primary-blue); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; box-shadow:0 8px 22px rgba(42,157,143,.4); z-index:1040; transition:all .25s ease; text-decoration:none; }
+.fab-button:hover { transform:scale(1.08) rotate(90deg); color:#fff; background:var(--primary-blue-hover); }
+.avatar-initials { width:36px; height:36px; border-radius:50%; background:var(--primary-blue); color:#fff; font-weight:700; font-size:.85rem; display:flex; align-items:center; justify-content:center; font-family:var(--ss-font-head); }
+.avatar-initials-danger { background:var(--danger-light); color:var(--danger-red); }
+
+/* ---------- Animação de entrada ---------- */
 .animate-fade-in { animation:fadeInSlide .4s ease-out forwards; }
-.login-page { background:linear-gradient(135deg,#0d6efd 0%,#0a58ca 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif; }
-.login-card,.account-card { border:0;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);width:100%;max-width:420px;background:#fff; }
-.form-control.is-valid { border-color:var(--success-green); }
+
+/* ---------- Login / Conta ---------- */
+.login-page { background:linear-gradient(135deg,#123c69 0%,#0f2942 100%); min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:var(--ss-font-body); }
+.login-card, .account-card { border:1px solid var(--ss-border); border-radius:.875rem; box-shadow:0 18px 40px rgba(15,41,66,.28); width:100%; max-width:420px; background:#fff; }
+
+/* ---------- Utilitários (classes usadas nas views) ---------- */
+.extra-small { font-size:.75rem; line-height:1.15; }
+.text-main { color:var(--ss-ink)!important; }
+.tracking-tight { letter-spacing:-.015em; }
+.tracking-wider { letter-spacing:.05em; }
+.border-color { border-color:var(--ss-border)!important; }
+.btn-xs { --bs-btn-padding-y:.2rem; --bs-btn-padding-x:.55rem; --bs-btn-font-size:.72rem; --bs-btn-border-radius:.375rem; }
+.max-w-md { max-width:520px; }
+.max-h-64 { max-height:16rem; }
+.p-2\.5 { padding:.65rem!important; }
+.px-2\.5 { padding-inline:.65rem!important; }
+.py-1\.5 { padding-block:.4rem!important; }
+.gap-1\.5 { gap:.375rem!important; }
+.gap-0\.5 { gap:.125rem!important; }
 .validation-feedback { min-height:1.25rem; }
-@media (max-width:991.98px) { .sidebar{transform:translateX(-100%)}.sidebar.show{transform:translateX(0)}.main-wrapper{margin-left:0} }
+
+/* ---------- Responsivo ---------- */
+@media (max-width:991.98px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.show { transform:translateX(0); }
+  .main-wrapper { margin-left:0; }
+}
 @keyframes fadeInSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
