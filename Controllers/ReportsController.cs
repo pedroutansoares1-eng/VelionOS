@@ -6,6 +6,7 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using GestPro.Data;
+using System.Security.Claims;
 
 namespace GestPro.Controllers
 {
@@ -24,6 +25,11 @@ namespace GestPro.Controllers
             _context = context;
         }
 
+        private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        // Vendedor enxerga apenas os proprios pedidos, igual ao OrdersController.Index.
+        private bool IsVendedor => User.IsInRole("Vendedor");
+
         // Export Orders to Excel (.xlsx)
         public async Task<IActionResult> ExportOrdersExcel(string? status, DateTime? startDate, DateTime? endDate)
         {
@@ -31,6 +37,9 @@ namespace GestPro.Controllers
                 .Include(o => o.Customer)
                 .Include(o => o.User)
                 .AsQueryable();
+
+            if (IsVendedor)
+                query = query.Where(o => o.UserId == CurrentUserId);
 
             if (!string.IsNullOrWhiteSpace(status))
                 query = query.Where(o => o.Status == status);
@@ -167,6 +176,11 @@ namespace GestPro.Controllers
                 .FirstOrDefaultAsync(o => o.Id == id);
 
             if (order == null) return NotFound();
+
+            if (IsVendedor && order.UserId != CurrentUserId)
+            {
+                return Forbid();
+            }
 
             var pdfStream = Document.Create(container =>
             {
@@ -305,13 +319,23 @@ namespace GestPro.Controllers
         // Export Debtors Report to PDF
         public async Task<IActionResult> ExportDebtorsPdf()
         {
-            var customers = await _context.Customers
+            var customersQuery = _context.Customers
                 .Include(c => c.Orders)
-                .ToListAsync();
+                .AsQueryable();
+
+            if (IsVendedor)
+            {
+                // Vendedor so ve clientes/saldos dos proprios pedidos.
+                customersQuery = customersQuery.Where(c => c.Orders.Any(o => o.UserId == CurrentUserId));
+            }
+
+            var customers = await customersQuery.ToListAsync();
 
             var debtorsList = customers.Select(c =>
             {
-                var activeOrders = c.Orders.Where(o => o.Status != "Cancelado").ToList();
+                var activeOrders = c.Orders
+                    .Where(o => o.Status != "Cancelado" && (!IsVendedor || o.UserId == CurrentUserId))
+                    .ToList();
                 var totalSpent = activeOrders.Sum(o => o.TotalAmount);
                 var totalPaid = activeOrders.Sum(o => o.AmountPaid);
                 var balanceDue = totalSpent - totalPaid;

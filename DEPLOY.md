@@ -58,6 +58,20 @@ GESTPRO_ADMIN_PASSWORD=uma-senha-forte
 GESTPRO_VENDEDOR_PASSWORD=outra-senha-forte
 ```
 
+Variáveis opcionais de segurança (recomendadas em produção):
+
+```text
+# Host público fixo usado nos links de e-mail (confirmação e recuperação de
+# senha). Sem ela, o host vem do request e um atacante pode injetar um host
+# falso via header Host/X-Forwarded-Host para roubar tokens.
+App__PublicUrl=https://seu-dominio.com
+
+# Certificado X509 (.pfx) que criptografa as chaves de sessão em repouso no
+# banco. Sem ele, um vazamento do banco permitiria forjar cookies.
+GESTPRO_DATAPROTECTION_CERT_PATH=/caminho/para/cert.pfx
+GESTPRO_DATAPROTECTION_CERT_PASSWORD=senha-do-certificado
+```
+
 Use os valores reais somente no painel do provedor. Não copie a connection string real para este arquivo.
 
 Saída esperada: o provedor inicia o build do Dockerfile e cria uma revisão do serviço.

@@ -34,6 +34,13 @@ namespace GestPro.Models
         public DateTime? ResetTokenExpires { get; set; }
         public bool EmailConfirmado { get; set; }
 
+        /// <summary>
+        /// Rotacionado a cada mudança de senha. O cookie de sessão carrega o
+        /// stamp como claim e é rejeitado quando o banco tem outro valor,
+        /// derrubando imediatamente todas as sessões abertas.
+        /// </summary>
+        public string SecurityStamp { get; set; } = Guid.NewGuid().ToString("N");
+
         public ICollection<Order> Orders { get; set; } = new List<Order>();
         public ICollection<EmailConfirmationToken> EmailConfirmationTokens { get; set; } = new List<EmailConfirmationToken>();
         public ICollection<NotaFiscal> NotasFiscaisCanceladas { get; set; } = new List<NotaFiscal>();

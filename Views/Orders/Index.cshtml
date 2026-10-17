@@ -117,7 +117,7 @@
                                     <a href="@Url.Action("Details", new { id = order.Id })" class="btn btn-outline-info" title="Ver Detalhes"><i class="fa-solid fa-eye"></i></a>
                                     <a href="@Url.Action("ExportOrderPdf", "Reports", new { id = order.Id })" class="btn btn-outline-danger" title="Exportar PDF"><i class="fa-solid fa-file-pdf"></i></a>
                                     <a href="@Url.Action("Edit", new { id = order.Id })" class="btn btn-outline-warning" title="Editar"><i class="fa-solid fa-pen"></i></a>
-                                    <form asp-action="Delete" asp-route-id="@order.Id" method="post" class="d-inline" onsubmit="return confirm('Deseja cancelar/excluir este pedido?');">
+                                    <form asp-action="Delete" asp-route-id="@order.Id" method="post" class="d-inline" data-confirm="Deseja cancelar/excluir este pedido?">
                                         @Html.AntiForgeryToken()
                                         <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
                                     </form>

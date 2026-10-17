@@ -78,7 +78,7 @@
                                     <a href="@Url.Action("Edit", new { id = customer.Id })" class="btn btn-outline-warning" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     @if (User.IsInRole("Admin"))
                                     {
-                                        <form asp-action="Delete" asp-route-id="@customer.Id" method="post" class="d-inline" onsubmit="return confirm('Deseja realmente excluir este cliente?');">
+                                        <form asp-action="Delete" asp-route-id="@customer.Id" method="post" class="d-inline" data-confirm="Deseja realmente excluir este cliente?">
                                             @Html.AntiForgeryToken()
                                             <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
                                         </form>

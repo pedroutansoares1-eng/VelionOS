@@ -9,7 +9,11 @@ using GestPro.Data;
 using GestPro.Services;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using QuestPDF.Infrastructure;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading.RateLimiting;
+using Microsoft.Extensions.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,14 +52,33 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("document-validation", ctx => FixedPerClient(ctx, 30, TimeSpan.FromMinutes(1)));
     options.AddPolicy("register", ctx => FixedPerClient(ctx, 5, TimeSpan.FromMinutes(1)));
     options.AddPolicy("resend-confirmation", ctx => FixedPerClient(ctx, 1, TimeSpan.FromMinutes(2)));
+    // Recuperação de senha: evita spam de e-mails de reset na caixa de entrada
+    // de um usuário alvo (enumeração +轰炸 de e-mail).
+    options.AddPolicy("password-recovery", ctx => FixedPerClient(ctx, 5, TimeSpan.FromMinutes(10)));
 });
 // Chaves de criptografia (cookies + antiforgery) persistidas no banco:
 // sem isso, cada restart/deploy do container em produção gera chaves novas e
 // derruba a sessão de todos os usuários. SetApplicationName garante que
 // múltiplas instâncias troquem tokens entre si.
-builder.Services.AddDataProtection()
+var dataProtection = builder.Services.AddDataProtection()
     .SetApplicationName("GestPro")
     .PersistKeysToDbContext<AppDbContext>();
+
+// Chaves no banco são criptografadas em repouso quando um certificado é
+// fornecido (.NET 10 removeu ProtectKeysWithPassphrase; restou a via
+// X509). Sem o cert correspondente, um vazamento do banco não permite
+// forjar cookies de sessão. Configuração via env vars:
+//   GESTPRO_DATAPROTECTION_CERT_PATH=/caminho/cert.pfx
+//   GESTPRO_DATAPROTECTION_CERT_PASSWORD=...
+var dataProtectionCertPath = builder.Configuration["DataProtection:CertPath"]
+    ?? Environment.GetEnvironmentVariable("GESTPRO_DATAPROTECTION_CERT_PATH");
+if (!string.IsNullOrWhiteSpace(dataProtectionCertPath))
+{
+    var certPassword = builder.Configuration["DataProtection:CertPassword"]
+        ?? Environment.GetEnvironmentVariable("GESTPRO_DATAPROTECTION_CERT_PASSWORD");
+    var certificate = new X509Certificate2(dataProtectionCertPath, certPassword);
+    dataProtection.ProtectKeysWithCertificate(certificate);
+}
 
 builder.Services.AddHttpClient<IReceitaService, ReceitaService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
@@ -103,6 +126,31 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
          options.Cookie.HttpOnly = true;
          options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
          options.Cookie.SameSite = SameSiteMode.Lax;
+
+        // Security stamp: a cada requisição o claim "SecurityStamp" é comparado
+        // com o valor atual no banco. Quando a senha muda (reset ou edição pelo
+        // admin), o stamp é rotacionado e TODAS as sessões abertas são derrubadas
+        // imediatamente, em vez de esperar o cookie expirar.
+        options.Events = new CookieAuthenticationEvents
+        {
+            OnValidatePrincipal = async context =>
+            {
+                var stampClaim = context.Principal?.FindFirstValue("SecurityStamp");
+                if (string.IsNullOrEmpty(stampClaim))
+                {
+                    context.RejectPrincipal();
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var userId = int.Parse(context.Principal!.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var user = await db.Users.FindAsync(userId);
+                if (user == null || !string.Equals(user.SecurityStamp, stampClaim, StringComparison.Ordinal))
+                {
+                    context.RejectPrincipal();
+                }
+            }
+        };
     });
 
 var app = builder.Build();
@@ -111,7 +159,14 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    DbInitializer.Initialize(context);
+    var dbLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbInitializer");
+
+    // Base de demonstracao (clientes, pedidos e lancamentos de exemplo) fora de Producao,
+    // a menos que seja habilitada de proposito com GESTPRO_SEED_DEMO=true.
+    var includeDemoData = app.Environment.IsDevelopment()
+        || string.Equals(Environment.GetEnvironmentVariable("GESTPRO_SEED_DEMO"), "true", StringComparison.OrdinalIgnoreCase);
+
+    DbInitializer.Initialize(context, includeDemoData, dbLogger);
 }
 
 // Configure the HTTP request pipeline.
@@ -138,6 +193,26 @@ app.Use(async (context, next) =>
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["X-Frame-Options"] = "DENY";
     context.Response.Headers["Referrer-Policy"] = "no-referrer";
+
+    // CSP com nonce por requisição: os <script> inline do layout/views usam o
+    // nonce (Context.Items["CspNonce"]) e todo o resto é bloqueado. 'unsafe-inline'
+    // em style-src é necessário pelos atributos style= gerados pelo Razor, mas
+    // script-src estrito com nonce já neutraliza XSS via injeção de script.
+    var cspNonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
+    context.Items["CspNonce"] = cspNonce;
+    context.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self'; " +
+        $"script-src 'self' 'nonce-{cspNonce}' https://unpkg.com; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+        "font-src https://fonts.gstatic.com; " +
+        "img-src 'self' data:; " +
+        "connect-src 'self'; " +
+        "frame-ancestors 'none'; " +
+        "object-src 'none'; " +
+        "base-uri 'self'; " +
+        "form-action 'self'";
+    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+
     await next();
 });
 app.UseStaticFiles();

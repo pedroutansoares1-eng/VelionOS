@@ -46,7 +46,7 @@
                                 <a href="@Url.Action("Edit", new { id = user.Id })" class="btn btn-outline-warning" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                 @if (user.Username != User.Identity?.Name)
                                 {
-                                    <form asp-action="Delete" asp-route-id="@user.Id" method="post" class="d-inline" onsubmit="return confirm('Deseja realmente excluir este usuário?');">
+                                    <form asp-action="Delete" asp-route-id="@user.Id" method="post" class="d-inline" data-confirm="Deseja realmente excluir este usuário?">
                                         @Html.AntiForgeryToken()
                                         <button type="submit" class="btn btn-outline-danger" title="Excluir"><i class="fa-solid fa-trash"></i></button>
                                     </form>

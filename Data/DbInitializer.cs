@@ -1,20 +1,24 @@
 using GestPro.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System.Data;
 
 namespace GestPro.Data
 {
     public static class DbInitializer
     {
-        public static void Initialize(AppDbContext context)
+        public static void Initialize(AppDbContext context, bool includeDemoData = true, ILogger? logger = null)
         {
-            if (context.Database.IsSqlite())
+            MigrateWithRetry(context, logger);
+
+            // Backfill do security stamp: usuarios criados antes da coluna
+            // existir ficam com "" (default da migracao). Cada um recebe um
+            // GUID proprio para que a rotacao de senha derrube sessoes de verdade.
+            var usersWithoutStamp = context.Users.Where(u => u.SecurityStamp == "" || u.SecurityStamp == null).ToList();
+            if (usersWithoutStamp.Count > 0)
             {
-                UpgradeLegacyDatabase(context);
-                context.Database.Migrate();
-            }
-            else
-            {
-                context.Database.Migrate();
+                foreach (var u in usersWithoutStamp) u.SecurityStamp = Guid.NewGuid().ToString("N");
+                context.SaveChanges();
             }
 
             if (!context.Users.Any())
@@ -48,6 +52,10 @@ namespace GestPro.Data
 
                 context.Users.AddRange(admin, vendedor);
                 context.SaveChanges();
+
+                // Clientes/pedidos/financas de demonstracao entram so quando pedido
+                // explicitamente: em Producao a base comeca vazia de proposito.
+                if (!includeDemoData) return;
 
                 // Seed sample customers
                 var c1 = new Customer
@@ -176,10 +184,43 @@ namespace GestPro.Data
                 context.SaveChanges();
             }
         }
+        private static void MigrateWithRetry(AppDbContext context, ILogger? logger = null)
+        {
+            const int maxAttempts = 5;
+
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    if (context.Database.IsSqlite())
+                    {
+                        UpgradeLegacyDatabase(context);
+                    }
+
+                    context.Database.Migrate();
+                    return;
+                }
+                catch (Exception ex) when (attempt < maxAttempts)
+                {
+                    // Varios pods sobem ao mesmo tempo e disputam a tabela de migracoes:
+                    // o perdedor recebe "already exists"/timeout. Nova tentativa enxerga o
+                    // historico ja completo e conclui sem reexecutar nada.
+                    logger?.LogWarning(ex,
+                        "Falha ao aplicar migracoes (tentativa {Attempt}/{MaxAttempts}). Nova tentativa em {Delay}s.",
+                        attempt, maxAttempts, Math.Pow(2, attempt - 1));
+
+                    Thread.Sleep(TimeSpan.FromSeconds(Math.Pow(2, attempt - 1)));
+                }
+            }
+        }
+
         private static void UpgradeLegacyDatabase(AppDbContext context)
         {
             var connection = context.Database.GetDbConnection();
-            connection.Open();
+            if (connection.State != ConnectionState.Open)
+            {
+                connection.Open();
+            }
             using var command = connection.CreateCommand();
             command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='Users'";
             if (Convert.ToInt32(command.ExecuteScalar()) == 0) return;
@@ -200,14 +241,12 @@ namespace GestPro.Data
                 };
                 command.ExecuteNonQuery();
             }
-            command.CommandText = "CREATE TABLE IF NOT EXISTS __EFMigrationsHistory (MigrationId TEXT NOT NULL PRIMARY KEY, ProductVersion TEXT NOT NULL)";
-            command.ExecuteNonQuery();
-            command.CommandText = "SELECT COUNT(*) FROM __EFMigrationsHistory WHERE MigrationId = '20260922055304_AdicionaLockout'";
-            if (Convert.ToInt32(command.ExecuteScalar()) == 0)
-            {
-                command.CommandText = "INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('20260922055304_AdicionaLockout', '10.0.12')";
-                command.ExecuteNonQuery();
-            }
+
+            // Nota: antes havia aqui uma insercao manual em __EFMigrationsHistory para a
+            // migracao "20260922055304_AdicionaLockout". Esse ID nao existe em
+            // Data/Migrations, entao o registro era apenas um dado falso no historico e
+            // nao influenciava Database.Migrate(). Removido; acima aplicamos apenas o
+            // ALTER TABLE real que a base legada precisa.
         }
     }
 }

@@ -193,8 +193,7 @@
     <script src="~/js/mascaras.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
+    <script nonce="@Context.Items["CspNonce"]">        document.addEventListener("DOMContentLoaded", function () {
             // Theme toggle logic
             const themeToggleBtn = document.getElementById("themeToggleBtn");
             const themeIcon = document.getElementById("themeIcon");

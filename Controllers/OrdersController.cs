@@ -98,10 +98,19 @@ namespace GestPro.Controllers
         public async Task<IActionResult> Create()
         {
             ViewBag.Customers = new SelectList(await _context.Customers.OrderBy(c => c.Name).ToListAsync(), "Id", "Name");
-            var count = await _context.Orders.CountAsync() + 1;
+            // CountAsync()+1 repete numeros apos exclusoes; usamos o maior sufixo existente.
+            var existingNumbers = await _context.Orders
+                .Where(o => o.OrderNumber != null && o.OrderNumber.StartsWith("PED-"))
+                .Select(o => o.OrderNumber!)
+                .Distinct()
+                .ToListAsync();
+            var maxSequence = existingNumbers
+                .Select(n => int.TryParse(n["PED-".Length..], out var seq) ? seq : 0)
+                .DefaultIfEmpty(0)
+                .Max();
             var vm = new OrderCreateEditViewModel
             {
-                OrderNumber = $"PED-{count:D4}",
+                OrderNumber = $"PED-{maxSequence + 1:D4}",
                 OrderDate = DateTime.UtcNow,
                 Items = new List<OrderItemViewModel>
                 {
@@ -125,9 +134,22 @@ namespace GestPro.Controllers
                 var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
                 var validItems = (model.Items ?? new List<OrderItemViewModel>()).Where(i => !string.IsNullOrWhiteSpace(i.Description)).ToList();
 
+                // Numeracao sugerida no GET usa CountAsync()+1, o que repete numeros apos
+                // exclusoes e em requisicoes simultaneas. Garantimos unicidade aqui.
+                var requestedNumber = string.IsNullOrWhiteSpace(model.OrderNumber)
+                    ? $"PED-{Guid.NewGuid().ToString("N")[..6].ToUpper()}"
+                    : model.OrderNumber.Trim();
+                var orderNumber = requestedNumber;
+                for (var attempt = 2;
+                     await _context.Orders.AnyAsync(o => o.OrderNumber == orderNumber);
+                     attempt++)
+                {
+                    orderNumber = $"{requestedNumber}-{attempt}";
+                }
+
                 var order = new Order
                 {
-                    OrderNumber = string.IsNullOrWhiteSpace(model.OrderNumber) ? $"PED-{Guid.NewGuid().ToString("N")[..6].ToUpper()}" : model.OrderNumber,
+                    OrderNumber = orderNumber,
                     CustomerId = model.CustomerId,
                     UserId = currentUserId,
                     OrderDate = model.OrderDate,
@@ -224,20 +246,36 @@ namespace GestPro.Controllers
                 order.Status = model.Status;
                 order.Observations = model.Observations;
 
-                _context.OrderItems.RemoveRange(order.Items);
-                order.Items.Clear();
+                // Reconciliacao em vez de RemoveRange + recriar: preserva os IDs dos itens
+                // existentes e evita apagar/reinserir tudo a cada edicao.
+                var existingItems = order.Items.OrderBy(i => i.Id).ToList();
+                var incomingItems = validItems!;
 
-                foreach (var item in validItems!)
+                for (var i = 0; i < incomingItems.Count; i++)
                 {
-                    order.Items.Add(new OrderItem
+                    if (i < existingItems.Count)
                     {
-                        Description = item.Description,
-                        Quantity = item.Quantity,
-                        UnitPrice = item.UnitPrice
-                    });
+                        existingItems[i].Description = incomingItems[i].Description;
+                        existingItems[i].Quantity = incomingItems[i].Quantity;
+                        existingItems[i].UnitPrice = incomingItems[i].UnitPrice;
+                    }
+                    else
+                    {
+                        order.Items.Add(new OrderItem
+                        {
+                            Description = incomingItems[i].Description,
+                            Quantity = incomingItems[i].Quantity,
+                            UnitPrice = incomingItems[i].UnitPrice
+                        });
+                    }
                 }
 
-                order.TotalAmount = validItems.Sum(i => i.Quantity * i.UnitPrice);
+                if (existingItems.Count > incomingItems.Count)
+                {
+                    _context.OrderItems.RemoveRange(existingItems.Skip(incomingItems.Count));
+                }
+
+                order.TotalAmount = incomingItems.Sum(i => i.Quantity * i.UnitPrice);
 
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = $"Pedido {order.OrderNumber} atualizado com sucesso!";

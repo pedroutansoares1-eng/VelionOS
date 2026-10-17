@@ -18,12 +18,14 @@ namespace GestPro.Controllers
         private readonly AppDbContext _context;
         private readonly ILogger<AccountController> _logger;
         private readonly IEmailSender _emailSender;
+        private readonly IConfiguration _configuration;
 
-        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender)
+        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration)
         {
             _context = context;
             _logger = logger;
             _emailSender = emailSender;
+            _configuration = configuration;
         }
 
         [HttpGet]
@@ -93,7 +95,8 @@ namespace GestPro.Controllers
                 new Claim(ClaimTypes.Name, user.Username),
                 new Claim(ClaimTypes.GivenName, user.FullName),
                 new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role)
+                new Claim(ClaimTypes.Role, user.Role),
+                new Claim("SecurityStamp", user.SecurityStamp)
             };
 
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -107,6 +110,10 @@ namespace GestPro.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(claimsIdentity),
                 authProperties);
+
+            // Trilha de auditoria: login bem-sucedido com IP de origem.
+            _logger.LogInformation("Login bem-sucedido para {Username} (ID {UserId}) de {Ip}",
+                user.Username, user.Id, HttpContext.Connection.RemoteIpAddress);
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
@@ -182,11 +189,29 @@ namespace GestPro.Controllers
             var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
             _context.EmailConfirmationTokens.Add(new EmailConfirmationToken { UserId = user.Id, TokenHash = HashToken(token), ExpiresAt = DateTime.UtcNow.AddHours(24) });
             await _context.SaveChangesAsync();
-            var link = Url.Action(nameof(ConfirmEmail), "Account", new { userId = user.Id, token }, Request.Scheme, Request.Host.ToString())!;
+            var link = BuildAbsoluteLink(nameof(ConfirmEmail), new { userId = user.Id, token });
             await _emailSender.SendConfirmationAsync(user.Email, link);
         }
 
         private static string HashToken(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+        /// <summary>
+        /// Monta o link absoluto usado nos e-mails. Se App:PublicUrl estiver
+        /// configurado, usa esse host — sem ele, um atacante pode injetar um
+        /// host falso via header Host/X-Forwarded-Host e roubar tokens de
+        /// reset/confirmação redirecionando a vítima para um servidor próprio.
+        /// </summary>
+        private string BuildAbsoluteLink(string action, object routeValues)
+        {
+            var publicUrl = _configuration["App:PublicUrl"];
+            if (Uri.TryCreate(publicUrl, UriKind.Absolute, out var origin))
+            {
+                // HostString inclui a porta quando não é a padrão do esquema.
+                var host = new HostString(origin.Host, origin.Port).Value;
+                return Url.Action(action, "Account", routeValues, origin.Scheme, host, fragment: null)!;
+            }
+            return Url.Action(action, "Account", routeValues, Request.Scheme, Request.Host.Value, fragment: null)!;
+        }
 
         private static string CreateUsername(string email)
         {
@@ -219,6 +244,7 @@ namespace GestPro.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting("password-recovery")]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
         {
             if (!ModelState.IsValid)
@@ -232,7 +258,7 @@ namespace GestPro.Controllers
                 user.ResetTokenExpires = DateTime.UtcNow.AddHours(2);
                 await _context.SaveChangesAsync();
 
-                var link = Url.Action(nameof(ResetPassword), "Account", new { token, email = user.Email }, Request.Scheme, Request.Host.ToString())!;
+                var link = BuildAbsoluteLink(nameof(ResetPassword), new { token, email = user.Email });
                 try
                 {
                     await _emailSender.SendPasswordResetAsync(user.Email, link);
@@ -263,6 +289,7 @@ namespace GestPro.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting("password-recovery")]
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
             if (!ModelState.IsValid)
@@ -284,7 +311,14 @@ namespace GestPro.Controllers
             // Invalida tentativas de login anteriores junto com o token usado.
             user.AccessFailedCount = 0;
             user.LockoutEnd = null;
+
+            // Rotaciona o security stamp: qualquer sessão aberta com a senha
+            // antiga é derrubada na próxima requisição pelo OnValidatePrincipal.
+            user.SecurityStamp = Guid.NewGuid().ToString("N");
             await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Senha redefinida para o usuário {UserId} de {Ip}. Security stamp rotacionado.",
+                user.Id, HttpContext.Connection.RemoteIpAddress);
 
             TempData["SuccessMessage"] = "Senha redefinida com sucesso! Faça login com a nova senha.";
             return RedirectToAction("Login");
