@@ -10,12 +10,18 @@ namespace GestPro.Tests.Integration;
 /// exercitam os controllers pelo pipeline HTTP completo (CSP, antiforgery,
 /// rate limiting, cookie de autenticação).
 /// </summary>
-public sealed class GestProWebAppFactory : WebApplicationFactory<Program>
+public class GestProWebAppFactory : WebApplicationFactory<Program>
 {
     public const string AdminUser = "admin";
     public const string AdminPassword = "Admin#Teste2026";
     public const string VendedorUser = "vendedor";
     public const string VendedorPassword = "Vend#Teste2026";
+
+    /// <summary>
+    /// Ambiente em que a aplicação sobe. Sobrescrevível para exercitar caminhos
+    /// exclusivos de produção (ex.: ausência de App:PublicUrl).
+    /// </summary>
+    protected virtual string EnvironmentName => "Development";
 
     // Banco isolado por fábrica: sem isso, classes de teste compartilhariam
     // estado (usuários, lockout, chaves de DataProtection).
@@ -73,10 +79,12 @@ public sealed class GestProWebAppFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("GESTPRO_VENDEDOR_PASSWORD", VendedorPassword);
         Environment.SetEnvironmentVariable("GESTPRO_SEED_DEMO", "true");
 
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(EnvironmentName);
 
-        // Sobrescreve a connection string antes de o Program lê-la. Em memória é
-        // o jeito mais previsível de fixar o banco de teste.
+        // O banco de teste vai por configuração em memória. Ela é aplicada depois
+        // do host ser construído, então não serve para as leituras "de boot" do
+        // Program (fail-fast de connection string em produção) — por isso o
+        // Program resolve a connection string dentro do registro do DbContext.
         builder.ConfigureAppConfiguration((_, config) =>
         {
             config.AddInMemoryCollection(new Dictionary<string, string?>
