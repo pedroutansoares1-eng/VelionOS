@@ -74,4 +74,24 @@ namespace GestPro.ViewModels
         [Compare("Password", ErrorMessage = "As senhas não conferem")]
         public string ConfirmPassword { get; set; } = string.Empty;
     }
+
+    public class ChangePasswordViewModel
+    {
+        [Required(ErrorMessage = "Informe a senha atual")]
+        [DataType(DataType.Password)]
+        [Display(Name = "Senha atual")]
+        public string CurrentPassword { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Informe a nova senha")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "A senha deve ter no mínimo 8 caracteres")]
+        [StrongPassword]
+        [DataType(DataType.Password)]
+        [Display(Name = "Nova senha")]
+        public string NewPassword { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Confirme a nova senha")]
+        [DataType(DataType.Password)]
+        [Compare(nameof(NewPassword), ErrorMessage = "As senhas não conferem")]
+        public string ConfirmNewPassword { get; set; } = string.Empty;
+    }
 }
