@@ -210,7 +210,9 @@ namespace GestPro.Controllers
             var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
             _context.EmailConfirmationTokens.Add(new EmailConfirmationToken { UserId = user.Id, TokenHash = HashToken(token), ExpiresAt = DateTime.UtcNow.AddHours(24) });
             await _context.SaveChangesAsync();
-            var link = BuildAbsoluteLink(nameof(ConfirmEmail), new { userId = user.Id, token });
+            var link = TryBuildAbsoluteLink(nameof(ConfirmEmail), new { userId = user.Id, token });
+            // Sem link confiável não há o que enviar: falha fechada, já registrada.
+            if (link == null) return;
             await _emailSender.SendConfirmationAsync(user.Email, link);
         }
 
@@ -221,8 +223,10 @@ namespace GestPro.Controllers
         /// configurado, usa esse host — sem ele, um atacante pode injetar um
         /// host falso via header Host/X-Forwarded-Host e roubar tokens de
         /// reset/confirmação redirecionando a vítima para um servidor próprio.
+        /// Devolve <c>null</c> (falha fechada) quando não é possível montar o
+        /// link com segurança; quem chama decide como avisar o usuário.
         /// </summary>
-        private string BuildAbsoluteLink(string action, object routeValues)
+        private string? TryBuildAbsoluteLink(string action, object routeValues)
         {
             var publicUrl = _configuration["App:PublicUrl"];
             if (Uri.TryCreate(publicUrl, UriKind.Absolute, out var origin))
@@ -235,12 +239,15 @@ namespace GestPro.Controllers
             // Sem App:PublicUrl o host viria do header Host/X-Forwarded-Host, que
             // o cliente controla: o link do e-mail apontaria para o domínio do
             // atacante e o token (na query string) vazaria. Fora do ambiente de
-            // desenvolvimento a ausência de configuração é erro fatal (fail
-            // closed), nunca um fallback silencioso. O boot também já valida isso.
+            // desenvolvimento o link simplesmente não é montado — mas derrubar o
+            // boot do sistema inteiro por causa disso seria pior (ver Program.cs),
+            // então quem chamar recebe null e trata.
             if (!_environment.IsDevelopment())
             {
-                throw new InvalidOperationException(
-                    "App:PublicUrl não configurado: obrigatório para montar links de e-mail com segurança.");
+                _logger.LogError(
+                    "App:PublicUrl não configurado: não foi possível gerar o link de {Action} com segurança.",
+                    action);
+                return null;
             }
 
             return Url.Action(action, "Account", routeValues, Request.Scheme, Request.Host.Value, fragment: null)!;
@@ -292,7 +299,15 @@ namespace GestPro.Controllers
                 user.ResetTokenExpires = DateTime.UtcNow.AddHours(2);
                 await _context.SaveChangesAsync();
 
-                var link = BuildAbsoluteLink(nameof(ResetPassword), new { token, email = user.Email });
+                var link = TryBuildAbsoluteLink(nameof(ResetPassword), new { token, email = user.Email });
+                if (link == null)
+                {
+                    // App:PublicUrl ausente: avisa em vez de estourar um 500 (o
+                    // erro já foi registrado em TryBuildAbsoluteLink).
+                    ModelState.AddModelError(string.Empty,
+                        "Recuperação de senha indisponível no momento. Contate o administrador do sistema.");
+                    return View(model);
+                }
                 try
                 {
                     await _emailSender.SendPasswordResetAsync(user.Email, link);

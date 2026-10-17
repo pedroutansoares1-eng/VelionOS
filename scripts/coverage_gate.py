@@ -13,7 +13,7 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
-MIN_LINE_RATE = float(os.environ.get("MIN_LINE_RATE", "43"))
+MIN_LINE_RATE = float(os.environ.get("MIN_LINE_RATE", "45"))
 PATTERN = "GestPro.Tests/TestResults/*/coverage.cobertura.xml"
 
 

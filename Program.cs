@@ -20,16 +20,17 @@ var builder = WebApplication.CreateBuilder(args);
 // Licença do QuestPDF configurada uma única vez (antes ficava em dois controllers).
 QuestPDF.Settings.License = LicenseType.Community;
 
-// Em produção, App:PublicUrl é obrigatório. Sem ele os links de e-mail
-// (confirmação/reset) usariam o header Host do cliente — um atacante poderia
-// apontá-los para o próprio domínio e roubar o token na query string (host
-// header injection). Falhamos o boot em vez de degradar em silêncio.
-if (builder.Environment.IsProduction()
-    && !Uri.TryCreate(builder.Configuration["App:PublicUrl"], UriKind.Absolute, out _))
-{
-    throw new InvalidOperationException(
-        "App:PublicUrl (App__PublicUrl) é obrigatório em produção para montar os links de e-mail com segurança.");
-}
+// Em produção, App:PublicUrl define o host usado nos links de e-mail
+// (confirmação/reset). Sem ele os links viriam do header Host do cliente — um
+// atacante poderia apontá-los para o próprio domínio e roubar o token na query
+// string (host header injection).
+//
+// A ausência NÃO derruba o boot: seria uma parada total do sistema (clientes,
+// pedidos, financeiro) por causa de um recurso de e-mail, e a variável é
+// documentada como recomendada, não obrigatória. Em vez disso registramos um
+// alerta crítico e os fluxos de e-mail falham fechados, nunca montando o link
+// a partir do request (ver AccountController.TryBuildAbsoluteLink).
+var publicUrlConfigured = Uri.TryCreate(builder.Configuration["App:PublicUrl"], UriKind.Absolute, out _);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews(options =>
@@ -222,6 +223,14 @@ var app = builder.Build();
 app.Logger.LogInformation("Banco de dados configurado: {Provider}",
     UsesPostgres(app.Configuration.GetConnectionString("Default")
         ?? Environment.GetEnvironmentVariable("DATABASE_URL")) ? "PostgreSQL" : "SQLite");
+
+if (builder.Environment.IsProduction() && !publicUrlConfigured)
+{
+    app.Logger.LogCritical(
+        "App:PublicUrl (App__PublicUrl) não está configurado. Os links de confirmação de e-mail e "
+        + "recuperação de senha NÃO serão gerados (falha fechada, para não usar o host enviado pelo "
+        + "cliente). Configure App__PublicUrl=https://seu-dominio.com para reativá-los.");
+}
 
 // Seed Database
 using (var scope = app.Services.CreateScope())

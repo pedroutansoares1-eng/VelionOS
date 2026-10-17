@@ -56,16 +56,17 @@ ASPNETCORE_ENVIRONMENT=Production
 DATABASE_URL=Host=ep-exemplo.neon.tech;Database=neondb;Username=usuario;Password=senha;SSL Mode=Require
 GESTPRO_ADMIN_PASSWORD=uma-senha-forte
 GESTPRO_VENDEDOR_PASSWORD=outra-senha-forte
+
+# Host público fixo usado nos links de e-mail (confirmação e recuperação de
+# senha). Sem ele o app sobe normalmente, mas os links NÃO são gerados — e com
+# razão: o host viria do request, e um atacante poderia injetar um host falso via
+# header Host/X-Forwarded-Host para roubar os tokens (host header injection).
+App__PublicUrl=https://seu-dominio.com
 ```
 
 Variáveis opcionais de segurança (recomendadas em produção):
 
 ```text
-# Host público fixo usado nos links de e-mail (confirmação e recuperação de
-# senha). Sem ela, o host vem do request e um atacante pode injetar um host
-# falso via header Host/X-Forwarded-Host para roubar tokens.
-App__PublicUrl=https://seu-dominio.com
-
 # Certificado X509 (.pfx) que criptografa as chaves de sessão em repouso no
 # banco. Sem ele, um vazamento do banco permitiria forjar cookies.
 GESTPRO_DATAPROTECTION_CERT_PATH=/caminho/para/cert.pfx
@@ -117,6 +118,7 @@ docker run --rm -p 8080:8080 `
   -e DATABASE_URL="Host=...;Database=...;Username=...;Password=...;SSL Mode=Require" `
   -e GESTPRO_ADMIN_PASSWORD="..." `
   -e GESTPRO_VENDEDOR_PASSWORD="..." `
+  -e App__PublicUrl="https://seu-dominio.com" `
   gestpro:local
 ```
 
