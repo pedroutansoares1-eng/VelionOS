@@ -30,13 +30,15 @@ namespace GestPro.ViewModels
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Informe o nome completo")]
+        [StringLength(ValidationRules.ComprimentoMaximoDoNome, ErrorMessage = ValidationRules.MensagemTamanhoDoNome)]
+        [PersonName]
         public string FullName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Selecione o nível de acesso")]
         public string Role { get; set; } = "Vendedor";
 
         [Required(ErrorMessage = "Informe a senha")]
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "A senha deve ter no mínimo 8 caracteres")]
+        [StringLength(ValidationRules.ComprimentoMaximoDeSenha, ErrorMessage = ValidationRules.MensagemTamanhoDeSenha)]
         [StrongPassword]
         [DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
@@ -64,7 +66,7 @@ namespace GestPro.ViewModels
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Informe a nova senha")]
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "A senha deve ter no mínimo 8 caracteres")]
+        [StringLength(ValidationRules.ComprimentoMaximoDeSenha, ErrorMessage = ValidationRules.MensagemTamanhoDeSenha)]
         [StrongPassword]
         [DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
@@ -83,7 +85,7 @@ namespace GestPro.ViewModels
         public string CurrentPassword { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Informe a nova senha")]
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "A senha deve ter no mínimo 8 caracteres")]
+        [StringLength(ValidationRules.ComprimentoMaximoDeSenha, ErrorMessage = ValidationRules.MensagemTamanhoDeSenha)]
         [StrongPassword]
         [DataType(DataType.Password)]
         [Display(Name = "Nova senha")]

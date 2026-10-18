@@ -78,7 +78,9 @@ namespace GestPro.Controllers
             {
                 Username = model.Username,
                 Email = model.Email,
-                FullName = model.FullName,
+                // Guardado como digitado, sem espaços nas pontas: era o único dos
+                // três caminhos que gravava o nome cru (registro e edição já aparavam).
+                FullName = model.FullName.Trim(),
                 Role = model.Role,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
                 // Usuário criado pelo admin já nasce confirmado: antes ficava com
@@ -132,6 +134,14 @@ namespace GestPro.Controllers
                 return View(user);
             }
 
+            // A regra de nome de pessoa também vale aqui. Antes, "12345" era aceito e
+            // gravado por cima do nome real do usuário — sem erro e sem aviso.
+            if (!Validation.ValidationRules.IsPersonName(fullName))
+            {
+                ModelState.AddModelError(nameof(user.FullName), Validation.ValidationRules.MensagemNomeDePessoa);
+                return View(user);
+            }
+
             if (!IsValidRole(role))
             {
                 ModelState.AddModelError(string.Empty, "Papel inválido. Use Admin ou Vendedor.");
@@ -165,7 +175,7 @@ namespace GestPro.Controllers
                 // definir uma senha sem os requisitos mínimos.
                 if (!Validation.ValidationRules.IsStrongPassword(newPassword))
                 {
-                    ModelState.AddModelError(string.Empty, "A senha deve ter 8 caracteres, maiúscula, minúscula, número e caractere especial; senhas óbvias não são permitidas.");
+                    ModelState.AddModelError(string.Empty, Validation.ValidationRules.MensagemSenhaForte);
                     return View(user);
                 }
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);

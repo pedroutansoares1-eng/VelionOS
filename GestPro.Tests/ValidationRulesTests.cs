@@ -136,6 +136,37 @@ public class ValidationRulesTests
         => Assert.Equal(esperado, new CustomerNameAttribute().IsValid(nome));
 
     [Theory]
+    [InlineData("João da Silva", true)]
+    [InlineData("Ana-Maria D'Ávila", true)]  // hífen e apóstrofo
+    [InlineData("João Jr.", true)]            // ponto de abreviação
+    [InlineData("  Maria Clara  ", true)]     // espaços nas pontas são aparados
+    [InlineData("Yü Bo", true)]               // letras fora do alfabeto latino
+    [InlineData("12345", false)]              // era aceito como nome completo até a fase 18
+    [InlineData("João 3", false)]             // dígito não faz parte de nome de pessoa
+    [InlineData("Jo", false)]                 // menos de 3 letras
+    [InlineData("Empresa 3M Ltda", false)]    // razão social é assunto da regra de cliente
+    [InlineData("Maria@Silva", false)]
+    [InlineData("João😀", false)]
+    [InlineData("...", false)]
+    [InlineData("", false)]
+    public void PersonName_RecusaDigitosEAceitaNomeDePessoa(string? nome, bool esperado)
+        => Assert.Equal(esperado, new PersonNameAttribute().IsValid(nome));
+
+    [Fact]
+    public void MensagensDescrevemOsLimitesQueAsRegrasAplicam()
+    {
+        // Onde o C# consegue derivar o número, a mensagem sai da constante e o
+        // compilador garante a coerência. Onde não consegue — argumento de atributo
+        // exige constante, e interpolação de int não é constante para o C# —, quem
+        // garante é esta conferência: sem ela, a frase pode passar a mentir quando o
+        // limite mudar.
+        Assert.Contains(ValidationRules.ComprimentoMaximoDeSenha.ToString(), ValidationRules.MensagemTamanhoDeSenha);
+        Assert.Contains(ValidationRules.ComprimentoMaximoDoNome.ToString(), ValidationRules.MensagemTamanhoDoNome);
+        Assert.Contains(ValidationRules.ComprimentoMinimoDeSenha.ToString(), ValidationRules.MensagemSenhaForte);
+        Assert.Contains(ValidationRules.MinimoDeLetrasNoNome.ToString(), ValidationRules.MensagemNomeDePessoa);
+    }
+
+    [Theory]
     [InlineData("mailinator.com", true)]
     [InlineData("sub.mailinator.com", true)]
     [InlineData("usuario@guerrillamail.com", true)]

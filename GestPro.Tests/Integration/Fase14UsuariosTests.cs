@@ -20,6 +20,10 @@ public class Fase14UsuariosTests
 {
     private const string SenhaPadrao = "Fase14#Teste2026";
 
+    // Nome de pessoa não tem dígito — a regra da fase 18 recusa. A fixture usava
+    // $"Usuario {username}", e o username é hexadecimal.
+    private const string NomePadrao = "Usuario Teste Quatorze";
+
     private readonly GestProWebAppFactory _factory;
 
     public Fase14UsuariosTests(GestProWebAppFactory factory) => _factory = factory;
@@ -41,7 +45,7 @@ public class Fase14UsuariosTests
         {
             ["Username"] = username,
             ["Email"] = $"{username}@gestpro.com",
-            ["FullName"] = $"Usuario {username}",
+            ["FullName"] = NomePadrao,
             ["Role"] = role,
             ["Password"] = SenhaPadrao,
             ["ConfirmPassword"] = SenhaPadrao
@@ -126,7 +130,7 @@ public class Fase14UsuariosTests
         Assert.Contains("em uso", await resposta.Content.ReadAsStringAsync());
 
         var usuario = await WithDbAsync(db => db.Users.SingleAsync(u => u.Id == id));
-        Assert.Equal($"Usuario {username}", usuario.FullName);
+        Assert.Equal(NomePadrao, usuario.FullName);
         Assert.Equal($"{username}@gestpro.com", usuario.Email);
     }
 
@@ -138,7 +142,7 @@ public class Fase14UsuariosTests
         var id = await CriarUsuarioAsync(client, username);
         var hashOriginal = await WithDbAsync(db => db.Users.Where(u => u.Id == id).Select(u => u.PasswordHash).SingleAsync());
 
-        var campos = CamposEdicao($"Usuario {username}", $"{username}@gestpro.com");
+        var campos = CamposEdicao(NomePadrao, $"{username}@gestpro.com");
         campos["Id"] = id.ToString();
         campos["newPassword"] = "senha123";
 
@@ -149,7 +153,10 @@ public class Fase14UsuariosTests
         // A recusa precisa aparecer: a tela de edição de usuário era a única sem
         // resumo de validação, então a política de senha reprovava o salvamento em
         // silêncio.
-        Assert.Contains("deve ter 8 caracteres", await resposta.Content.ReadAsStringAsync());
+        // A frase vem da constante: a fase 17 tirou o número da mensagem publicada e
+        // deixou uma cópia no controller dizendo "8" (exatos); a fase 18 acabou com a
+        // cópia, então o que a tela mostra é "pelo menos 8".
+        Assert.Contains("deve ter pelo menos 8 caracteres", await resposta.Content.ReadAsStringAsync());
         Assert.Equal(hashOriginal, await WithDbAsync(db => db.Users.Where(u => u.Id == id).Select(u => u.PasswordHash).SingleAsync()));
     }
 
@@ -161,7 +168,7 @@ public class Fase14UsuariosTests
         var id = await CriarUsuarioAsync(client, username);
         var antes = await WithDbAsync(db => db.Users.Where(u => u.Id == id).Select(u => new { u.PasswordHash, u.SecurityStamp }).SingleAsync());
 
-        var campos = CamposEdicao($"Usuario {username}", $"{username}@gestpro.com");
+        var campos = CamposEdicao(NomePadrao, $"{username}@gestpro.com");
         campos["Id"] = id.ToString();
         campos["newPassword"] = "Outra#Senha2026";
 
@@ -209,7 +216,7 @@ public class Fase14UsuariosTests
             resposta.StatusCode == HttpStatusCode.Forbidden || destino == "/Account/AccessDenied",
             $"Esperado acesso negado; veio {(int)resposta.StatusCode} para {destino}.");
 
-        Assert.Equal($"Usuario {username}", await WithDbAsync(db =>
+        Assert.Equal(NomePadrao, await WithDbAsync(db =>
             db.Users.Where(u => u.Id == id).Select(u => u.FullName).SingleAsync()));
     }
 }
