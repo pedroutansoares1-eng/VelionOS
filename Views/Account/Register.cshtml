@@ -57,6 +57,9 @@
             <div class="text-center mt-3"><a asp-action="Login" class="small">Já tenho uma conta</a></div>
         </div>
     </div>
+    <!-- A página é standalone (Layout = null): o jQuery não vem do layout e
+         precisa entrar aqui, antes do partial, que depende dele. -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <partial name="_ValidationScriptsPartial" />
 </body>
 </html>

@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql.EntityFrameworkCore.PostgreSQL;
 using Microsoft.AspNetCore.HttpOverrides;
 using GestPro.Data;
+using GestPro.ModelBinding;
 using GestPro.Services;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using QuestPDF.Infrastructure;
@@ -14,6 +15,28 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading.RateLimiting;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
+
+// Cultura fixada explicitamente. Sem isto o processo herda o locale do host e o
+// mesmo formulário passa a gravar valores diferentes: sob pt-BR o texto "10.25"
+// enviado pelo navegador era lido como 1025 (ponto = separador de milhar) e todo
+// valor em dinheiro saía 100x maior; no container (sem LANG) a leitura acertava,
+// mas a exibição mudava para o formato en-US ("R$ 10.25"). A leitura dos campos
+// fica em Formatting/Moeda, que não depende da cultura — aqui só se define o
+// idioma e a formatação de saída, que são pt-BR.
+try
+{
+    var culturaBr = new CultureInfo("pt-BR");
+    CultureInfo.DefaultThreadCurrentCulture = culturaBr;
+    CultureInfo.DefaultThreadCurrentUICulture = culturaBr;
+    CultureInfo.CurrentCulture = culturaBr;
+    CultureInfo.CurrentUICulture = culturaBr;
+}
+catch (CultureNotFoundException)
+{
+    // Host sem os dados da cultura (imagem com ICU reduzido): seguir com o
+    // locale disponível é melhor do que derrubar o boot do sistema inteiro.
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +59,11 @@ var publicUrlConfigured = Uri.TryCreate(builder.Configuration["App:PublicUrl"], 
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+
+    // Antes do binder padrão: valores em dinheiro são lidos por
+    // ModelBinding/MoedaModelBinder (o padrão lê com a cultura do host e
+    // multiplicava por 100 o formato enviado pelo navegador).
+    options.ModelBinderProviders.Insert(0, new MoedaModelBinderProvider());
 });
 builder.Services.AddMemoryCache();
 

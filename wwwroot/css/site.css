@@ -242,7 +242,11 @@ h1, h2, h3, h4, h5, h6,
 .avatar-initials-danger { background:var(--danger-light); color:var(--danger-red); }
 
 /* ---------- Animação de entrada ---------- */
-.animate-fade-in { animation:fadeInSlide .4s ease-out forwards; }
+/* Sem "forwards": a animação termina no próprio estado natural do elemento, e
+   manter o valor final aplicado deixava um contexto de empilhamento no wrapper
+   do RenderBody — os modais (filhos dele) ficavam presos abaixo do backdrop e
+   nenhum clique chegava ao botão. Ver o keyframe: o fim é transform:none. */
+.animate-fade-in { animation:fadeInSlide .4s ease-out; }
 
 /* ---------- Login / Conta ---------- */
 .login-page { background:linear-gradient(135deg,#123c69 0%,#0f2942 100%); min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:var(--ss-font-body); }
@@ -270,4 +274,4 @@ h1, h2, h3, h4, h5, h6,
   .sidebar.show { transform:translateX(0); }
   .main-wrapper { margin-left:0; }
 }
-@keyframes fadeInSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeInSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }

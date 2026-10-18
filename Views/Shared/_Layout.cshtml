@@ -193,9 +193,22 @@
         <i class="fa-solid fa-plus"></i>
     </a>
 
+    <!-- jQuery: dependência de _ValidationScriptsPartial (jquery.validate +
+         unobtrusive). Sem ele as telas que usam o partial acusavam
+         "jQuery is not defined" no console e a validação client-side não rodava.
+         Precisa vir antes do RenderSectionAsync("Scripts") abaixo. -->
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
+
     <!-- Bootstrap 5 JS Bundle -->
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
     <script src="~/lib/imask/imask.min.js" asp-append-version="true"></script>
+
+    <!-- Chart.js: usado pelos gráficos do Dashboard. A biblioteca nunca esteve no
+         projeto — o "new Chart(...)" lançava ReferenceError, o que derrubava o
+         restante do script inline e deixava os modais de espiar pedido e baixa
+         rápida sem nenhum handler. -->
+    <script src="~/lib/chartjs/dist/chart.umd.min.js" asp-append-version="true"></script>
+
     <script src="~/js/mascaras.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 

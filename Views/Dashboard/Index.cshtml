@@ -38,7 +38,7 @@
                 </div>
             </div>
             <h2 class="fw-extrabold text-main mb-2 tracking-tight">
-                R$ <span class="count-up" data-value="@(((decimal)ViewBag.TotalPendingThisMonth).ToString(System.Globalization.CultureInfo.InvariantCulture))">0</span>
+                R$ <span class="count-up" data-value="@Moeda.ParaCampoNumerico((decimal)ViewBag.TotalPendingThisMonth)">0</span>
             </h2>
             <div class="d-flex align-items-center gap-1.5 extra-small">
                 @if (pendingVar >= 0)
@@ -64,7 +64,7 @@
                 </div>
             </div>
             <h2 class="fw-extrabold text-success mb-2 tracking-tight">
-                R$ <span class="count-up" data-value="@(((decimal)ViewBag.ReceivedThisMonth).ToString(System.Globalization.CultureInfo.InvariantCulture))">0</span>
+                R$ <span class="count-up" data-value="@Moeda.ParaCampoNumerico((decimal)ViewBag.ReceivedThisMonth)">0</span>
             </h2>
             <div class="d-flex align-items-center gap-1.5 extra-small">
                 @if (receivedVar >= 0)
@@ -90,7 +90,7 @@
                 </div>
             </div>
             <h2 class="fw-extrabold text-main mb-2 tracking-tight">
-                <span class="count-up" data-value="@ViewBag.OpenOrdersCount" data-decimals="0">0</span>
+                <span class="count-up" data-value="@Moeda.ParaCampoNumerico((int)ViewBag.OpenOrdersCount)" data-decimals="0">0</span>
             </h2>
             <div class="d-flex align-items-center gap-1.5 extra-small">
                 @if (openOrdersVar >= 0)
@@ -116,7 +116,7 @@
                 </div>
             </div>
             <h2 class="fw-extrabold text-danger mb-2 tracking-tight">
-                R$ <span class="count-up" data-value="@(((decimal)ViewBag.DebtorsTotalAmount).ToString(System.Globalization.CultureInfo.InvariantCulture))">0</span>
+                R$ <span class="count-up" data-value="@Moeda.ParaCampoNumerico((decimal)ViewBag.DebtorsTotalAmount)">0</span>
             </h2>
             <div class="d-flex align-items-center gap-1.5 extra-small">
                 <span class="badge bg-danger text-white fw-bold">@ViewBag.DebtorsCount clientes</span>
@@ -254,7 +254,7 @@
                                         </span>
                                     </td>
                                     <td class="text-end">
-                                        <button type="button" class="btn btn-xs btn-outline-success rounded-2 btn-open-pay-modal" data-customerid="@d.CustomerId" data-customername="@d.CustomerName" data-due="@d.BalanceDue">
+                                        <button type="button" class="btn btn-xs btn-outline-success rounded-2 btn-open-pay-modal" data-customerid="@d.CustomerId" data-customername="@d.CustomerName" data-due="@Moeda.ParaCampoNumerico(d.BalanceDue)">
                                             <i class="fa-solid fa-hand-holding-dollar me-1"></i>Baixar
                                         </button>
                                     </td>
@@ -399,7 +399,7 @@
 
                     <div class="mb-3">
                         <label class="form-label extra-small fw-bold text-uppercase text-muted">Valor a Receber (R$) *</label>
-                        <input type="number" step="0.01" min="0.01" id="payModalAmount" name="Amount" type="text" inputmode="decimal" class="form-control fw-bold text-success fs-5 campo-valor" required />
+                        <input type="text" id="payModalAmount" name="Amount" inputmode="decimal" class="form-control fw-bold text-success fs-5 campo-valor" required />
                     </div>
 
                     <div class="mb-3">
@@ -612,7 +612,12 @@
                     document.getElementById('payModalCustomerId').value = customerId;
                     document.getElementById('payModalCustomerName').value = customerName;
                     document.getElementById('payModalDescription').value = `Recebimento de pendência - ${customerName}`;
-                    document.getElementById('payModalAmount').value = due.toFixed(2);
+                    // O campo tem máscara de moeda (.campo-valor). O valor entra no
+                    // formato do navegador e o evento "input" faz a máscara
+                    // reformatar em pt-BR; sem isso o campo mostraria "1234.00".
+                    const campoValor = document.getElementById('payModalAmount');
+                    campoValor.value = due.toFixed(2);
+                    campoValor.dispatchEvent(new Event('input', { bubbles: true }));
 
                     quickPayModal.show();
                 });
