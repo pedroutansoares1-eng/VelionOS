@@ -133,12 +133,15 @@ public class Fase16DadosERegrasTests
         // uma conferência de CPF/CNPJ que nunca acontecia. O contrato agora é o
         // inverso — o gancho está lá e o site.js o consome —, e o
         // "data-name-field" some junto com o script que mutilava o nome.
+        // "data-preview-form" era o último sem leitor na página (removido na fase
+        // 17): um atributo que promete um comportamento que ninguém implementou.
         var client = await AdminAsync();
 
         var html = await client.GetStringAsync("/Customers/Create");
 
         Assert.Contains("data-check-document", html);
         Assert.DoesNotContain("data-name-field", html);
+        Assert.DoesNotContain("data-preview-form", html);
     }
 
     /// <summary>POST de criação de cliente com o mesmo conjunto de campos do formulário.</summary>

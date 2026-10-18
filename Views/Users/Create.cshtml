@@ -42,7 +42,7 @@
                 <div class="row g-3 mb-4">
                     <div class="col-12 col-md-6">
                         <label asp-for="Password" class="form-label fw-semibold">Senha *</label>
-                        <input asp-for="Password" class="form-control" required data-password />
+                        <input asp-for="Password" class="form-control" required data-password data-password-policy="@ValidationRules.PoliticaJson" />
                          <div class="progress mt-2" style="height: 5px"><div id="password-strength" class="progress-bar" style="width: 0"></div></div>
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>

@@ -8,7 +8,7 @@
         <div class="card card-custom p-4">
             <h4 class="fw-bold text-dark border-bottom pb-3 mb-4"><i class="fa-solid fa-user-plus text-primary me-2"></i>Cadastrar Novo Cliente</h4>
 
-            <form asp-action="Create" method="post" data-preview-form>
+            <form asp-action="Create" method="post">
                 @Html.AntiForgeryToken()
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
