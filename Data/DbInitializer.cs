@@ -102,7 +102,7 @@ namespace GestPro.Data
                 Name = "Empresa ABC Ltda",
                 Email = "contato@abc.com",
                 Phone = "(11) 98765-4321",
-                CpfCnpj = "12.345.678/0001-90",
+                CpfCnpj = "12.345.678/0001-95",
                 Address = "Av. Paulista, 1000 - São Paulo/SP",
                 Notes = "Cliente VIP com pagamento preferencial via Pix.",
                 CreatedAt = DateTime.UtcNow.AddDays(-30)
@@ -113,7 +113,7 @@ namespace GestPro.Data
                 Name = "João Silva Santos",
                 Email = "joao.silva@gmail.com",
                 Phone = "(21) 99887-1122",
-                CpfCnpj = "123.456.789-00",
+                CpfCnpj = "123.456.789-09",
                 Address = "Rua Copacabana, 45 - Rio de Janeiro/RJ",
                 Notes = "Solicita envio de nota fiscal por e-mail.",
                 CreatedAt = DateTime.UtcNow.AddDays(-20)
@@ -124,7 +124,7 @@ namespace GestPro.Data
                 Name = "Maria Oliveira - Soluções Tech",
                 Email = "maria@solucoestech.com.br",
                 Phone = "(31) 97654-3210",
-                CpfCnpj = "98.765.432/0001-10",
+                CpfCnpj = "98.765.432/0001-98",
                 Address = "Rua da Bahia, 500 - Belo Horizonte/MG",
                 Notes = "Prazo de pagamento 15 dias.",
                 CreatedAt = DateTime.UtcNow.AddDays(-10)

@@ -119,22 +119,22 @@ namespace GestPro.Controllers
         }
 
         /// <summary>
-        /// Nome do cliente no formato de exibição (Title Case), tolerando valor
-        /// ausente.
+        /// Nome do cliente exatamente como foi digitado, sem espaços nas pontas.
         /// </summary>
         /// <remarks>
-        /// O binder do MVC converte string vazia em <c>null</c> por padrão. Sem a
-        /// tolerância, um POST sem o campo de nome (o <c>required</c> do HTML não
-        /// vale para quem posta fora do browser) chegava aqui como null e
-        /// derrubava a action com NullReferenceException na chamada a
-        /// <c>Trim()</c>: o cliente recebia 500 em vez do erro de validação do
-        /// <c>[Required]</c>. Normaliza só quando há valor; o resto fica por conta
-        /// do ModelState.
+        /// Antes aplicava Title Case sobre ToLower() ("EMPRESA 3M LTDA" virava
+        /// "Empresa 3m Ltda"): destruía capitalização intencional de sigla e de
+        /// número ("3M", "IBM", "SP") e reescrevia partículas do português
+        /// ("João da Silva" virava "João Da Silva"). O cliente guardava um nome que
+        /// ninguém digitou — o mesmo defeito que o formulário tinha no cliente.
+        ///
+        /// Tolerar ausência continua sendo o ponto: o binder do MVC converte string
+        /// vazia em <c>null</c>, e sem isso um POST sem o campo (o <c>required</c> do
+        /// HTML não vale para quem posta fora do browser) derrubava a action com
+        /// NullReferenceException — 500 em vez do erro de validação do
+        /// <c>[Required]</c>.
         /// </remarks>
-        private static string NormalizarNome(string? nome)
-            => string.IsNullOrWhiteSpace(nome)
-                ? string.Empty
-                : System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(nome.Trim().ToLower());
+        private static string NormalizarNome(string? nome) => nome?.Trim() ?? string.Empty;
 
         [HttpPost]
         [ValidateAntiForgeryToken]

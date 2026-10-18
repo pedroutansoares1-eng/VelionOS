@@ -225,12 +225,12 @@ public class Fase13UnicidadeTests
     [Fact]
     public async Task CheckAvailabilityCliente_DetectaDocumentoComMascara()
     {
-        // Cliente do seed: CPF/CNPJ "12.345.678/0001-90" gravado como dígitos.
+        // Cliente do seed: CPF/CNPJ "12.345.678/0001-95" gravado como dígitos.
         var client = await _factory.GetAuthenticatedClientAsync(
             GestProWebAppFactory.AdminUser, GestProWebAppFactory.AdminPassword);
 
         var json = await client.GetStringAsync(
-            $"/Customers/CheckAvailability?cpfCnpj={Uri.EscapeDataString("12.345.678/0001-90")}");
+            $"/Customers/CheckAvailability?cpfCnpj={Uri.EscapeDataString("12.345.678/0001-95")}");
 
         using var doc = JsonDocument.Parse(json);
         Assert.True(doc.RootElement.GetProperty("documentTaken").GetBoolean());
