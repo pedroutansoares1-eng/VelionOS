@@ -1,17 +1,65 @@
 ﻿(() => {
+  // `message` vazio ('') significa "conferido e aprovado", e `null` significa "não
+  // sei": quando a conferência não pôde ser feita (limite de requisições estourado,
+  // rede fora) ou o campo está vazio, o campo fica neutro. Antes ele ganhava o visto
+  // verde nos dois casos — a tela afirmando um resultado que ninguém verificou.
   const state = (input, message) => {
     let node = input.parentElement?.querySelector('.validation-feedback');
     if (!node) { node = document.createElement('div'); node.className = 'validation-feedback small mt-1'; input.parentElement?.appendChild(node); }
+    const neutro = message === null;
     node.textContent = message ? `⚠ ${message}` : '';
-    node.className = `validation-feedback small mt-1 ${message ? 'text-danger' : 'text-success'}`;
-    input.classList.toggle('is-invalid', Boolean(message));
-    if (!message) input.classList.add('is-valid');
+    node.className = `validation-feedback small mt-1${message ? ' text-danger' : neutro ? '' : ' text-success'}`;
+    input.classList.toggle('is-invalid', !neutro && Boolean(message));
+    input.classList.toggle('is-valid', !neutro && !message);
   };
   const debounce = (fn, delay = 500) => { let timer; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); }; };
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-password]').forEach(input => input.addEventListener('input', () => { const missing = [input.value.length >= 8, /[A-Z]/.test(input.value), /[a-z]/.test(input.value), /\d/.test(input.value), /[^a-zA-Z0-9]/.test(input.value)].filter(valid => !valid).length; const meter = document.querySelector('#password-strength'); if (meter) { meter.style.width = `${(5 - missing) * 20}%`; meter.className = `progress-bar ${missing > 2 ? 'bg-danger' : missing ? 'bg-warning' : 'bg-success'}`; } }));
+    // Medidor de força da senha: aplica a política que o servidor publicou na
+    // própria página (ValidationRules.Politica — comprimento, composição e bases
+    // fracas), em vez de recriar a regra aqui. Recriada, ela divergiu: o medidor
+    // mostrava barra verde cheia para "Senha123!", que o servidor recusa. O
+    // servidor continua sendo a autoridade no submit.
+    document.querySelectorAll('[data-password]').forEach(input => {
+      let politica = {};
+      try { politica = JSON.parse(input.dataset.passwordPolicy || '{}'); } catch { politica = {}; }
+
+      const composicao = politica.composicao || [];
+      const basesFracas = politica.basesFracas || [];
+      const comprimentoMinimo = politica.comprimentoMinimo || 8;
+      const testes = composicao.map(padrao => new RegExp(padrao));
+      const criterios = testes.length + 2; // composição + comprimento + não ser previsível
+
+      input.addEventListener('input', () => {
+        const valor = input.value;
+        const casca = valor.toLowerCase().replace(/[^\p{L}]/gu, '');
+        const previsivel = basesFracas.includes(valor.toLowerCase()) || (casca !== '' && basesFracas.includes(casca));
+        const atendidos = [
+          valor.length >= comprimentoMinimo,
+          ...testes.map(teste => teste.test(valor)),
+          !previsivel
+        ].filter(Boolean).length;
+        const faltando = criterios - atendidos;
+
+        const medidor = document.querySelector('#password-strength');
+        if (!medidor) return;
+        medidor.style.width = `${Math.round((atendidos / criterios) * 100)}%`;
+        medidor.className = `progress-bar ${faltando > 2 ? 'bg-danger' : faltando ? 'bg-warning' : 'bg-success'}`;
+      });
+    });
     const confirm = document.querySelector('[data-confirm-password]'); if (confirm) confirm.addEventListener('input', () => state(confirm, confirm.value === document.querySelector('[data-password]')?.value ? '' : 'As senhas não conferem'));
-    const unique = debounce(async (input, endpoint, parameter) => { if (!input.value) return; const response = await fetch(`${endpoint}?${parameter}=${encodeURIComponent(input.value)}`); const data = await response.json(); state(input, Object.values(data).some(Boolean) ? 'Este valor já está cadastrado' : ''); });
+    // Falha aberta: se o limite de requisições por IP estourar (429) ou a rede
+    // cair, o campo não inventa aviso nem visto verde — fica neutro, e o servidor
+    // revalida no submit. Sem o try, a resposta não-JSON virava erro de console. E
+    // o campo esvaziado precisa limpar o aviso anterior, em vez de manter
+    // "já está cadastrado" na tela.
+    const unique = debounce(async (input, endpoint, parameter) => {
+      if (!input.value) { state(input, null); return; }
+      try {
+        const response = await fetch(`${endpoint}?${parameter}=${encodeURIComponent(input.value)}`);
+        const data = await response.json();
+        state(input, Object.values(data).some(Boolean) ? 'Este valor já está cadastrado' : '');
+      } catch { state(input, null); }
+    });
     document.querySelectorAll('[data-check-username]').forEach(input => input.addEventListener('blur', () => unique(input, '/Account/CheckAvailability', 'username')));
     document.querySelectorAll('[data-check-email]').forEach(input => input.addEventListener('blur', () => unique(input, '/Account/CheckAvailability', 'email')));
 
@@ -21,13 +69,13 @@
     // autoridade no submit e o erro aparece no resumo de validação.
     const documento = debounce(async input => {
       const digitos = input.value.replace(/\D/g, '');
-      if (!digitos) { state(input, ''); return; }
+      if (!digitos) { state(input, null); return; }
       try {
         const response = await fetch(`/Customers/ValidarDocumento?doc=${encodeURIComponent(digitos)}`);
         const data = await response.json();
         if (data.valido) { state(input, ''); return; }
         state(input, data.tipo ? `${data.tipo} inválido — verifique os números digitados` : data.mensagem);
-      } catch { state(input, ''); }
+      } catch { state(input, null); }
     });
     document.querySelectorAll('[data-check-document]').forEach(input => input.addEventListener('blur', () => documento(input)));
     document.querySelectorAll('form').forEach(form => form.addEventListener('submit', event => { if (!form.checkValidity()) { event.preventDefault(); form.querySelector(':invalid')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }));

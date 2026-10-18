@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace GestPro.Validation;
@@ -40,14 +41,35 @@ public static class ValidationRules
         return check == digits[13] - '0';
     }
 
+    /// <summary>Comprimento mínimo da senha.</summary>
+    public const int ComprimentoMinimoDeSenha = 8;
+
+    /// <summary>
+    /// Composição mínima exigida, uma expressão regular por regra.
+    /// </summary>
+    /// <remarks>
+    /// É dado, e não código repetido, porque dois consumidores precisam da mesma
+    /// lista: <see cref="IsStrongPassword"/> e o medidor de força da tela de
+    /// usuário, que aplica a política publicada na página (<see cref="Politica"/>).
+    /// Com as duas versões separadas, o medidor mostrava barra verde cheia para
+    /// senhas que o servidor recusava.
+    /// </remarks>
+    public static readonly IReadOnlyList<string> ComposicaoDeSenha = new[]
+    {
+        "[A-Z]",         // uma letra maiúscula
+        "[a-z]",         // uma letra minúscula
+        "\\d",           // um número
+        "[^a-zA-Z0-9]"   // um caractere especial
+    };
+
     /// <summary>
     /// Bases fracas: uma senha que é só uma dessas palavras — mesmo decorada com
     /// maiúscula, dígito e símbolo — continua sendo a primeira coisa que alguém
     /// tenta.
     /// </summary>
     /// <remarks>
-    /// A comparação anterior era por igualdade, e por isso nunca decidia nada: as
-    /// quatro entradas da lista original ("password", "senha123", "qwerty123",
+    /// A comparação original era por igualdade, e por isso nunca decidia nada: as
+    /// quatro entradas da lista antiga ("password", "senha123", "qwerty123",
     /// "12345678") já reprovavam nas regras de composição — nenhuma tem maiúscula
     /// e símbolo —, enquanto as variantes que a lista parecia querer barrar
     /// ("Senha123!", "Qwerty123!") passavam. A comparação passou a ser por
@@ -55,15 +77,31 @@ public static class ValidationRules
     /// recusada; "SenhaForte@123" vira "senhaforte" e continua aceita, porque a
     /// regra não pune quem usa uma palavra fraca como parte de uma senha maior.
     /// </remarks>
-    private static readonly string[] BasesObvias =
+    public static readonly IReadOnlyList<string> BasesFracas = new[]
     {
         "password", "senha", "qwerty", "asdf", "admin", "abc", "gestpro", "welcome", "letmein", "brasil"
     };
 
+    /// <summary>
+    /// Política de senha, para a tela não afirmar o contrário do que o servidor
+    /// decide.
+    /// </summary>
+    /// <remarks>
+    /// Não é segredo: é a mesma informação que a mensagem de erro já entrega. O
+    /// servidor continua sendo a autoridade — isto existe para o medidor de força
+    /// aplicar a regra real em vez de uma cópia que envelhece.
+    /// </remarks>
+    public static PoliticaDeSenha Politica { get; } =
+        new(ComprimentoMinimoDeSenha, ComposicaoDeSenha, BasesFracas);
+
+    /// <summary>Política serializada para o atributo que o medidor de força consome.</summary>
+    public static string PoliticaJson { get; } =
+        JsonSerializer.Serialize(Politica, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
     public static bool IsStrongPassword(string? value)
     {
-        if (string.IsNullOrEmpty(value) || value.Length < 8) return false;
-        return !TemBaseObvia(value) && Regex.IsMatch(value, "[A-Z]") && Regex.IsMatch(value, "[a-z]") && Regex.IsMatch(value, "\\d") && Regex.IsMatch(value, "[^a-zA-Z0-9]");
+        if (string.IsNullOrEmpty(value) || value.Length < ComprimentoMinimoDeSenha) return false;
+        return !TemBaseObvia(value) && ComposicaoDeSenha.All(padrao => Regex.IsMatch(value, padrao));
     }
 
     /// <summary>
@@ -77,12 +115,23 @@ public static class ValidationRules
     private static bool TemBaseObvia(string value)
     {
         var minuscula = value.ToLowerInvariant();
-        if (BasesObvias.Contains(minuscula)) return true;
+        if (BasesFracas.Contains(minuscula)) return true;
 
         var casca = new string(minuscula.Where(char.IsLetter).ToArray());
-        return casca.Length > 0 && BasesObvias.Contains(casca);
+        return casca.Length > 0 && BasesFracas.Contains(casca);
     }
 }
+
+/// <summary>
+/// Política de senha no formato que a tela publica e o JavaScript consome.
+/// </summary>
+/// <param name="ComprimentoMinimo">Comprimento mínimo exigido.</param>
+/// <param name="Composicao">Uma expressão regular por regra de composição.</param>
+/// <param name="BasesFracas">Palavras que, sozinhas, reprovam a senha.</param>
+public sealed record PoliticaDeSenha(
+    int ComprimentoMinimo,
+    IReadOnlyList<string> Composicao,
+    IReadOnlyList<string> BasesFracas);
 
 public sealed class UsernameAttribute : ValidationAttribute
 {
@@ -92,7 +141,9 @@ public sealed class UsernameAttribute : ValidationAttribute
 
 public sealed class StrongPasswordAttribute : ValidationAttribute
 {
-    public StrongPasswordAttribute() => ErrorMessage = "A senha deve ter 8 caracteres, maiúscula, minúscula, número e caractere especial; senhas óbvias não são permitidas.";
+    // O número vem da constante, e não de uma cópia na frase: era assim que a
+    // mensagem dizia "8 caracteres" (exatos) para uma regra de "pelo menos 8".
+    public StrongPasswordAttribute() => ErrorMessage = $"A senha deve ter pelo menos {ValidationRules.ComprimentoMinimoDeSenha} caracteres, maiúscula, minúscula, número e caractere especial; senhas óbvias não são permitidas.";
     public override bool IsValid(object? value) => ValidationRules.IsStrongPassword(value as string);
 }
 
