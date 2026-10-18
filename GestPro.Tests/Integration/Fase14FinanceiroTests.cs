@@ -450,15 +450,15 @@ public class Fase14FinanceiroTests
 
         var html = await client.GetStringAsync($"/Financial?{Janela(dia)}");
 
-        // Totais do período, formatados com "N2" na cultura invariante da suíte.
-        Assert.Contains("R$ 111.11", html);
-        Assert.Contains("R$ 22.22", html);
-        Assert.Contains("R$ 88.89", html);
+        // Totais do período, formatados com "N2" na cultura da aplicação (pt-BR).
+        Assert.Contains("R$ 111,11", html);
+        Assert.Contains("R$ 22,22", html);
+        Assert.Contains("R$ 88,89", html);
 
         Assert.Contains(entrada, html);
         Assert.Contains(saida, html);
         Assert.DoesNotContain(fora, html);
-        Assert.DoesNotContain("R$ 999.99", html);
+        Assert.DoesNotContain("R$ 999,99", html);
     }
 
     [Fact]

@@ -76,7 +76,7 @@
                                             <input type="number" min="1" name="Items[@i].Quantity" value="@Model.Items[i].Quantity" class="form-control item-qty text-center" required />
                                         </td>
                                         <td>
-                                            <input type="number" step="0.01" min="0" name="Items[@i].UnitPrice" value="@Model.Items[i].UnitPrice" class="form-control item-price text-end" required />
+                                            <input type="number" step="0.01" min="0" name="Items[@i].UnitPrice" value="@Moeda.ParaCampoNumerico(Model.Items[i].UnitPrice)" class="form-control item-price text-end" required />
                                         </td>
                                         <td>
                                             <input type="text" class="form-control item-subtotal text-end fw-bold" readonly value="R$ 0,00" />

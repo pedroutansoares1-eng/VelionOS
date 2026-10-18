@@ -82,7 +82,14 @@
     initialize(document);
     document.querySelectorAll('form').forEach(form => form.addEventListener('submit', () => {
       form.querySelectorAll('.campo-cpf-cnpj, .campo-telefone, .campo-cep').forEach(input => { input.value = digits(input.value); });
-      form.querySelectorAll('.campo-valor').forEach(input => { input.value = input.value.replace(/R\$\s?/g, '').replace(/\./g, '').replace(',', '.'); });
+      form.querySelectorAll('.campo-valor').forEach(input => {
+        // Só desformata o que está no padrão da máscara ("R$ 1.234,56"). Um valor
+        // já no formato do navegador ("1234.00") não pode passar por aqui: o ponto
+        // seria lido como separador de milhar e o valor sairia 100x maior.
+        const valor = input.value.trim();
+        if (!/R\$|,/.test(valor)) return;
+        input.value = valor.replace(/R\$\s?/g, '').replace(/\./g, '').replace(',', '.');
+      });
     }));
   });
   window.GestProMasks = { initialize };

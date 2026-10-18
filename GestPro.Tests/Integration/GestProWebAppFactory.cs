@@ -1,4 +1,3 @@
-using System.Globalization;
 using GestPro.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -132,22 +131,13 @@ public class GestProWebAppFactory : WebApplicationFactory<Program>
         return client;
     }
 
-    /// <summary>
-    /// Cultura fixada para a suíte inteira.
-    /// </summary>
-    /// <remarks>
-    /// Sem isto, o processo herda o locale da máquina: aqui (pt-BR) o formulário
-    /// com <c>UnitPrice=100.00</c> era lido como 10000, porque o ponto é separador
-    /// de milhar; no runner do CI (en-US) o mesmo valor vira 100. Ou seja, o mesmo
-    /// teste passaria no CI e falharia na máquina do desenvolvedor, sem que
-    /// nenhuma das duas execuções estivesse errada. Casa com o container, que
-    /// também não define cultura.
-    /// </remarks>
-    static GestProWebAppFactory()
-    {
-        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
-        CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
-    }
+    // A cultura NÃO é fixada aqui: quem decide é o Program.cs (pt-BR), o mesmo
+    // caminho de produção, e a leitura dos campos de dinheiro é independente de
+    // cultura (Formatting/Moeda). Fixar a suíte na cultura invariante foi
+    // justamente o que escondeu o bug de 100x: o formato que o navegador envia
+    // ("10.25") coincide com o da invariante, então os testes passavam enquanto a
+    // aplicação real, sob pt-BR, gravava 1025. Fase15ValoresTests cobre o caso
+    // com o formato que o navegador realmente manda.
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
