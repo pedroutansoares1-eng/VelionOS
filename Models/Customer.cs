@@ -10,7 +10,7 @@ namespace GestPro.Models
 
         [Required(ErrorMessage = "Nome é obrigatório")]
         [StringLength(100)]
-        [PersonName]
+        [CustomerName]
         public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Telefone é obrigatório")]

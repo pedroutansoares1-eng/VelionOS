@@ -32,10 +32,9 @@ public class Fase14ClientesTests
 
     /// <summary>CPF válido e inédito, com máscara.</summary>
     /// <remarks>
-    /// Os documentos do seed não servem de referência aqui: o CPF "123.456.789-00"
-    /// do cliente semeado é matematicamente inválido (passa só porque o seed
-    /// grava direto no banco, sem validação). Um teste com documento fixo também
-    /// esbarraria no índice único quando outra classe já usasse o mesmo valor.
+    /// Os documentos do seed não servem de referência aqui porque já estão
+    /// gravados: um teste com documento fixo esbarraria no índice único assim que
+    /// outra classe usasse o mesmo valor.
     /// </remarks>
     private static string NovoCpfValido()
     {
@@ -100,24 +99,13 @@ public class Fase14ClientesTests
         return await action(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     }
 
-    /// <summary>
-    /// Nome de cliente em Title Case e só com letras.
-    /// </summary>
+    /// <summary>Nome de cliente inédito, com sufixo hexadecimal.</summary>
     /// <remarks>
-    /// Dois detalhes que já quebraram estes testes: o <c>[PersonName]</c> recusa
-    /// dígitos (então o sufixo aleatório não pode ser hexa) e a action normaliza
-    /// o nome para Title Case — o valor esperado precisa já estar nesse formato
-    /// para a comparação com o que foi gravado bater.
+    /// O nome é gravado exatamente como enviado — o campo aceita dígito e a action
+    /// não reescreve mais em Title Case —, então os testes comparam o valor
+    /// literalmente, sem conversão de caixa.
     /// </remarks>
-    private static string NovoNome()
-    {
-        var sufixo = Guid.NewGuid().ToString("N")[..6];
-        var letras = new string(sufixo
-            .Select(c => char.IsDigit(c) ? (char)('a' + (c - '0')) : c)
-            .ToArray());
-
-        return $"Cliente Teste {char.ToUpperInvariant(letras[0])}{letras[1..]}";
-    }
+    private static string NovoNome() => $"Cliente Teste {Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
 
     private static async Task<HttpResponseMessage> PostFormAsync(
         HttpClient client, string caminho, Dictionary<string, string> campos, string? caminhoDoToken = null)
@@ -171,22 +159,22 @@ public class Fase14ClientesTests
     // ---------- criação ----------
 
     [Fact]
-    public async Task Create_NormalizaNomeDocumentoEEmailEPersisteAsChaves()
+    public async Task Create_NormalizaChavesDeDocumentoEEmail()
     {
         var client = await AdminAsync();
         var nome = NovoNome();
         var cpf = NovoCpfValido();
 
         var resposta = await PostFormAsync(client, "/Customers/Create", CamposCliente(
-            nome.ToLowerInvariant(), email: "Novo.Cliente@Exemplo.COM", documento: cpf));
+            nome, email: "Novo.Cliente@Exemplo.COM", documento: cpf));
 
         Assert.Equal(HttpStatusCode.Redirect, resposta.StatusCode);
         Assert.Equal("/Customers", GestProWebAppFactory.CaminhoDoRedirecionamento(resposta));
 
         var cliente = await WithDbAsync(db => db.Customers.SingleAsync(c => c.Name == nome));
 
-        // O nome é gravado em Title Case; documento e e-mail viram as chaves de
-        // unicidade (só dígitos / minúsculo) usadas pelo índice do banco.
+        // O nome é gravado como foi digitado; documento e e-mail viram as chaves
+        // de unicidade (só dígitos / minúsculo) usadas pelo índice do banco.
         Assert.Equal(ApenasDigitos(cpf), cliente.CpfCnpj);
         Assert.Equal(ApenasDigitos(cpf), cliente.CpfCnpjNormalized);
         Assert.Equal("novo.cliente@exemplo.com", cliente.EmailNormalized);
@@ -541,7 +529,7 @@ public class Fase14ClientesTests
     {
         var client = await AdminAsync();
 
-        var json = await JsonAsync(client, "/Customers/CheckAvailability?cpfCnpj=123.456.789-00&email=contato@abc.com");
+        var json = await JsonAsync(client, "/Customers/CheckAvailability?cpfCnpj=123.456.789-09&email=contato@abc.com");
 
         Assert.True(json.GetProperty("documentTaken").GetBoolean());
         Assert.True(json.GetProperty("emailTaken").GetBoolean());

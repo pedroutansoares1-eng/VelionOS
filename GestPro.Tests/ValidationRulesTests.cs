@@ -65,22 +65,27 @@ public class ValidationRulesTests
         => Assert.False(ValidationRules.IsStrongPassword(senha));
 
     [Theory]
-    [InlineData("Senha123!")]   // contém "senha123"
-    [InlineData("Qwerty123!")]  // contém "qwerty123"
-    public void IsStrongPassword_AceitaHojeAsVariantesObvias(string senha)
+    [InlineData("Senha123!")]      // base "senha"
+    [InlineData("Qwerty123!")]     // base "qwerty"
+    [InlineData("Password@2026")]  // base "password"
+    [InlineData("Admin@2026")]     // base "admin"
+    [InlineData("Gestpro@2026")]   // a base é o nome do próprio sistema
+    public void IsStrongPassword_RecusaAsVariantesObvias(string senha)
     {
-        // Achado ao escrever este teste: a lista de senhas óbvias é código morto.
-        // Todas as entradas dela ("password", "senha123", "qwerty123", "12345678")
-        // já são recusadas pelas regras de composição — nenhuma tem maiúscula e
-        // símbolo. Logo a comparação por igualdade nunca decide nada, e justamente
-        // as variantes que ela parecia querer barrar passam: basta acrescentar uma
-        // maiúscula e um símbolo.
-        //
-        // O teste ancora o comportamento de hoje de propósito: se a regra for
-        // corrigida (comparação por conteúdo, e não por igualdade), ele falha e
-        // obriga a atualizar a decisão em vez de deixá-la passar em silêncio.
-        Assert.True(ValidationRules.IsStrongPassword(senha));
+        // Este teste ancorava o contrário antes: as variantes passavam, porque a
+        // lista de senhas óbvias comparava por igualdade e nenhuma entrada dela
+        // conseguia decidir — todas já reprovavam nas regras de composição. A
+        // comparação passou a ser por conteúdo (a casca alfabética da senha), então
+        // decorar uma base fraca com maiúscula, dígito e símbolo não passa mais.
+        Assert.False(ValidationRules.IsStrongPassword(senha));
     }
+
+    [Theory]
+    [InlineData("SenhaForte@123")]  // "senhaforte" não é base fraca
+    [InlineData("Tr4balho#2026")]   // "trbalho" não é base fraca
+    [InlineData("Marcos@2026abc")]
+    public void IsStrongPassword_NaoPuneBaseFracaNoMeioDeSenhaMaior(string senha)
+        => Assert.True(ValidationRules.IsStrongPassword(senha));
 
     [Theory]
     [InlineData("joao.silva", true)]
@@ -116,11 +121,19 @@ public class ValidationRulesTests
     [Theory]
     [InlineData("João Silva", true)]
     [InlineData("Ana", true)]
-    [InlineData("Jo", false)]
-    [InlineData("João123", false)] // dígito no nome
-    [InlineData("João@Silva", false)]
-    public void PersonName_SoAceitaLetrasEEspacos(string? nome, bool esperado)
-        => Assert.Equal(esperado, new PersonNameAttribute().IsValid(nome));
+    [InlineData("Empresa 3M Ltda", true)]                // razão social com número
+    [InlineData("Maria Oliveira - Soluções Tech", true)] // nome do próprio seed, com hífen
+    [InlineData("Casa & Cia", true)]
+    [InlineData("D'Ávila ME", true)]
+    [InlineData("Loja 24h", true)]
+    [InlineData("João123", true)] // era recusado: dígito em razão social é legítimo
+    [InlineData("Jo", false)]     // curto demais
+    [InlineData("12345", false)]  // sem 3 letras
+    [InlineData("  !!!  ", false)]
+    [InlineData("João@Silva", false)] // "@" não é caractere de nome
+    [InlineData("<script>alert(1)</script>", false)]
+    public void CustomerName_AceitaRazaoSocialEExigeTresLetras(string? nome, bool esperado)
+        => Assert.Equal(esperado, new CustomerNameAttribute().IsValid(nome));
 
     [Theory]
     [InlineData("mailinator.com", true)]

@@ -40,11 +40,47 @@ public static class ValidationRules
         return check == digits[13] - '0';
     }
 
+    /// <summary>
+    /// Bases fracas: uma senha que é só uma dessas palavras — mesmo decorada com
+    /// maiúscula, dígito e símbolo — continua sendo a primeira coisa que alguém
+    /// tenta.
+    /// </summary>
+    /// <remarks>
+    /// A comparação anterior era por igualdade, e por isso nunca decidia nada: as
+    /// quatro entradas da lista original ("password", "senha123", "qwerty123",
+    /// "12345678") já reprovavam nas regras de composição — nenhuma tem maiúscula
+    /// e símbolo —, enquanto as variantes que a lista parecia querer barrar
+    /// ("Senha123!", "Qwerty123!") passavam. A comparação passou a ser por
+    /// conteúdo, sobre a casca alfabética da senha: "Senha123!" vira "senha" e é
+    /// recusada; "SenhaForte@123" vira "senhaforte" e continua aceita, porque a
+    /// regra não pune quem usa uma palavra fraca como parte de uma senha maior.
+    /// </remarks>
+    private static readonly string[] BasesObvias =
+    {
+        "password", "senha", "qwerty", "asdf", "admin", "abc", "gestpro", "welcome", "letmein", "brasil"
+    };
+
     public static bool IsStrongPassword(string? value)
     {
         if (string.IsNullOrEmpty(value) || value.Length < 8) return false;
-        var obvious = new[] { "12345678", "password", "senha123", "qwerty123" };
-        return !obvious.Contains(value.ToLowerInvariant()) && Regex.IsMatch(value, "[A-Z]") && Regex.IsMatch(value, "[a-z]") && Regex.IsMatch(value, "\\d") && Regex.IsMatch(value, "[^a-zA-Z0-9]");
+        return !TemBaseObvia(value) && Regex.IsMatch(value, "[A-Z]") && Regex.IsMatch(value, "[a-z]") && Regex.IsMatch(value, "\\d") && Regex.IsMatch(value, "[^a-zA-Z0-9]");
+    }
+
+    /// <summary>
+    /// Verdadeiro quando a senha é, ou se reduz a, uma base fraca conhecida.
+    /// </summary>
+    /// <remarks>
+    /// A casca sai dos dígitos e símbolos, então trocas por leet ("S3nh4@2026" vira
+    /// "snh") escapam de propósito: caçar leet é papel de uma lista de senhas
+    /// vazadas, não de heurística caseira.
+    /// </remarks>
+    private static bool TemBaseObvia(string value)
+    {
+        var minuscula = value.ToLowerInvariant();
+        if (BasesObvias.Contains(minuscula)) return true;
+
+        var casca = new string(minuscula.Where(char.IsLetter).ToArray());
+        return casca.Length > 0 && BasesObvias.Contains(casca);
     }
 }
 
@@ -76,8 +112,30 @@ public sealed class BrazilianPhoneAttribute : ValidationAttribute
     }
 }
 
-public sealed class PersonNameAttribute : ValidationAttribute
+/// <summary>
+/// Nome de cliente: pessoa ("João da Silva") ou empresa ("Empresa 3M Ltda").
+/// </summary>
+/// <remarks>
+/// A regra herdada aceitava só letras e espaços, o que recusava razão social de
+/// verdade — o próprio seed tem "Maria Oliveira - Soluções Tech", com hífen. O
+/// efeito no formulário era pior do que a recusa: um script no cliente apagava em
+/// silêncio tudo que não fosse letra, então quem digitava "Empresa 3M Ltda" via o
+/// campo virar "Empresa M Ltda" sem nenhum aviso e o cliente era gravado errado.
+/// A validação passou a aceitar dígitos e a pontuação que aparece em nome de
+/// empresa, continuando a exigir pelo menos 3 letras — quem digita "12345"
+/// continua sendo recusado, agora com mensagem visível em vez de mutação muda.
+/// </remarks>
+public sealed class CustomerNameAttribute : ValidationAttribute
 {
-    public PersonNameAttribute() => ErrorMessage = "Informe um nome com pelo menos 3 letras e espaços.";
-    public override bool IsValid(object? value) => value is string s && s.Trim().Length >= 3 && Regex.IsMatch(s.Trim(), "^[\\p{L} ]+$");
+    public CustomerNameAttribute() => ErrorMessage = "Informe um nome com pelo menos 3 letras.";
+
+    public override bool IsValid(object? value)
+    {
+        if (value is not string s) return false;
+
+        var nome = s.Trim();
+        return nome.Length >= 3
+            && nome.Count(char.IsLetter) >= 3
+            && Regex.IsMatch(nome, @"^[\p{L}\d .'&/,()\-]+$");
+    }
 }
