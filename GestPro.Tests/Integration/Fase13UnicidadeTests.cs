@@ -207,7 +207,7 @@ public class Fase13UnicidadeTests
             }));
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Contains("/Dashboard", response.Headers.Location!.ToString());
+        Assert.Equal("/Dashboard", GestProWebAppFactory.CaminhoDoRedirecionamento(response));
     }
 
     [Fact]

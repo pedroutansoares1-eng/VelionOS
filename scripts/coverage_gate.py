@@ -7,13 +7,17 @@ conforme novos testes entram e nunca deixar a cobertura cair sem que alguém
 perceba.
 
 Pode ser sobrescrito via variável de ambiente MIN_LINE_RATE (percentual).
+
+Histórico do ratchet (linhas medidas no momento do ajuste):
+- 55 -> 56  (Fase 13, unicidade normalizada)
+- 56 -> 84  (Fase 14, cobertura dos controllers de negócio: 85,7%)
 """
 import glob
 import os
 import sys
 import xml.etree.ElementTree as ET
 
-MIN_LINE_RATE = float(os.environ.get("MIN_LINE_RATE", "56"))
+MIN_LINE_RATE = float(os.environ.get("MIN_LINE_RATE", "84"))
 PATTERN = "GestPro.Tests/TestResults/*/coverage.cobertura.xml"
 
 

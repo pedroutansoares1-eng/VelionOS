@@ -8,6 +8,12 @@
         <div class="card card-custom p-4">
             <h4 class="fw-bold text-dark border-bottom pb-3 mb-4"><i class="fa-solid fa-user-pen text-warning me-2"></i>Editar Usuário (@Model.Username)</h4>
 
+            @* Sem este resumo, todos os erros de nível de modelo desta tela
+               (e-mail em uso, rebaixar o último administrador, senha reprovada na
+               política) eram descartados: a página voltava com os mesmos dados e
+               nenhuma explicação de por que nada foi salvo. *@
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
             <form asp-action="Edit" method="post">
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="Id" />

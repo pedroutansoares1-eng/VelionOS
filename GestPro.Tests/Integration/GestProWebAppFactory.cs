@@ -1,6 +1,10 @@
+using System.Globalization;
+using GestPro.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GestPro.Tests.Integration;
 
@@ -28,11 +32,66 @@ public class GestProWebAppFactory : WebApplicationFactory<Program>
     private readonly string _dbPath =
         Path.Combine(Path.GetTempPath(), $"gestpro-test-{Guid.NewGuid():N}.db");
 
-    // Clientes já autenticados, reaproveitados entre testes. O rate limiter de
-    // login é chaveado por IP e no TestServer todos os testes compartilham o
-    // mesmo endereço: refazer login em cada teste estouraria o limite de
-    // 10/min e deixaria a suíte intermitente (429).
+    // Clientes já autenticados, reaproveitados entre testes: o login roda BCrypt
+    // (lento de propósito) e cada cliente novo consome a própria cota do rate
+    // limiter — ver TestClientIpStartupFilter.
     private readonly Dictionary<string, HttpClient> _authedClients = new();
+
+    // Contador usado para dar a cada cliente HTTP um IP próprio.
+    private int _clientCounter;
+
+    // IP forçado do próximo cliente criado (ver CreateClientWithIp). Um campo
+    // simples basta porque a coleção de integração roda em série.
+    private string? _forcedIp;
+
+    /// <summary>
+    /// Cliente HTTP com IP simulado fixo, para testes que precisam compartilhar a
+    /// partição do rate limiter de propósito (ex.: verificar o 429).
+    /// </summary>
+    public HttpClient CreateClientWithIp(string ip)
+    {
+        _forcedIp = ip;
+        try
+        {
+            return CreateClient(new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://localhost"),
+                AllowAutoRedirect = false
+            });
+        }
+        finally
+        {
+            _forcedIp = null;
+        }
+    }
+
+    /// <summary>
+    /// Caminho do redirecionamento, sem query string.
+    /// </summary>
+    /// <remarks>
+    /// O ASP.NET devolve o <c>Location</c> relativo ("/Dashboard"); usar
+    /// <see cref="Uri.AbsolutePath"/> direto lança em URI relativa.
+    /// </remarks>
+    internal static string CaminhoDoRedirecionamento(HttpResponseMessage resposta)
+    {
+        var destino = resposta.Headers.Location;
+        if (destino is null) return "(sem redirecionamento)";
+
+        return destino.IsAbsoluteUri ? destino.AbsolutePath : destino.OriginalString.Split('?')[0];
+    }
+
+    /// <inheritdoc />
+    protected override void ConfigureClient(HttpClient client)
+    {
+        base.ConfigureClient(client);
+
+        // Cada cliente ganha um IP próprio: sem isso as requisições de todas as
+        // classes caem na mesma partição do rate limiter ("unknown" no TestServer)
+        // e passam a competir pelo mesmo limite.
+        var sequencia = Interlocked.Increment(ref _clientCounter);
+        var ip = _forcedIp ?? $"10.77.{sequencia / 250}.{(sequencia % 250) + 1}";
+        client.DefaultRequestHeaders.Add(TestClientIpStartupFilter.HeaderName, ip);
+    }
 
     /// <summary>
     /// Devolve um cliente HTTP já autenticado (cookie de sessão) para o usuário
@@ -61,7 +120,9 @@ public class GestProWebAppFactory : WebApplicationFactory<Program>
             }));
 
         Assert.Equal(System.Net.HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Contains("/Dashboard", response.Headers.Location!.ToString());
+        // Compara o caminho, não o texto: "/Account/Login?ReturnUrl=%2FDashboard"
+        // também contém "/Dashboard" — e um login recusado passava nesta checagem.
+        Assert.Equal("/Dashboard", CaminhoDoRedirecionamento(response));
 
         lock (_authedClients)
         {
@@ -69,6 +130,23 @@ public class GestProWebAppFactory : WebApplicationFactory<Program>
         }
 
         return client;
+    }
+
+    /// <summary>
+    /// Cultura fixada para a suíte inteira.
+    /// </summary>
+    /// <remarks>
+    /// Sem isto, o processo herda o locale da máquina: aqui (pt-BR) o formulário
+    /// com <c>UnitPrice=100.00</c> era lido como 10000, porque o ponto é separador
+    /// de milhar; no runner do CI (en-US) o mesmo valor vira 100. Ou seja, o mesmo
+    /// teste passaria no CI e falharia na máquina do desenvolvedor, sem que
+    /// nenhuma das duas execuções estivesse errada. Casa com o container, que
+    /// também não define cultura.
+    /// </remarks>
+    static GestProWebAppFactory()
+    {
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+        CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -91,6 +169,24 @@ public class GestProWebAppFactory : WebApplicationFactory<Program>
             {
                 ["ConnectionStrings:Default"] = $"Data Source={_dbPath}"
             });
+        });
+
+        builder.ConfigureTestServices(services =>
+        {
+            // O pipeline de teste não fala com o mundo: SMTP e a API da Receita
+            // viram dublês. Sem isso, os fluxos de senha e de cadastro de cliente
+            // dependeriam de rede e de terceiros para passar.
+            services.AddSingleton<CapturingEmailSender>();
+            services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<CapturingEmailSender>());
+
+            // O dublê da Receita também é registrado como tipo concreto: os testes
+            // precisam inspecionar as consultas que ele recebeu.
+            services.AddSingleton<FakeReceitaService>();
+            services.AddSingleton<IReceitaService>(sp => sp.GetRequiredService<FakeReceitaService>());
+
+            // Roda antes do UseRateLimiter e troca o IP da conexão pelo que veio
+            // no header do cliente, isolando a cota de cada teste.
+            services.AddSingleton<IStartupFilter, TestClientIpStartupFilter>();
         });
     }
 
