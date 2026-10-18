@@ -237,7 +237,9 @@ namespace GestPro.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, OrderCreateEditViewModel model)
+        // [FromRoute] pelo mesmo motivo do Edit de clientes: o "Id" do view model
+        // sombrearia o id da rota e o guarda abaixo viraria inócuo.
+        public async Task<IActionResult> Edit([FromRoute] int id, OrderCreateEditViewModel model)
         {
             if (id != model.Id) return NotFound();
 

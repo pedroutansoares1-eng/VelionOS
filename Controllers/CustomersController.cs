@@ -118,11 +118,29 @@ namespace GestPro.Controllers
             return View();
         }
 
+        /// <summary>
+        /// Nome do cliente no formato de exibição (Title Case), tolerando valor
+        /// ausente.
+        /// </summary>
+        /// <remarks>
+        /// O binder do MVC converte string vazia em <c>null</c> por padrão. Sem a
+        /// tolerância, um POST sem o campo de nome (o <c>required</c> do HTML não
+        /// vale para quem posta fora do browser) chegava aqui como null e
+        /// derrubava a action com NullReferenceException na chamada a
+        /// <c>Trim()</c>: o cliente recebia 500 em vez do erro de validação do
+        /// <c>[Required]</c>. Normaliza só quando há valor; o resto fica por conta
+        /// do ModelState.
+        /// </remarks>
+        private static string NormalizarNome(string? nome)
+            => string.IsNullOrWhiteSpace(nome)
+                ? string.Empty
+                : System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(nome.Trim().ToLower());
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Customer customer)
         {
-            customer.Name = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(customer.Name.Trim().ToLower());
+            customer.Name = NormalizarNome(customer.Name);
             if (!string.IsNullOrWhiteSpace(customer.CpfCnpj)) customer.CpfCnpj = GestPro.Validation.ValidationRules.Digits(customer.CpfCnpj);
             var documentKey = Normalization.Document(customer.CpfCnpj);
             if (documentKey != null && await _context.Customers.AnyAsync(c => c.CpfCnpjNormalized == documentKey)) ModelState.AddModelError(nameof(customer.CpfCnpj), "Este CPF/CNPJ já está cadastrado.");
@@ -170,14 +188,19 @@ namespace GestPro.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int id, Customer customer)
+        // O [FromRoute] não é decorativo: sem ele o campo "Id" do formulário
+        // sombreia o id da rota (o FormValueProvider vem antes do
+        // RouteValueProvider na composição dos provedores), o guarda abaixo passa a
+        // comparar o valor do corpo com ele mesmo — e um POST em /Customers/Edit/5
+        // com Id=6 no corpo alterava o cliente 6, com a URL ignorada.
+        public async Task<IActionResult> Edit([FromRoute] int id, Customer customer)
         {
             if (id != customer.Id) return NotFound();
 
             // Mesmas normalizações/checagens do Create: antes o Edit aceitava o
             // documento cru (sem normalizar dígitos) e não revalidava duplicidade,
             // permitindo conviver "123.456.789-00" com "12345678900" e e-mails repetidos.
-            customer.Name = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(customer.Name.Trim().ToLower());
+            customer.Name = NormalizarNome(customer.Name);
             if (!string.IsNullOrWhiteSpace(customer.CpfCnpj)) customer.CpfCnpj = GestPro.Validation.ValidationRules.Digits(customer.CpfCnpj);
             if (!string.IsNullOrWhiteSpace(customer.Email) && (!ValidadorEmail.FormatoValido(customer.Email) || ValidadorEmail.DominioDescartavel(customer.Email)))
                 ModelState.AddModelError(nameof(customer.Email), "Este e-mail parece não existir — verifique o domínio digitado");

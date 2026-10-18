@@ -1,0 +1,157 @@
+using GestPro.Data;
+using GestPro.Services;
+using GestPro.Validation;
+
+namespace GestPro.Tests;
+
+/// <summary>
+/// Regras de validação que não dependem de banco nem de HTTP: dígitos de
+/// documento, senha forte, nome de usuário, telefone e nome de pessoa.
+/// </summary>
+/// <remarks>
+/// São as regras que decidem o que entra na base. Um furo aqui não aparece em
+/// nenhuma tela — entra dado inválido e o erro só surge depois, na hora de usar.
+/// </remarks>
+public class ValidationRulesTests
+{
+    [Theory]
+    [InlineData("12.345.678/0001-90", "12345678000190")]
+    [InlineData("(11) 98888-7777", "11988887777")]
+    [InlineData("sem numero", "")]
+    [InlineData(null, "")]
+    public void Digits_ExtraiApenasNumeros(string? entrada, string esperado)
+        => Assert.Equal(esperado, ValidationRules.Digits(entrada));
+
+    [Theory]
+    [InlineData("529.982.247-25", true)]
+    [InlineData("52998224725", true)]
+    [InlineData("11.222.333/0001-81", true)]
+    [InlineData("529.982.247-26", false)] // dígito verificador trocado
+    [InlineData("11.222.333/0001-82", false)]
+    [InlineData("123", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void IsCpfOrCnpj_DecidePeloTamanho(string? documento, bool esperado)
+        => Assert.Equal(esperado, ValidationRules.IsCpfOrCnpj(documento));
+
+    [Theory]
+    [InlineData("52998224725", "CPF")]
+    [InlineData("11222333000181", "CNPJ")]
+    [InlineData("1234567890", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void DetectarTipo_ClassificaPorQuantidadeDeDigitos(string? documento, string? esperado)
+        => Assert.Equal(esperado, ValidadorDocumento.DetectarTipo(documento));
+
+    [Theory]
+    [InlineData("Senha#Forte2026", true)]
+    [InlineData("Abcdef1!", true)]
+    [InlineData("Abcdefg!", false)]   // sem número
+    [InlineData("abcdefg1!", false)]  // sem maiúscula
+    [InlineData("ABCDEFG1!", false)]  // sem minúscula
+    [InlineData("Abcdefg1", false)]   // sem caractere especial
+    [InlineData("Ab1!", false)]       // curta demais
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void IsStrongPassword_ExigeAsQuatroCategoriasEComprimento(string? senha, bool esperado)
+        => Assert.Equal(esperado, ValidationRules.IsStrongPassword(senha));
+
+    [Theory]
+    [InlineData("password")]
+    [InlineData("senha123")]
+    [InlineData("qwerty123")]
+    [InlineData("12345678")]
+    public void IsStrongPassword_RecusaSenhasObvias(string senha)
+        => Assert.False(ValidationRules.IsStrongPassword(senha));
+
+    [Theory]
+    [InlineData("Senha123!")]   // contém "senha123"
+    [InlineData("Qwerty123!")]  // contém "qwerty123"
+    public void IsStrongPassword_AceitaHojeAsVariantesObvias(string senha)
+    {
+        // Achado ao escrever este teste: a lista de senhas óbvias é código morto.
+        // Todas as entradas dela ("password", "senha123", "qwerty123", "12345678")
+        // já são recusadas pelas regras de composição — nenhuma tem maiúscula e
+        // símbolo. Logo a comparação por igualdade nunca decide nada, e justamente
+        // as variantes que ela parecia querer barrar passam: basta acrescentar uma
+        // maiúscula e um símbolo.
+        //
+        // O teste ancora o comportamento de hoje de propósito: se a regra for
+        // corrigida (comparação por conteúdo, e não por igualdade), ele falha e
+        // obriga a atualizar a decisão em vez de deixá-la passar em silêncio.
+        Assert.True(ValidationRules.IsStrongPassword(senha));
+    }
+
+    [Theory]
+    [InlineData("joao.silva", true)]
+    [InlineData("joao_silva", true)]
+    [InlineData("Joao1234", true)]
+    [InlineData("abcd", true)]
+    [InlineData("abc", false)]              // curto demais
+    [InlineData("1joao", false)]            // não começa com letra
+    [InlineData("joao-silva", false)]       // hífen não é aceito
+    [InlineData("joao silva", false)]       // espaço não é aceito
+    [InlineData("abcdefghij1234567890x", false)] // 21 caracteres
+    public void Username_ExigeLetraInicialEDentroDoLimite(string valor, bool esperado)
+        => Assert.Equal(esperado, new UsernameAttribute().IsValid(valor));
+
+    [Theory]
+    [InlineData("529.982.247-25", true)]
+    [InlineData("", true)]   // vazio é opcional; quem exige é o [Required] do modelo
+    [InlineData(null, true)]
+    [InlineData("111.111.111-11", false)]
+    public void CpfCnpj_ValidaQuandoPreenchido(string? documento, bool esperado)
+        => Assert.Equal(esperado, new CpfCnpjAttribute().IsValid(documento));
+
+    [Theory]
+    [InlineData("(11) 98888-7777", true)]
+    [InlineData("11988887777", true)]
+    [InlineData("1133334444", true)]   // fixo de 10 dígitos
+    [InlineData("(01) 98888-7777", false)] // DDD inválido
+    [InlineData("98888-7777", false)]      // sem DDD
+    [InlineData("", false)]
+    public void BrazilianPhone_ExigeDddValido(string? telefone, bool esperado)
+        => Assert.Equal(esperado, new BrazilianPhoneAttribute().IsValid(telefone));
+
+    [Theory]
+    [InlineData("João Silva", true)]
+    [InlineData("Ana", true)]
+    [InlineData("Jo", false)]
+    [InlineData("João123", false)] // dígito no nome
+    [InlineData("João@Silva", false)]
+    public void PersonName_SoAceitaLetrasEEspacos(string? nome, bool esperado)
+        => Assert.Equal(esperado, new PersonNameAttribute().IsValid(nome));
+
+    [Theory]
+    [InlineData("mailinator.com", true)]
+    [InlineData("sub.mailinator.com", true)]
+    [InlineData("usuario@guerrillamail.com", true)]
+    [InlineData("empresa.com.br", false)]
+    [InlineData(null, false)]
+    public void DominioDescartavel_ReconheceSubdominios(string? email, bool esperado)
+        => Assert.Equal(esperado, ValidadorEmail.DominioDescartavel(email));
+
+    [Theory]
+    [InlineData("  Admin@Empresa.COM  ", "admin@empresa.com")]
+    [InlineData("admin", "admin")]
+    [InlineData(null, "")]
+    public void Normalization_Key_MinusculaSemEspacos(string? entrada, string esperado)
+        => Assert.Equal(esperado, Normalization.Key(entrada));
+
+    [Theory]
+    [InlineData("   ", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    [InlineData("  A@B.COM ", "a@b.com")]
+    public void Normalization_OptionalKey_NuloQuandoVazio(string? entrada, string? esperado)
+        => Assert.Equal(esperado, Normalization.OptionalKey(entrada));
+
+    [Theory]
+    [InlineData("12.345.678/0001-90", "12345678000190")]
+    [InlineData("529.982.247-25", "52998224725")]
+    [InlineData("", null)]
+    [InlineData("sem numeros", null)]
+    [InlineData(null, null)]
+    public void Normalization_Document_DeixaSoDigitos(string? entrada, string? esperado)
+        => Assert.Equal(esperado, Normalization.Document(entrada));
+}

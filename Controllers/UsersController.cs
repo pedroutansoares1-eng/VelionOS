@@ -118,7 +118,10 @@ namespace GestPro.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, string fullName, string email, string role, string? newPassword)
+        // [FromRoute]: o formulário manda um "Id" oculto; sem o atributo ele
+        // sobrescreveria o id da rota e um corpo adulterado trocaria o usuário
+        // sendo editado.
+        public async Task<IActionResult> Edit([FromRoute] int id, string fullName, string email, string role, string? newPassword)
         {
             var user = await _context.Users.FindAsync(id);
             if (user == null) return NotFound();
