@@ -35,7 +35,12 @@ namespace GestPro.Models
         [Required]
         public string PasswordHash { get; set; } = string.Empty;
 
+        // A tela de edição recebe o nome como parâmetro solto (não model-bound), então
+        // quem valida de verdade nesse caminho é a checagem explícita no controller,
+        // com a mesma ValidationRules.IsPersonName. A anotação fica aqui pelo mesmo
+        // motivo do [Required] acima: descrever a restrição da entidade.
         [Required]
+        [PersonName]
         public string FullName { get; set; } = string.Empty;
 
         [Required]

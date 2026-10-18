@@ -44,6 +44,45 @@ public static class ValidationRules
     /// <summary>Comprimento mínimo da senha.</summary>
     public const int ComprimentoMinimoDeSenha = 8;
 
+    /// <summary>Comprimento máximo aceito nos campos de senha.</summary>
+    public const int ComprimentoMaximoDeSenha = 100;
+
+    /// <summary>Mínimo de letras num nome de pessoa.</summary>
+    public const int MinimoDeLetrasNoNome = 3;
+
+    /// <summary>Comprimento máximo dos campos de nome.</summary>
+    public const int ComprimentoMaximoDoNome = 150;
+
+    /// <summary>Mensagem do comprimento máximo do nome.</summary>
+    /// <remarks>Mesma limitação de <see cref="MensagemTamanhoDeSenha"/>: o texto diz o número porque argumento de atributo exige constante.</remarks>
+    public const string MensagemTamanhoDoNome = "Informe um nome de até 150 caracteres";
+
+    /// <summary>
+    /// Mensagem do comprimento máximo, para o [StringLength] dos campos de senha.
+    /// </summary>
+    /// <remarks>
+    /// Ao contrário das outras, esta precisa ser <c>const</c>: argumento de atributo
+    /// não aceita valor calculado, e interpolação de <c>int</c> não é constante para o
+    /// C#. O número repetido na frase é conferido por teste
+    /// (ValidationRulesTests.MensagensDescrevemOsLimitesQueAsRegrasAplicam), porque aqui o
+    /// compilador não consegue impedir a divergência.
+    /// </remarks>
+    public const string MensagemTamanhoDeSenha =
+        "A senha deve ter no máximo 100 caracteres";
+
+    /// <summary>
+    /// Mensagem da regra de senha forte, uma só para o atributo e para quem valida
+    /// no controller.
+    /// </summary>
+    /// <remarks>
+    /// Existia uma segunda cópia no controller de usuários, que ficou dizendo
+    /// "8 caracteres" (exatos) depois que esta frase passou a falar em "pelo menos".
+    /// Descrever a mesma regra em dois lugares é o defeito que a fase 17 corrigiu no
+    /// medidor; aqui é o mesmo defeito, no texto.
+    /// </remarks>
+    public static readonly string MensagemSenhaForte = FormattableString.Invariant(
+        $"A senha deve ter pelo menos {ComprimentoMinimoDeSenha} caracteres, maiúscula, minúscula, número e caractere especial; senhas óbvias não são permitidas.");
+
     /// <summary>
     /// Composição mínima exigida, uma expressão regular por regra.
     /// </summary>
@@ -120,6 +159,31 @@ public static class ValidationRules
         var casca = new string(minuscula.Where(char.IsLetter).ToArray());
         return casca.Length > 0 && BasesFracas.Contains(casca);
     }
+
+    /// <summary>Mensagem da regra de nome de pessoa, única para o atributo e para o controller.</summary>
+    public static readonly string MensagemNomeDePessoa = FormattableString.Invariant(
+        $"Informe um nome de pessoa com pelo menos {MinimoDeLetrasNoNome} letras, sem números.");
+
+    /// <summary>
+    /// Nome de pessoa: letras, espaços e a pontuação que aparece em nome próprio
+    /// ("Ana-Maria", "D'Ávila", "João Jr."), com pelo menos 3 letras.
+    /// </summary>
+    /// <remarks>
+    /// Diferente da regra de cliente (<see cref="CustomerNameAttribute"/>), que aceita
+    /// dígitos porque razão social tem ("Empresa 3M Ltda"). Até a fase 18, o cadastro
+    /// de usuário aceitava "12345" como nome completo — a única anotação do campo era
+    /// [Required], nada contradizia — e a edição gravava o nome adulterado por cima do
+    /// nome real, sem aviso nenhum.
+    /// </remarks>
+    public static bool IsPersonName(string? value)
+    {
+        if (value is not string s) return false;
+
+        var nome = s.Trim();
+        return nome.Length >= MinimoDeLetrasNoNome
+            && nome.Count(char.IsLetter) >= MinimoDeLetrasNoNome
+            && Regex.IsMatch(nome, @"^[\p{L} .'’\-]+$");
+    }
 }
 
 /// <summary>
@@ -141,9 +205,7 @@ public sealed class UsernameAttribute : ValidationAttribute
 
 public sealed class StrongPasswordAttribute : ValidationAttribute
 {
-    // O número vem da constante, e não de uma cópia na frase: era assim que a
-    // mensagem dizia "8 caracteres" (exatos) para uma regra de "pelo menos 8".
-    public StrongPasswordAttribute() => ErrorMessage = $"A senha deve ter pelo menos {ValidationRules.ComprimentoMinimoDeSenha} caracteres, maiúscula, minúscula, número e caractere especial; senhas óbvias não são permitidas.";
+    public StrongPasswordAttribute() => ErrorMessage = ValidationRules.MensagemSenhaForte;
     public override bool IsValid(object? value) => ValidationRules.IsStrongPassword(value as string);
 }
 
@@ -189,4 +251,20 @@ public sealed class CustomerNameAttribute : ValidationAttribute
             && nome.Count(char.IsLetter) >= 3
             && Regex.IsMatch(nome, @"^[\p{L}\d .'&/,()\-]+$");
     }
+}
+
+/// <summary>
+/// Nome de pessoa física: letras, espaços, ponto, apóstrofo e hífen, com pelo
+/// menos 3 letras.
+/// </summary>
+/// <remarks>
+/// Irmão de <see cref="PersonNameAttribute"/>. A regra de cliente
+/// (<see cref="CustomerNameAttribute"/>) é mais larga de propósito — empresa tem
+/// número no nome —, então as duas existem separadas em vez de uma servir às duas.
+/// </remarks>
+public sealed class PersonNameAttribute : ValidationAttribute
+{
+    public PersonNameAttribute() => ErrorMessage = ValidationRules.MensagemNomeDePessoa;
+
+    public override bool IsValid(object? value) => ValidationRules.IsPersonName(value as string);
 }

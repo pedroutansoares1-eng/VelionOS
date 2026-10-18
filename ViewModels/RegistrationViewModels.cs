@@ -6,7 +6,10 @@ namespace GestPro.ViewModels
     public class RegisterViewModel
     {
         [Required(ErrorMessage = "Informe o nome completo")]
-        [StringLength(150, MinimumLength = 3, ErrorMessage = "Informe um nome válido")]
+        // O mínimo de caracteres saiu daqui: quem decide o conteúdo do nome é
+        // [PersonName], para a mensagem do campo ser uma só e dizer o que está errado.
+        [StringLength(ValidationRules.ComprimentoMaximoDoNome, ErrorMessage = ValidationRules.MensagemTamanhoDoNome)]
+        [PersonName]
         [Display(Name = "Nome completo")]
         public string FullName { get; set; } = string.Empty;
         [Required(ErrorMessage = "Informe o e-mail")]
@@ -14,7 +17,7 @@ namespace GestPro.ViewModels
         [Display(Name = "E-mail")]
         public string Email { get; set; } = string.Empty;
         [Required(ErrorMessage = "Informe a senha")]
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "A senha deve ter no mínimo 8 caracteres")]
+        [StringLength(ValidationRules.ComprimentoMaximoDeSenha, ErrorMessage = ValidationRules.MensagemTamanhoDeSenha)]
         [StrongPassword]
         [DataType(DataType.Password)]
         [Display(Name = "Senha")]
