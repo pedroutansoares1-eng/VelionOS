@@ -12,8 +12,9 @@ public sealed class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbConte
         // Usado apenas em design-time (dotnet ef): o modelo é construído sem abrir
         // conexão, então nenhuma credencial real é necessária. A string vem do
         // ambiente quando presente — nada de senha hardcoded no repositório.
-        var connectionString = Environment.GetEnvironmentVariable("GESTPRO_DESIGNTIME_CONNECTION")
-            ?? "Host=localhost;Database=gestpro;Username=postgres";
+        var connectionString = ConexaoPostgres.Normalizar(
+            Environment.GetEnvironmentVariable("GESTPRO_DESIGNTIME_CONNECTION")
+            ?? "Host=localhost;Database=gestpro;Username=postgres");
         optionsBuilder.UseNpgsql(connectionString);
         return new AppDbContext(optionsBuilder.Options);
     }
