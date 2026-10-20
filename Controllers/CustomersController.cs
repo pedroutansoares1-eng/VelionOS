@@ -61,8 +61,8 @@ namespace GestPro.Controllers
                     Phone = c.Phone,
                     Address = c.Address,
                     OrdersCount = c.Orders.Count,
-                    TotalSpent = c.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.TotalAmount),
-                    TotalPaid = c.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.AmountPaid)
+                    TotalSpent = c.Orders.Where(o => o.Status != OrderStatus.Cancelado).Sum(o => o.TotalAmount),
+                    TotalPaid = c.Orders.Where(o => o.Status != OrderStatus.Cancelado).Sum(o => o.AmountPaid)
                 })
                 .ToListAsync();
 
@@ -87,8 +87,8 @@ namespace GestPro.Controllers
 
             if (customer == null) return NotFound();
 
-            ViewBag.TotalSpent = customer.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.TotalAmount);
-            ViewBag.TotalPaid = customer.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.AmountPaid);
+            ViewBag.TotalSpent = customer.Orders.Where(o => o.Status != OrderStatus.Cancelado).Sum(o => o.TotalAmount);
+            ViewBag.TotalPaid = customer.Orders.Where(o => o.Status != OrderStatus.Cancelado).Sum(o => o.AmountPaid);
             ViewBag.BalanceDue = ViewBag.TotalSpent - ViewBag.TotalPaid;
 
             return View(customer);

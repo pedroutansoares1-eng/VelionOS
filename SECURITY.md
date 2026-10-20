@@ -12,11 +12,15 @@ dotnet build
 dotnet test
 ```
 
-Para preservar o relatório da auditoria:
+Para preservar o relatório da auditoria em arquivo local:
 
 ```powershell
 dotnet list package --vulnerable --include-transitive > vulnerabilidades.txt
 ```
+
+O arquivo é um artefato de execução e fica fora do repositório (está no
+`.gitignore`): ele descreve o ambiente de quem rodou o comando, não o estado do
+código, e dentro do repositório envelhece sem que ninguém perceba.
 
 Dependências vulneráveis devem ser atualizadas para a versão patch segura indicada pelo advisory do NuGet ou GitHub. Dependências transitivas vulneráveis podem ser fixadas diretamente no arquivo `.csproj` após verificar compatibilidade e executar build e testes.
 

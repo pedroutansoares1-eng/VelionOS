@@ -31,7 +31,7 @@ namespace GestPro.Services
                 {
                     var order = await _context.Orders.Include(o => o.Customer).Include(o => o.Items).SingleOrDefaultAsync(o => o.Id == pedidoId, cancellationToken)
                         ?? throw new InvalidOperationException("Pedido não encontrado.");
-                    if (order.Status != "Concluído") throw new InvalidOperationException("Somente pedidos concluídos podem ser faturados.");
+                    if (order.Status != OrderStatus.Concluido) throw new InvalidOperationException("Somente pedidos concluídos podem ser faturados.");
                     if (await _context.NotasFiscais.AnyAsync(n => n.PedidoId == pedidoId, cancellationToken)) throw new InvalidOperationException("Este pedido já possui nota fiscal.");
                     var numero = (await _context.NotasFiscais.MaxAsync(n => (int?)n.Numero, cancellationToken) ?? 0) + 1;
                     var nf = new NotaFiscal

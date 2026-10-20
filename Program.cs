@@ -281,6 +281,13 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Resposta sem corpo não é resposta: rota inexistente, o NotFound() de um pedido
+// que foi apagado e o 400 de um formulário sem token válido (sessão expirada ou
+// aba aberta por muito tempo) chegavam ao navegador como tela em branco. A
+// re-execução serve só para produzir o corpo — o status HTTP original é mantido,
+// porque quem consome a API precisa continuar vendo 404/400, e não 200.
+app.UseStatusCodePagesWithReExecute("/Home/StatusCode", "?code={0}");
+
 // Confiar no proxy do provedor de hospedagem. Sem limpar KnownNetworks/KnownProxies, apenas
 // loopback é aceito, o X-Forwarded-For é ignorado e o RemoteIpAddress vira o
 // IP do proxy — o que reagruparia todos os usuários na mesma partição de

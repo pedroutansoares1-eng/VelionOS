@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using GestPro.Validation;
 
 namespace GestPro.Models
 {
@@ -18,8 +19,18 @@ namespace GestPro.Models
 
         public DateTime OrderDate { get; set; } = DateTime.UtcNow;
 
-        [Required]
-        public string Status { get; set; } = "Pendente"; // Pendente, Em produção, Pronto, Entregue, Cancelado
+        /// <summary>
+        /// Status do pedido, do catálogo em <see cref="OrderStatus"/>.
+        /// </summary>
+        /// <remarks>
+        /// A anotação documenta a invariante na entidade, mas quem valida de verdade
+        /// são os dois caminhos que aceitam o campo: o formulário de criar/editar
+        /// (pela anotação no view model) e a troca de status, que valida contra
+        /// <see cref="OrderStatus.Todos"/> no controller. Semeadura e testes gravam
+        /// direto no banco e não passam por aqui.
+        /// </remarks>
+        [OrderStatus]
+        public string Status { get; set; } = OrderStatus.Inicial;
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalAmount { get; set; }

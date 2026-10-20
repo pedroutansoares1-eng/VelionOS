@@ -164,6 +164,15 @@ public class ValidationRulesTests
         Assert.Contains(ValidationRules.ComprimentoMaximoDoNome.ToString(), ValidationRules.MensagemTamanhoDoNome);
         Assert.Contains(ValidationRules.ComprimentoMinimoDeSenha.ToString(), ValidationRules.MensagemSenhaForte);
         Assert.Contains(ValidationRules.MinimoDeLetrasNoNome.ToString(), ValidationRules.MensagemNomeDePessoa);
+
+        // Limites de pedido (fase 19): a frase tem o número escrito em pt-BR e a
+        // regra compara com o número de verdade; se um dos dois mudar sozinho, aqui
+        // quebra.
+        var ptBr = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+        Assert.Contains(ValidationRules.QuantidadeMaximaPorItem.ToString("N0", ptBr), ValidationRules.MensagemQuantidadeForaDoLimite);
+        Assert.Contains(ValidationRules.ValorMaximo.ToString("N2", ptBr), ValidationRules.MensagemValorForaDaFaixa);
+        Assert.Contains(ValidationRules.ValorMaximo.ToString("N2", ptBr), ValidationRules.MensagemTotalAcimaDoLimite);
+        Assert.StartsWith("R$ 0,00", ValidationRules.MensagemValorForaDaFaixa.Split("entre ")[1]);
     }
 
     [Theory]

@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using GestPro.Models;
 
 namespace GestPro.Validation;
 
@@ -53,6 +54,30 @@ public static class ValidationRules
     /// <summary>Comprimento máximo dos campos de nome.</summary>
     public const int ComprimentoMaximoDoNome = 150;
 
+    /// <summary>Maior quantidade aceita por item de pedido.</summary>
+    /// <remarks>
+    /// O teto existe para a multiplicação do total não estourar. Antes o
+    /// <c>[Range]</c> aceitava até <c>int.MaxValue</c> e o preço até
+    /// <c>double.MaxValue</c>: um POST com a quantidade máxima vezes um preço no
+    /// teto do <c>decimal</c> passava na validação e derrubava a requisição em 500,
+    /// sem nenhuma mensagem.
+    /// </remarks>
+    public const int QuantidadeMaximaPorItem = 1_000_000;
+
+    /// <summary>
+    /// Maior valor em dinheiro, no formato que a coluna <c>decimal(18,2)</c> comporta.
+    /// </summary>
+    /// <remarks>
+    /// É o teto real dos valores do sistema: 16 dígitos inteiros e 2 decimais. O
+    /// texto existe para <see cref="ValorMaximo"/> ser lido em cultura invariante,
+    /// sem uma segunda cópia do número no código.
+    /// </remarks>
+    public const string ValorMaximoEmTexto = "9999999999999999.99";
+
+    /// <summary>O mesmo teto como número, para comparar totais calculados.</summary>
+    public static readonly decimal ValorMaximo =
+        decimal.Parse(ValorMaximoEmTexto, CultureInfo.InvariantCulture);
+
     /// <summary>Mensagem do comprimento máximo do nome.</summary>
     /// <remarks>Mesma limitação de <see cref="MensagemTamanhoDeSenha"/>: o texto diz o número porque argumento de atributo exige constante.</remarks>
     public const string MensagemTamanhoDoNome = "Informe um nome de até 150 caracteres";
@@ -69,6 +94,34 @@ public static class ValidationRules
     /// </remarks>
     public const string MensagemTamanhoDeSenha =
         "A senha deve ter no máximo 100 caracteres";
+
+    /// <summary>Mensagem do limite de quantidade por item.</summary>
+    /// <remarks>
+    /// Mesma limitação de <see cref="MensagemTamanhoDeSenha"/>: o número aparece
+    /// escrito porque argumento de atributo exige constante. A coerência entre a
+    /// frase e <see cref="QuantidadeMaximaPorItem"/> é conferida por teste.
+    /// </remarks>
+    public const string MensagemQuantidadeForaDoLimite =
+        "A quantidade deve estar entre 1 e 1.000.000";
+
+    /// <summary>Mensagem do valor unitário fora da faixa aceita.</summary>
+    /// <remarks>
+    /// Precisa ser <c>const</c> porque é argumento de atributo (o mesmo motivo de
+    /// <see cref="MensagemTamanhoDeSenha"/>): por isso o número aparece escrito em
+    /// pt-BR em vez de derivado de <see cref="ValorMaximo"/>. A coerência entre a
+    /// frase e o número é conferida por teste.
+    /// </remarks>
+    public const string MensagemValorForaDaFaixa =
+        "O valor unitário deve estar entre R$ 0,00 e R$ 9.999.999.999.999.999,99";
+
+    /// <summary>Mensagem do total do pedido acima do teto representável.</summary>
+    public static readonly string MensagemTotalAcimaDoLimite = string.Format(
+        CultureInfo.GetCultureInfo("pt-BR"),
+        "O total do pedido não pode passar de R$ {0:N2}",
+        ValorMaximo);
+
+    /// <summary>Mensagem do status fora do catálogo de <see cref="Models.OrderStatus"/>.</summary>
+    public const string MensagemStatusDePedido = "Selecione um status válido para o pedido";
 
     /// <summary>
     /// Mensagem da regra de senha forte, uma só para o atributo e para quem valida
@@ -267,4 +320,47 @@ public sealed class PersonNameAttribute : ValidationAttribute
     public PersonNameAttribute() => ErrorMessage = ValidationRules.MensagemNomeDePessoa;
 
     public override bool IsValid(object? value) => ValidationRules.IsPersonName(value as string);
+}
+
+/// <summary>
+/// Status de pedido: precisa ser um dos valores de <see cref="OrderStatus.Todos"/>.
+/// </summary>
+/// <remarks>
+/// Até a fase 19 o campo tinha só <c>[Required]</c>, então qualquer texto era
+/// gravado. O caso que importa é o gráfico do painel e a regra de faturamento:
+/// "cancelado" em minúsculo não batia com o "Cancelado" que a receita compara e o
+/// pedido cancelado passava a ser somado. A recusa é visível, e é o formulário que
+/// publica a lista — os dois saem do mesmo catálogo.
+/// </remarks>
+public sealed class OrderStatusAttribute : ValidationAttribute
+{
+    public OrderStatusAttribute() => ErrorMessage = ValidationRules.MensagemStatusDePedido;
+
+    public override bool IsValid(object? value) => OrderStatus.EhValido(value as string);
+}
+
+/// <summary>
+/// Valor em dinheiro dentro da faixa que a coluna <c>decimal(18,2)</c> aceita.
+/// </summary>
+/// <remarks>
+/// Não é <see cref="RangeAttribute"/> porque, com <c>typeof(decimal)</c>, ele
+/// converte os operandos de texto usando a cultura corrente — e
+/// "9999999999999999.99" não é um decimal válido em pt-BR. O efeito era um
+/// <see cref="ArgumentException"/> na validação de qualquer pedido, ou seja, 500
+/// em toda requisição de pedido, válida ou não. Aqui a comparação é feita em
+/// <see cref="decimal"/>, sem passar por texto e sem depender da cultura.
+///
+/// Sem regra de cliente, como as demais regras escritas à mão do projeto: o
+/// servidor é quem decide, e o navegador não bloqueia um valor legítimo.
+/// </remarks>
+public sealed class ValorEmDinheiroAttribute : ValidationAttribute
+{
+    public ValorEmDinheiroAttribute() => ErrorMessage = ValidationRules.MensagemValorForaDaFaixa;
+
+    public override bool IsValid(object? value) => value switch
+    {
+        null => true,
+        decimal v => v >= 0m && v <= ValidationRules.ValorMaximo,
+        _ => false
+    };
 }

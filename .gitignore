@@ -6,6 +6,9 @@ obj/
 .env
 appsettings.Production.json
 
+# Relatório local de auditoria de pacotes (saída do `dotnet list package`)
+vulnerabilidades.txt
+
 # Resultados de teste e cobertura (artefatos gerados pelo `dotnet test`)
 GestPro.Tests/TestResults/
 TestResults/

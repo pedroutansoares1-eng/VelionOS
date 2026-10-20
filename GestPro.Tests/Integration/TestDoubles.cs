@@ -61,6 +61,16 @@ public sealed class CapturingEmailSender : IEmailSender
     private readonly List<CapturedEmail> _confirmations = new();
     private readonly List<CapturedEmail> _passwordResets = new();
 
+    /// <summary>
+    /// Faz os próximos envios falharem, como um servidor SMTP fora do ar.
+    /// </summary>
+    /// <remarks>
+    /// O envio real lança quando o SMTP está indisponível ou sem configuração em
+    /// produção. Sem esta chave o caminho "o e-mail falhou" não teria como ser
+    /// exercitado, e era justamente ele que derrubava o cadastro com 500.
+    /// </remarks>
+    public bool FalharNoEnvio { get; set; }
+
     public IReadOnlyList<CapturedEmail> Confirmations
     {
         get { lock (_confirmations) return _confirmations.ToList(); }
@@ -73,12 +83,16 @@ public sealed class CapturingEmailSender : IEmailSender
 
     public Task SendConfirmationAsync(string recipient, string confirmationLink, CancellationToken cancellationToken = default)
     {
+        if (FalharNoEnvio) throw new InvalidOperationException("SMTP indisponível (dublê).");
+
         lock (_confirmations) _confirmations.Add(new CapturedEmail(recipient, confirmationLink));
         return Task.CompletedTask;
     }
 
     public Task SendPasswordResetAsync(string recipient, string resetLink, CancellationToken cancellationToken = default)
     {
+        if (FalharNoEnvio) throw new InvalidOperationException("SMTP indisponível (dublê).");
+
         lock (_passwordResets) _passwordResets.Add(new CapturedEmail(recipient, resetLink));
         return Task.CompletedTask;
     }

@@ -140,7 +140,7 @@ namespace GestPro.Data
                 CustomerId = c1.Id,
                 UserId = admin.Id,
                 OrderDate = DateTime.UtcNow.AddDays(-15),
-                Status = "Entregue",
+                Status = OrderStatus.Entregue,
                 TotalAmount = 1500.00m,
                 AmountPaid = 1500.00m,
                 Observations = "Pedido entregue com sucesso e pago integralmente."
@@ -154,7 +154,7 @@ namespace GestPro.Data
                 CustomerId = c2.Id,
                 UserId = vendedor.Id,
                 OrderDate = DateTime.UtcNow.AddDays(-5),
-                Status = "Em produção",
+                Status = OrderStatus.EmProducao,
                 TotalAmount = 2400.00m,
                 AmountPaid = 1000.00m,
                 Observations = "Entrada de R$ 1.000,00 efetuada. Restante na entrega."
@@ -169,7 +169,7 @@ namespace GestPro.Data
                 CustomerId = c3.Id,
                 UserId = admin.Id,
                 OrderDate = DateTime.UtcNow.AddDays(-2),
-                Status = "Pendente",
+                Status = OrderStatus.Pendente,
                 TotalAmount = 850.00m,
                 AmountPaid = 0.00m,
                 Observations = "Aguardando aprovação de orçamento."
