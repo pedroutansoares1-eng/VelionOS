@@ -131,6 +131,55 @@ Variáveis lidas pelo app (todas por ambiente — nada de segredo em arquivo):
 | `GESTPRO_DATAPROTECTION_CERT_PATH` e `GESTPRO_DATAPROTECTION_CERT_PASSWORD` | recomendada | Certificado `.pfx` que criptografa as chaves de sessão em repouso no banco. |
 | `Smtp__Host`, `Smtp__Port`, `Smtp__User`, `Smtp__Password`, `Smtp__From` | não | Envio de confirmação e recuperação de senha. Sem SMTP o cadastro conclui e avisa que o e-mail não saiu. |
 
+### Envio de e-mail (SMTP)
+
+Dois fluxos dependem de e-mail: **confirmação de conta** (link válido por 24 h,
+uso único) e **redefinição de senha** (2 h, uso único). O login exige e-mail
+confirmado; a tela de acesso tem "Reenviar email de confirmação", com espera de
+2 minutos entre envios.
+
+O link é montado a partir de `App__PublicUrl`. Sem ela em produção, o envio falha
+fechado — de propósito, para não usar o `Host` da requisição (host header
+injection). Em `Development`, sem SMTP configurado, o link é **escrito no log**
+em vez de enviado, o que permite testar o fluxo inteiro sem provedor:
+
+```bash
+grep -A3 "Link de confirmação" <log-da-aplicação>
+```
+
+#### Exemplo com Brevo
+
+1. **Remetente** — *Senders, Domains & Dedicated IPs → Senders → Add a sender* e
+   confirme o e-mail. Para produção, autentique um **domínio próprio** (DKIM +
+   SPF no Brevo): enviar "de" `@gmail.com` ou `@protonmail.com` através de outro
+   relay não alinha SPF/DKIM e tende a cair em spam.
+2. **Credenciais** — *SMTP & API → SMTP*: copie o **login** (ex.:
+   `9xxxxx001@smtp-brevo.com`) e gere uma **SMTP key** (`xsmtpsib-…`). A **API
+   key não serve** para SMTP.
+3. **IP autorizado** — o Brevo bloqueia IPs não listados em *Authorized IPs*.
+   Libere o IP de saída; IP residencial muda com o tempo e o envio passa a
+   falhar com `525 Unauthorized IP address`.
+4. **Configuração**:
+
+```env
+SMTP_HOST=smtp-relay.brevo.com
+SMTP_PORT=587
+SMTP_USER=SEU_SMTP_LOGIN
+SMTP_PASSWORD=SUA_SMTP_KEY
+SMTP_FROM="Vélion OS <nao-responda@seudominio.com>"
+APP_PUBLIC_URL=https://seudominio.com
+```
+
+| Sintoma no log | Causa |
+|---|---|
+| `525 Unauthorized IP address` | IP de saída fora da lista autorizada do Brevo |
+| `535 Authentication failed` | API key no lugar da SMTP key, ou login incorreto |
+| `550 sender not verified` | `Smtp__From` não é um remetente verificado |
+| timeout ou erro de TLS | porta 465 (TLS implícito); o cliente do app usa STARTTLS na 587 |
+
+`Smtp__From` aceita nome de exibição (`Vélion OS <...>`). A falha de envio nunca
+derruba o cadastro: a conta é criada e a tela avisa que o e-mail não saiu.
+
 ## Testes e cobertura
 
 ```bash
