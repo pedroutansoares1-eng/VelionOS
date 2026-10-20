@@ -20,6 +20,7 @@ papel, trilha de auditoria de valores e foco em operação real.
 - [Segurança](#segurança)
 - [Limitações conhecidas](#limitações-conhecidas)
 - [Deploy](#deploy)
+- [Contato](#contato)
 
 ## O que o sistema faz
 
@@ -219,3 +220,9 @@ Resumo:
 3. Confira `/health` (200 = banco acessível) e os logs de migração.
 4. Teste login, cadastro de cliente e um pedido; reinicie e confirme que os
    dados persistem.
+
+## Contato
+
+Licenciamento, suporte e segurança: **VelionOS@protonmail.com**.
+
+Para vulnerabilidades, ver [SECURITY.md](SECURITY.md) — não abra issue pública.
