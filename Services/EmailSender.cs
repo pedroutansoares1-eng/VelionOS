@@ -25,7 +25,7 @@ namespace GestPro.Services
         public Task SendConfirmationAsync(string recipient, string confirmationLink, CancellationToken cancellationToken = default)
             => SendAsync(
                 recipient,
-                "Confirme seu e-mail - GestPro",
+                "Confirme seu e-mail - Vélion OS",
                 $"Olá!\n\nConfirme seu e-mail acessando:\n{confirmationLink}\n\nO link expira em 24 horas.",
                 "Link de confirmação",
                 cancellationToken);
@@ -33,7 +33,7 @@ namespace GestPro.Services
         public Task SendPasswordResetAsync(string recipient, string resetLink, CancellationToken cancellationToken = default)
             => SendAsync(
                 recipient,
-                "Recuperação de senha - GestPro",
+                "Recuperação de senha - Vélion OS",
                 $"Olá!\n\nRedefina sua senha acessando:\n{resetLink}\n\nO link expira em 2 horas e só pode ser usado uma vez.\n" +
                 "Se você não solicitou esta alteração, ignore este e-mail — sua senha permanece inalterada.",
                 "Link de recuperação",

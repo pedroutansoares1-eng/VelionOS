@@ -1,8 +1,14 @@
-bin/
-obj/
+# Contexto de build enxuto: o Dockerfile restaura e publica só o GestPro.csproj.
+**/bin
+**/obj
+**/TestResults
+GestPro.Tests
+.git
+.github
+docs
 *.db
 *.db-shm
 *.db-wal
-.git
 .env
 appsettings.Production.json
+vulnerabilidades.txt

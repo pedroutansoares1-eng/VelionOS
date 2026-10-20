@@ -1,0 +1,221 @@
+# Vélion OS
+
+Sistema de gestão comercial em ASP.NET Core MVC: clientes, pedidos, financeiro,
+notas fiscais e relatórios em uma instância só — com controle de acesso por
+papel, trilha de auditoria de valores e foco em operação real.
+
+> **Licença proprietária.** Todos os direitos reservados — ver [LICENSE](LICENSE).
+> O acesso ao repositório não concede direito de uso, cópia ou distribuição.
+
+## Sumário
+
+- [O que o sistema faz](#o-que-o-sistema-faz)
+- [Capturas](#capturas)
+- [Stack](#stack)
+- [Rodar localmente](#rodar-localmente)
+- [Rodar com Docker Compose](#rodar-com-docker-compose)
+- [Configuração](#configuração)
+- [Testes e cobertura](#testes-e-cobertura)
+- [Arquitetura](#arquitetura)
+- [Segurança](#segurança)
+- [Limitações conhecidas](#limitações-conhecidas)
+- [Deploy](#deploy)
+
+## O que o sistema faz
+
+| Módulo | O que resolve |
+|---|---|
+| **Painel** | Indicadores do período (faturamento, pedidos abertos, recebido, a receber), gráficos de status e de fluxo de caixa, pedidos recentes e alertas de cobrança. |
+| **Clientes** | Cadastro de pessoa física e jurídica com validação real de CPF/CNPJ, consulta opcional de CNPJ na base pública (receitaws), histórico de pedidos e saldo devedor. |
+| **Pedidos** | Itens com quantidade e preço, cálculo de total com teto de valor, seis status (Pendente, Em produção, Pronto, Concluído, Entregue, Cancelado), pagamentos parciais e saldo. |
+| **Financeiro** | Lançamentos de entrada/saída, registro de pagamento por pedido, fluxo de caixa e lista de devedores com aging. |
+| **Notas fiscais** | Emissão para pedido concluído (numeração e série com retry sob concorrência), cancelamento e DANFE em PDF. |
+| **Relatórios** | Exportação de pedidos e financeiro em Excel; pedidos, devedores e nota fiscal em PDF. |
+| **Usuários** | Dois papéis (Admin e Vendedor), cadastro com confirmação de e-mail, bloqueio por tentativas, redefinição de senha e troca de senha. |
+| **Conta** | Registro com confirmação por e-mail, login por usuário, sessão com expiração configurável e "lembrar de mim". |
+
+## Capturas
+
+| Painel | Pedidos |
+|---|---|
+| ![Painel](docs/screenshots/painel.png) | ![Pedidos](docs/screenshots/pedidos.png) |
+
+| Clientes | Financeiro |
+|---|---|
+| ![Clientes](docs/screenshots/clientes.png) | ![Financeiro](docs/screenshots/financeiro.png) |
+
+| Login | Página inicial |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![Página inicial](docs/screenshots/home.png) |
+
+## Stack
+
+- **.NET 10 / ASP.NET Core MVC** (Razor, sem SPA)
+- **EF Core 10** com **SQLite** (desenvolvimento) e **PostgreSQL** (produção)
+- **Bootstrap 5**, **Chart.js**, **Font Awesome** e **IMask** servidos localmente
+- **BCrypt.Net-Next** para senha, **ClosedXML** para Excel, **QuestPDF** para PDF
+- **xUnit** + `Microsoft.AspNetCore.Mvc.Testing` (testes de integração em SQLite)
+- **CSP com nonce**, antiforgery global, rate limiting por IP e health check
+
+## Rodar localmente
+
+Requisitos: [.NET SDK 10](https://dotnet.microsoft.com/download) (o projeto usa
+`net10.0`) e, opcionalmente, Docker para o Postgres.
+
+```bash
+git clone <url-do-repositório>
+cd Sitte-de-negocios
+
+export GESTPRO_ADMIN_PASSWORD='uma-senha-forte'
+export GESTPRO_VENDEDOR_PASSWORD='outra-senha-forte'
+dotnet run
+```
+
+Abra `http://localhost:5255` (perfil `http` do `launchSettings.json`) e entre com
+`admin` ou `vendedor` e a senha que você definiu.
+
+Observações:
+
+- Em `Development` o banco é um **SQLite local** (`gestpro.db`) criado no primeiro
+  start, com migrações aplicadas automaticamente e **dados de demonstração**
+  (clientes, pedidos e lançamentos fictícios).
+- As duas variáveis de senha são **obrigatórias no primeiro start**: é com elas
+  que o seed cria os dois usuários iniciais.
+- Para começar sem dados de demonstração, rode com
+  `ASPNETCORE_ENVIRONMENT=Production` e um `ConnectionStrings__Default` (ou
+  `DATABASE_URL`) apontando para o banco — o seed cria só os usuários.
+
+### Contas iniciais
+
+| Usuário | Papel | E-mail |
+|---|---|---|
+| `admin` | Admin | `admin@gestpro.com` |
+| `vendedor` | Vendedor | `vendedor@gestpro.com` |
+
+Os e-mails são apenas o valor inicial (o login é por **usuário**); podem ser
+trocados em **Usuários**.
+
+## Rodar com Docker Compose
+
+Sobe o app e um PostgreSQL 17 com volume persistente:
+
+```bash
+cp .env.example .env
+# edite .env: POSTGRES_PASSWORD, GESTPRO_ADMIN_PASSWORD, GESTPRO_VENDEDOR_PASSWORD
+docker compose up --build -d
+curl -fsS http://localhost:8080/health
+```
+
+- O app aplica as migrações no startup e cria os usuários iniciais na primeira
+  execução.
+- `GESTPRO_SEED_DEMO=true` no `.env` inclui a base fictícia de demonstração.
+- `docker compose logs -f app` acompanha o log; `docker compose down` preserva o
+  volume e `down -v` apaga os dados.
+- A imagem de produção é publicada em
+  `ghcr.io/<owner>/gestpro:latest` (e `:sha-<commit>` para rollback) pelo
+  workflow de deploy.
+
+## Configuração
+
+Variáveis lidas pelo app (todas por ambiente — nada de segredo em arquivo):
+
+| Variável | Obrigatória | Para que serve |
+|---|---|---|
+| `ConnectionStrings__Default` ou `DATABASE_URL` | produção | Connection string. Com `Host=...` usa PostgreSQL; vazia em desenvolvimento cai no SQLite `gestpro.db`. |
+| `GESTPRO_ADMIN_PASSWORD` | 1º start | Senha do usuário `admin` criado pelo seed. |
+| `GESTPRO_VENDEDOR_PASSWORD` | 1º start | Senha do usuário `vendedor` criado pelo seed. |
+| `App__PublicUrl` | produção | Host público dos links de e-mail. Sem ele, os links **não são gerados** (falha fechada contra host header injection). |
+| `GESTPRO_SEED_DEMO` | não | `true` inclui clientes/pedidos fictícios fora de Development. |
+| `GESTPRO_SESSION_HOURS` | não | Expiração da sessão em horas (padrão 8; aceita 1–720). |
+| `GESTPRO_DATAPROTECTION_CERT_PATH` e `GESTPRO_DATAPROTECTION_CERT_PASSWORD` | recomendada | Certificado `.pfx` que criptografa as chaves de sessão em repouso no banco. |
+| `Smtp__Host`, `Smtp__Port`, `Smtp__User`, `Smtp__Password`, `Smtp__From` | não | Envio de confirmação e recuperação de senha. Sem SMTP o cadastro conclui e avisa que o e-mail não saiu. |
+
+## Testes e cobertura
+
+```bash
+dotnet build
+
+dotnet test GestPro.Tests/GestPro.Tests.csproj
+
+dotnet test GestPro.Tests/GestPro.Tests.csproj \
+  --collect:"XPlat Code Coverage" --settings coverlet.runsettings
+python3 scripts/coverage_gate.py
+```
+
+- A suíte é de **integração de ponta a ponta** (HTTP + banco), com dublês apenas
+  para SMTP e consulta de CNPJ.
+- O piso de cobertura é **ratchet**: `scripts/coverage_gate.py` compara o total
+  com o piso versionado (hoje 84% de linhas) e falha se regredir.
+- O CI (`.github/workflows/ci.yml`) roda build, testes, cobertura, checagem de
+  pacotes vulneráveis e `dotnet ef migrations has-pending-model-changes`.
+
+## Arquitetura
+
+```
+Controllers/    fluxo HTTP (MVC), autorização por papel, antiforgery
+Models/         entidades e o catálogo de status do pedido (OrderStatus)
+ViewModels/     contratos das telas + DataAnnotations
+Validation/     regras e mensagens compartilhadas (ValidationRules, atributos)
+Services/       e-mail, CNPJ, notas fiscais, consultas de devedores, health
+Data/           DbContext, migrações (PostgreSQL), seed e normalização
+Views/          Razor, com Bootstrap/Chart.js servidos localmente
+GestPro.Tests/  testes de integração, dublês e teste do gate de cobertura
+scripts/        gate de cobertura e gerador do favicon
+```
+
+Decisões que sustentam o resto:
+
+- **Catálogo único de status** (`Models/OrderStatus.cs`): controllers, views,
+  validação e gráficos saem da mesma lista. Não existe string de status solta.
+- **Regras de validação em um lugar** (`Validation/ValidationRules.cs`): limites,
+  mensagens e atributos compartilhados; mensagens com número têm teste de
+  coerência contra a constante real.
+- **Escrita sempre validada no servidor**: os formulários não dependem de
+  validação de cliente para aceitar ou recusar dados.
+- **Sem CDN em produção**: CSS/JS locais e CSP com nonce por requisição, o que
+  também permite `report-uri` para auditar violações.
+- **Migrações no startup com retry**: vários pods podem subir juntos; a corrida
+  é tratada como normal, não como falha de boot.
+
+## Segurança
+
+- Senhas com **BCrypt**; tokens de confirmação e redefinição guardados apenas
+  como **hash**, com validade e uso único.
+- **Antiforgery global** em métodos não idempotentes, **rate limiting** por IP e
+  **lockout** por tentativas de login.
+- **CSP** restritiva com nonce + endpoint de relatório; headers
+  `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+  `Permissions-Policy` e COOP/CORP.
+- **Chaves de proteção de dados** no banco (opcionalmente cifradas por
+  certificado) e sessão invalidada por `SecurityStamp` ao trocar senha.
+- **Links de e-mail** só com host fixo (`App__PublicUrl`), nunca com o `Host` da
+  requisição — evita roubo de token por host header injection.
+- Detalhes, versões suportadas e como reportar: [SECURITY.md](SECURITY.md).
+
+## Limitações conhecidas
+
+- **Uma empresa por instância** (single-tenant): não há `TenantId` nem
+  isolamento multiempresa.
+- A **nota fiscal** é o registro interno (numeração, série, DANFE em PDF); não há
+  transmissão para SEFAZ nem assinatura digital.
+- **SQLite** serve para desenvolvimento e uso individual; concorrência de escrita
+  e backup pedem PostgreSQL.
+- Pedidos com status **fora do catálogo** (gravados antes da fase 19) não são
+  migrados: o painel os ignora e a edição passa a exigir um status válido.
+- O piso de cobertura é de **linhas**; cobertura de ramos é acompanhada, mas não
+  bloqueia o merge.
+
+## Deploy
+
+Passo a passo de produção (Neon/PostgreSQL, provedor com Docker, backup e
+verificação pós-deploy): [DEPLOY.md](DEPLOY.md).
+
+Resumo:
+
+1. Configure `DATABASE_URL`, `App__PublicUrl`, as senhas do seed e, se houver,
+   SMTP no painel do provedor.
+2. Publique a imagem (`main` publica `ghcr.io/<owner>/gestpro:latest`) ou use
+   `docker compose up -d`.
+3. Confira `/health` (200 = banco acessível) e os logs de migração.
+4. Teste login, cadastro de cliente e um pedido; reinicie e confirme que os
+   dados persistem.

@@ -1,4 +1,9 @@
-# Deploy do GestPro com Neon
+# Deploy do Vélion OS com Neon
+
+Este guia cobre o deploy em provedor de hospedagem com Docker + PostgreSQL
+gerenciado (Neon). Para subir tudo em um host único com `docker compose`
+(app + Postgres + volume), o caminho curto está no
+[README](README.md#rodar-com-docker-compose).
 
 ## Pré-requisitos
 

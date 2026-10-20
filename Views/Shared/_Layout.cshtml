@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - GestPro | Gestão Comercial</title>
+    <title>@ViewData["Title"] - Vélion OS | Gestão Comercial</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
 
     <!-- Fontes do tema Sovereign Slate: Hanken Grotesk (títulos/labels) + Source Sans 3 (corpo) -->
@@ -28,7 +28,7 @@
             <div class="bg-primary text-white rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
                 <i class="fa-solid fa-chart-line fs-6"></i>
             </div>
-            <span class="fw-bold fs-5 text-main letter-spacing-tight">Gest<span class="text-primary">Pro</span></span>
+            <span class="fw-bold fs-5 text-main letter-spacing-tight">Vélion<span class="text-primary">OS</span></span>
         </a>
 
         <!-- Global Search Bar -->
@@ -225,10 +225,10 @@
                 } else {
                     themeIcon.className = "fa-solid fa-moon text-secondary";
                 }
-                localStorage.setItem("gestpro_theme", theme);
+                localStorage.setItem("velionos_theme", theme);
             }
 
-            const savedTheme = localStorage.getItem("gestpro_theme") || "light";
+            const savedTheme = localStorage.getItem("velionos_theme") || "light";
             applyTheme(savedTheme);
 
             themeToggleBtn.addEventListener("click", function () {
