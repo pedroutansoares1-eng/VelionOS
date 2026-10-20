@@ -149,8 +149,11 @@ static bool UsesPostgres(string? connectionString) =>
 
 // Leitura "de boot": neste ponto só os provedores já registrados (variáveis de
 // ambiente e args) estão disponíveis. É o suficiente para o fail-fast abaixo.
-var bootConnectionString = builder.Configuration.GetConnectionString("Default")
+var bootConnectionStringBruto = builder.Configuration.GetConnectionString("Default")
     ?? Environment.GetEnvironmentVariable("DATABASE_URL");
+// Neon/Render/Heroku entregam DATABASE_URL como postgresql://...; o Npgsql só
+// aceita chave=valor. A conversão acontece antes de qualquer uso.
+var bootConnectionString = ConexaoPostgres.Normalizar(bootConnectionStringBruto);
 
 // Sem nenhuma connection string em produção o app cairia num arquivo SQLite
 // local/efêmero, gravaria tudo nele e o /health ainda responderia "healthy" —
@@ -170,8 +173,9 @@ builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
     // ("gestpro.db" no diretório de trabalho), compartilhando estado entre
     // execuções em vez de usar o banco isolado.
     var configuration = serviceProvider.GetRequiredService<IConfiguration>();
-    var connectionString = configuration.GetConnectionString("Default")
-        ?? Environment.GetEnvironmentVariable("DATABASE_URL");
+    var connectionString = ConexaoPostgres.Normalizar(
+        configuration.GetConnectionString("Default")
+        ?? Environment.GetEnvironmentVariable("DATABASE_URL"));
 
     if (UsesPostgres(connectionString))
     {
@@ -247,6 +251,12 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 var app = builder.Build();
+
+if (ConexaoPostgres.EhUri(bootConnectionStringBruto))
+{
+    app.Logger.LogInformation(
+        "DATABASE_URL veio em formato URI (postgres://) e foi convertida para chave=valor do Npgsql.");
+}
 
 app.Logger.LogInformation("Banco de dados configurado: {Provider}",
     UsesPostgres(app.Configuration.GetConnectionString("Default")

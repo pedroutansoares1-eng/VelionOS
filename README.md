@@ -122,7 +122,7 @@ Variáveis lidas pelo app (todas por ambiente — nada de segredo em arquivo):
 
 | Variável | Obrigatória | Para que serve |
 |---|---|---|
-| `ConnectionStrings__Default` ou `DATABASE_URL` | produção | Connection string. Com `Host=...` usa PostgreSQL; vazia em desenvolvimento cai no SQLite `gestpro.db`. |
+| `ConnectionStrings__Default` ou `DATABASE_URL` | produção | Connection string. Aceita o formato URI (`postgresql://…`), convertido automaticamente, ou `Host=…;SSL Mode=Require`. Com `Host=...` usa PostgreSQL; vazia em desenvolvimento cai no SQLite `gestpro.db`. |
 | `GESTPRO_ADMIN_PASSWORD` | 1º start | Senha do usuário `admin` criado pelo seed. |
 | `GESTPRO_VENDEDOR_PASSWORD` | 1º start | Senha do usuário `vendedor` criado pelo seed. |
 | `App__PublicUrl` | produção | Host público dos links de e-mail. Sem ele, os links **não são gerados** (falha fechada contra host header injection). |
