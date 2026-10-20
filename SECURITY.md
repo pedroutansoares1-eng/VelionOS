@@ -1,5 +1,11 @@
 # Segurança de Dependências
 
+## Como reportar um problema de segurança
+
+Não abra issue pública para vulnerabilidades. Envie a descrição, o passo a passo
+de reprodução e o impacto esperado para **VelionOS@protonmail.com**. A triagem e
+a resposta são feitas por esse canal.
+
 ## Auditoria de Dependências
 
 Execute mensalmente, e também antes de releases, os comandos abaixo:
