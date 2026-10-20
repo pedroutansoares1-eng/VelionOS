@@ -76,7 +76,10 @@ namespace GestPro.Controllers
                 && user != null;
             if (validPassword && !user!.EmailConfirmado)
             {
-                ModelState.AddModelError(string.Empty, "Confirme seu email antes de entrar. Reenvie o link se necessário.");
+                // O texto depende do modo de cadastro: com confirmação por e-mail o
+                // usuário tem o que fazer (reenviar o link); com aprovação do admin,
+                // quem libera é outra pessoa.
+                ModelState.AddModelError(string.Empty, PoliticaDeCadastro.MensagemDePendencia(ModoDeCadastroAtual()));
                 return View(model);
             }
             if (!validPassword)
@@ -162,6 +165,7 @@ namespace GestPro.Controllers
                 return View(model);
             }
 
+            var modo = ModoDeCadastroAtual();
             var user = new User
             {
                 Username = CreateUsername(email),
@@ -169,7 +173,9 @@ namespace GestPro.Controllers
                 FullName = model.FullName.Trim(),
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
                 Role = "Vendedor",
-                EmailConfirmado = false
+                // Só o modo Aberto libera o acesso na hora. Nos demais a conta nasce
+                // pendente — link por e-mail ou aprovação de um administrador.
+                EmailConfirmado = modo == ModoDeCadastro.Aberto
             };
             var usernameKey = Normalization.Key(user.Username);
             while (await _context.Users.AnyAsync(u => u.UsernameNormalized == usernameKey))
@@ -191,10 +197,22 @@ namespace GestPro.Controllers
                 ModelState.AddModelError(nameof(model.Email), "Este e-mail já está cadastrado.");
                 return View(model);
             }
+            // O nome de usuário é gerado a partir do e-mail e não aparece em nenhum
+            // e-mail: sem esta mensagem, quem se cadastra não tem como entrar nem
+            // depois de confirmar a conta.
+            if (modo != ModoDeCadastro.ConfirmacaoEmail)
+            {
+                TempData["SuccessMessage"] = modo == ModoDeCadastro.AprovacaoAdmin
+                    ? $"Cadastro realizado. Seu usuário é '{user.Username}'. "
+                      + "Aguarde a aprovação de um administrador para entrar."
+                    : $"Cadastro realizado. Seu usuário é '{user.Username}'. Você já pode entrar.";
+                return RedirectToAction(nameof(Login));
+            }
+
             var confirmacaoEnviada = await SendConfirmationAsync(user);
             TempData["SuccessMessage"] = confirmacaoEnviada
-                ? "Cadastro realizado. Verifique seu e-mail para confirmar a conta."
-                : "Cadastro realizado, mas o e-mail de confirmação não pôde ser enviado agora. "
+                ? $"Cadastro realizado. Seu usuário é '{user.Username}'. Verifique seu e-mail para confirmar a conta."
+                : $"Cadastro realizado. Seu usuário é '{user.Username}', mas o e-mail de confirmação não pôde ser enviado agora. "
                   + "Use a opção \"Reenviar confirmação\" na tela de acesso para receber o link.";
             return RedirectToAction(nameof(Login));
         }
@@ -217,6 +235,14 @@ namespace GestPro.Controllers
         public async Task<IActionResult> ResendConfirmation(ResendConfirmationViewModel model)
         {
             if (!ModelState.IsValid) return View("Login", new LoginViewModel());
+
+            // Fora do modo de confirmação por e-mail não existe link a reenviar: a
+            // resposta é a mesma (não revela se o e-mail existe), mas nada é enviado.
+            if (ModoDeCadastroAtual() != ModoDeCadastro.ConfirmacaoEmail)
+            {
+                TempData["SuccessMessage"] = "Se o e-mail estiver cadastrado e pendente, um novo link será enviado.";
+                return RedirectToAction(nameof(Login));
+            }
             var emailKey = Normalization.Key(model.Email);
             var user = await _context.Users.SingleOrDefaultAsync(u => u.EmailNormalized == emailKey);
             if (user != null && !user.EmailConfirmado)
@@ -261,6 +287,9 @@ namespace GestPro.Controllers
         }
 
         private static string HashToken(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+        /// <summary>Modo de cadastro configurado (padrão: confirmação por e-mail).</summary>
+        private ModoDeCadastro ModoDeCadastroAtual() => PoliticaDeCadastro.Ler(_configuration);
 
         /// <summary>
         /// Monta o link absoluto usado nos e-mails. Se App:PublicUrl estiver

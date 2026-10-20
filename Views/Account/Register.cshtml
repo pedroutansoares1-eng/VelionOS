@@ -1,4 +1,6 @@
 @model GestPro.ViewModels.RegisterViewModel
+@using GestPro.Services
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     Layout = null;
 }
@@ -53,6 +55,24 @@
 
                 <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3"><i class="fa-solid fa-user-plus me-2"></i>Cadastrar</button>
             </form>
+
+            @{
+                var modoDeCadastro = PoliticaDeCadastro.Ler(Configuration);
+            }
+            <p class="text-muted small text-center mt-2 mb-0">
+                @if (modoDeCadastro == ModoDeCadastro.ConfirmacaoEmail)
+                {
+                    <text>Você receberá um e-mail para confirmar a conta antes de entrar.</text>
+                }
+                else if (modoDeCadastro == ModoDeCadastro.AprovacaoAdmin)
+                {
+                    <text>Seu acesso será liberado por um administrador após o cadastro.</text>
+                }
+                else
+                {
+                    <text>Seu acesso é liberado assim que o cadastro é concluído.</text>
+                }
+            </p>
 
             <div class="text-center mt-3"><a asp-action="Login" class="small">Já tenho uma conta</a></div>
         </div>

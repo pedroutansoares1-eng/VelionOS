@@ -258,6 +258,10 @@ if (ConexaoPostgres.EhUri(bootConnectionStringBruto))
         "DATABASE_URL veio em formato URI (postgres://) e foi convertida para chave=valor do Npgsql.");
 }
 
+// Registrado no boot: em produção, "por que o cadastro não entra?" tem resposta
+// no log, e não numa investigação de código.
+app.Logger.LogInformation("Modo de cadastro: {Modo}", PoliticaDeCadastro.Ler(app.Configuration));
+
 app.Logger.LogInformation("Banco de dados configurado: {Provider}",
     UsesPostgres(app.Configuration.GetConnectionString("Default")
         ?? Environment.GetEnvironmentVariable("DATABASE_URL")) ? "PostgreSQL" : "SQLite");

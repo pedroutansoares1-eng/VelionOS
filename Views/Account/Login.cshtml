@@ -1,5 +1,7 @@
 @model GestPro.ViewModels.LoginViewModel
-@{ Layout = null; }
+@using GestPro.Services
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{ Layout = null; var modoDeCadastro = PoliticaDeCadastro.Ler(Configuration); }
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -26,11 +28,16 @@
                 <div class="d-flex justify-content-between align-items-center mb-3"><div class="form-check"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label small">Lembrar de mim</label></div><a href="@Url.Action("ForgotPassword", "Account")" class="small text-decoration-none">Esqueceu a senha?</a></div>
                 <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3"><i class="fa-solid fa-right-to-bracket me-2"></i>Entrar no Sistema</button>
             </form>
-            <form asp-action="ResendConfirmation" method="post" class="mt-3">
-                @Html.AntiForgeryToken()
-                <input name="Email" type="email" class="form-control form-control-sm mb-2" placeholder="E-mail para reenviar confirmação" required />
-                <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Reenviar email de confirmação</button>
-            </form>
+            @* Só faz sentido no modo de confirmação por e-mail: nos outros o acesso
+               é liberado por aprovação do administrador, sem link para reenviar. *@
+            @if (modoDeCadastro == ModoDeCadastro.ConfirmacaoEmail)
+            {
+                <form asp-action="ResendConfirmation" method="post" class="mt-3">
+                    @Html.AntiForgeryToken()
+                    <input name="Email" type="email" class="form-control form-control-sm mb-2" placeholder="E-mail para reenviar confirmação" required />
+                    <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Reenviar email de confirmação</button>
+                </form>
+            }
             <div class="text-center mt-3"><a asp-action="Register" class="small">Criar uma conta</a></div>
         </div>
     </div>

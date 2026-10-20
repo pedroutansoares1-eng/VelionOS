@@ -35,7 +35,8 @@ namespace GestPro.Controllers
                     Email = u.Email,
                     Role = u.Role,
                     CreatedAt = u.CreatedAt,
-                    OrdersCount = u.Orders.Count
+                    OrdersCount = u.Orders.Count,
+                    EmailConfirmado = u.EmailConfirmado
                 })
                 .ToListAsync();
 
@@ -198,6 +199,46 @@ namespace GestPro.Controllers
                 id, int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value), !string.IsNullOrWhiteSpace(newPassword));
 
             TempData["SuccessMessage"] = "Usuário atualizado com sucesso!";
+            return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>
+        /// Libera o acesso de uma conta pendente sem depender de e-mail.
+        /// </summary>
+        /// <remarks>
+        /// É o outro lado do modo <see cref="Services.ModoDeCadastro.AprovacaoAdmin"/>:
+        /// o cadastro público cria a conta pendente e o administrador libera aqui.
+        /// Serve também para contas antigas presas em "confirme seu email" — o
+        /// estado é o mesmo campo (<c>EmailConfirmado</c>), então não há migração.
+        /// </remarks>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Aprovar(int id)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return NotFound();
+
+            if (user.EmailConfirmado)
+            {
+                TempData["ErrorMessage"] = $"O acesso de '{user.Username}' já está liberado.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            user.EmailConfirmado = true;
+
+            // Tokens de confirmação pendentes deixam de valer: o acesso foi liberado
+            // pelo admin e um link antigo não pode "confirmar" de novo.
+            var tokens = await _context.EmailConfirmationTokens
+                .Where(t => t.UserId == id && t.UsedAt == null)
+                .ToListAsync();
+            foreach (var token in tokens) token.UsedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Acesso de {Username} (ID {UserId}) liberado pelo admin {AdminId}",
+                user.Username, user.Id, int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value));
+
+            TempData["SuccessMessage"] = $"Acesso de '{user.Username}' liberado.";
             return RedirectToAction(nameof(Index));
         }
 

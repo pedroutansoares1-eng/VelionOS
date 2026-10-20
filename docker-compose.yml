@@ -43,6 +43,9 @@ services:
       App__PublicUrl: "${APP_PUBLIC_URL:-http://localhost:8080}"
       # Base de demonstração (clientes/pedidos fictícios). Só para avaliação.
       GESTPRO_SEED_DEMO: "${GESTPRO_SEED_DEMO:-false}"
+      # Como o cadastro público libera acesso: confirmacaoemail (padrão),
+      # aprovacaoadmin (admin libera em Usuários) ou aberto.
+      Cadastro__Modo: "${CADASTRO_MODO:-confirmacaoemail}"
       # SMTP é opcional: sem ele o cadastro conclui e avisa que o e-mail não saiu.
       Smtp__Host: "${SMTP_HOST:-}"
       Smtp__Port: "${SMTP_PORT:-}"
