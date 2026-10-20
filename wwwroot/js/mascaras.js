@@ -92,5 +92,5 @@
       });
     }));
   });
-  window.GestProMasks = { initialize };
+  window.VelionMasks = { initialize };
 })();

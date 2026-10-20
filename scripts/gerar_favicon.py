@@ -1,4 +1,4 @@
-"""Gera wwwroot/favicon.ico com o "G" da marca em 32x32 e 16x16.
+"""Gera wwwroot/favicon.ico com o "V" da marca em 32x32 e 16x16.
 
 Sem PIL no ambiente: o ICO é montado byte a byte (ICONDIR + um BITMAPINFOHEADER
 por imagem + pixels BGRA + máscara AND), que é exatamente o formato lido pelos
@@ -14,15 +14,15 @@ import pathlib
 TEAL = (0x2A, 0x9D, 0x8F)
 NAVY = (0x12, 0x3C, 0x69)
 
-# "G" em grade 7x7, escalado para caber na imagem.
+# "V" em grade 7x7, escalado para caber na imagem.
 GLIFO = [
-    "0111110",
-    "1000001",
-    "1000000",
-    "1000111",
     "1000001",
     "1000001",
-    "0111110",
+    "1000001",
+    "0100010",
+    "0100010",
+    "0010100",
+    "0001000",
 ]
 
 

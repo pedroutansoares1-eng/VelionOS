@@ -1,0 +1,64 @@
+# Vélion OS — execução local/produção em um host único.
+#
+#   cp .env.example .env      # preencha as três senhas obrigatórias
+#   docker compose up --build -d
+#   curl -fsS http://localhost:8080/health
+#
+# O app aplica as migrações no startup e semeia os usuários iniciais na primeira
+# execução (as senhas vêm das variáveis GESTPRO_*). O banco fica no volume "db":
+# `docker compose down` preserva os dados; `down -v` apaga.
+
+name: velion-os
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: velion
+      POSTGRES_USER: velion
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U velion -d velion"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      DATABASE_URL: "Host=db;Database=velion;Username=velion;Password=${POSTGRES_PASSWORD};SSL Mode=Disable"
+      GESTPRO_ADMIN_PASSWORD: "${GESTPRO_ADMIN_PASSWORD:?defina GESTPRO_ADMIN_PASSWORD no .env}"
+      GESTPRO_VENDEDOR_PASSWORD: "${GESTPRO_VENDEDOR_PASSWORD:?defina GESTPRO_VENDEDOR_PASSWORD no .env}"
+      # Host público usado nos links de e-mail. Sem ele o sistema sobe, mas não
+      # gera link de confirmação/recuperação (falha fechada contra host falso).
+      App__PublicUrl: "${APP_PUBLIC_URL:-http://localhost:8080}"
+      # Base de demonstração (clientes/pedidos fictícios). Só para avaliação.
+      GESTPRO_SEED_DEMO: "${GESTPRO_SEED_DEMO:-false}"
+      # SMTP é opcional: sem ele o cadastro conclui e avisa que o e-mail não saiu.
+      Smtp__Host: "${SMTP_HOST:-}"
+      Smtp__Port: "${SMTP_PORT:-}"
+      Smtp__User: "${SMTP_USER:-}"
+      Smtp__Password: "${SMTP_PASSWORD:-}"
+      Smtp__From: "${SMTP_FROM:-}"
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    healthcheck:
+      # A imagem runtime não traz curl nem wget; bash + /dev/tcp bastam para saber
+      # se o processo já aceita conexão. O readiness completo (com banco) é /health.
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 6
+
+volumes:
+  db:
