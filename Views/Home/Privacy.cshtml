@@ -1,6 +1,72 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Política de Privacidade";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+@* O template padrão do ASP.NET ("Use this page to detail your site's privacy
+   policy.") estava no rodapé da página inicial, em inglês. *@
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9">
+        <div class="card card-custom p-4 p-md-5">
+            <h1 class="h3 fw-bold text-dark mb-1">Política de Privacidade</h1>
+            <p class="text-muted small mb-4">Última atualização: outubro de 2026</p>
+
+            <p>
+                Esta página explica quais dados o GestPro trata, para que eles são usados e como você pode
+                exercer os seus direitos como titular, conforme a Lei Geral de Proteção de Dados (Lei
+                13.709/2018).
+            </p>
+
+            <h2 class="h5 fw-bold text-dark mt-4">Dados que o sistema trata</h2>
+            <ul class="text-muted">
+                <li><strong>Da sua conta:</strong> nome completo, e-mail, nome de usuário e o registro de quando a conta foi criada.</li>
+                <li><strong>De clientes cadastrados por você:</strong> nome ou razão social, CPF ou CNPJ, e-mail, telefone e endereço.</li>
+                <li><strong>Da operação comercial:</strong> pedidos, itens, valores, pagamentos, lançamentos financeiros e notas fiscais internas.</li>
+                <li><strong>Técnicos:</strong> registros de acesso com data, hora, endereço IP e o usuário autenticado, usados para segurança e auditoria.</li>
+            </ul>
+
+            <h2 class="h5 fw-bold text-dark mt-4">Para que os dados são usados</h2>
+            <ul class="text-muted">
+                <li>autenticar o acesso e manter a sua conta segura;</li>
+                <li>registrar e acompanhar pedidos, pagamentos e documentos fiscais internos;</li>
+                <li>gerar relatórios e indicadores do próprio negócio;</li>
+                <li>prevenir fraudes, investigar acessos indevidos e cumprir obrigações legais.</li>
+            </ul>
+
+            <h2 class="h5 fw-bold text-dark mt-4">Compartilhamento</h2>
+            <p class="text-muted">
+                Os dados ficam no ambiente em que o sistema está hospedado e não são vendidos nem usados para
+                publicidade. Há uma única consulta a serviço de terceiro: ao cadastrar um cliente com CNPJ, o
+                sistema pode consultar a base pública da <em>receitaws.com.br</em> para conferir a razão social
+                e a situação cadastral. A consulta envia apenas o número do documento.
+            </p>
+
+            <h2 class="h5 fw-bold text-dark mt-4">Segurança</h2>
+            <ul class="text-muted">
+                <li>as senhas são guardadas como hash (BCrypt) e nunca em texto legível;</li>
+                <li>o acesso é feito por sessão com cookie <code>HttpOnly</code>, em conexão HTTPS;</li>
+                <li>cada usuário vê apenas os pedidos e lançamentos que são dele; a visão de todos é restrita ao perfil administrador;</li>
+                <li>tentativas de acesso são limitadas por taxa e registradas para auditoria.</li>
+            </ul>
+
+            <h2 class="h5 fw-bold text-dark mt-4">Por quanto tempo</h2>
+            <p class="text-muted">
+                Os dados da conta e da operação são mantidos enquanto a conta existir. Registros exigidos por
+                obrigação legal ou fiscal podem ser mantidos pelo prazo previsto na legislação, mesmo após o
+                encerramento da conta.
+            </p>
+
+            <h2 class="h5 fw-bold text-dark mt-4">Seus direitos</h2>
+            <p class="text-muted">
+                Você pode pedir a confirmação do tratamento, o acesso, a correção, a portabilidade e a exclusão
+                dos seus dados, além de revogar consentimentos. Para exercer esses direitos, fale com o
+                administrador do sistema responsável pela sua conta.
+            </p>
+
+            <div class="border-top pt-3 mt-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Voltar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

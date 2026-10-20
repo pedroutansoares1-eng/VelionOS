@@ -1,4 +1,5 @@
 using GestPro.Data;
+using GestPro.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace GestPro.Services;
@@ -45,7 +46,7 @@ public static class DebtorQueries
         var orders =
             from c in context.Customers.AsNoTracking()
             from o in c.Orders
-            where o.Status != "Cancelado"
+            where o.Status != OrderStatus.Cancelado
             select new { Customer = c, Order = o };
 
         if (restrictToUserId is int userId)

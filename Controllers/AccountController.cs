@@ -191,8 +191,11 @@ namespace GestPro.Controllers
                 ModelState.AddModelError(nameof(model.Email), "Este e-mail já está cadastrado.");
                 return View(model);
             }
-            await SendConfirmationAsync(user);
-            TempData["SuccessMessage"] = "Cadastro realizado. Verifique seu e-mail para confirmar a conta.";
+            var confirmacaoEnviada = await SendConfirmationAsync(user);
+            TempData["SuccessMessage"] = confirmacaoEnviada
+                ? "Cadastro realizado. Verifique seu e-mail para confirmar a conta."
+                : "Cadastro realizado, mas o e-mail de confirmação não pôde ser enviado agora. "
+                  + "Use a opção \"Reenviar confirmação\" na tela de acesso para receber o link.";
             return RedirectToAction(nameof(Login));
         }
 
@@ -225,15 +228,36 @@ namespace GestPro.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        private async Task SendConfirmationAsync(User user)
+        /// <summary>
+        /// Cria o token de confirmação e tenta enviar o e-mail.
+        /// </summary>
+        /// <returns><c>true</c> quando o e-mail saiu; <c>false</c> quando não havia link confiável ou o envio falhou.</returns>
+        /// <remarks>
+        /// A falha de envio não pode derrubar quem chamou: no cadastro o usuário já
+        /// está gravado, e um 500 aqui deixava a pessoa com a conta criada e a tela
+        /// de erro — tentar de novo só diria que o e-mail já existe. O fluxo de
+        /// recuperação de senha já tratava a falha; este é o mesmo tratamento, para
+        /// as duas trilhas do mesmo envio.
+        /// </remarks>
+        private async Task<bool> SendConfirmationAsync(User user)
         {
             var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
             _context.EmailConfirmationTokens.Add(new EmailConfirmationToken { UserId = user.Id, TokenHash = HashToken(token), ExpiresAt = DateTime.UtcNow.AddHours(24) });
             await _context.SaveChangesAsync();
             var link = TryBuildAbsoluteLink(nameof(ConfirmEmail), new { userId = user.Id, token });
             // Sem link confiável não há o que enviar: falha fechada, já registrada.
-            if (link == null) return;
-            await _emailSender.SendConfirmationAsync(user.Email, link);
+            if (link == null) return false;
+
+            try
+            {
+                await _emailSender.SendConfirmationAsync(user.Email, link);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Falha ao enviar e-mail de confirmação para {Email}", user.Email);
+                return false;
+            }
         }
 
         private static string HashToken(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));

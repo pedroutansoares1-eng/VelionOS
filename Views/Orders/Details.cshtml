@@ -3,12 +3,12 @@
     ViewData["Title"] = $"Pedido - {Model.OrderNumber}";
     var badgeClass = Model.Status switch
     {
-        "Pendente" => "bg-warning text-dark",
-        "Em produção" => "bg-info text-white",
-        "Pronto" => "bg-primary",
-        "Concluído" => "bg-success",
-        "Entregue" => "bg-success",
-        "Cancelado" => "bg-danger",
+        OrderStatus.Pendente => "bg-warning text-dark",
+        OrderStatus.EmProducao => "bg-info text-white",
+        OrderStatus.Pronto => "bg-primary",
+        OrderStatus.Concluido => "bg-success",
+        OrderStatus.Entregue => "bg-success",
+        OrderStatus.Cancelado => "bg-danger",
         _ => "bg-secondary"
     };
 }
@@ -23,7 +23,7 @@
     </div>
     <div class="d-flex gap-2">
         <a href="@Url.Action("ExportOrderPdf", "Reports", new { id = Model.Id })" class="btn btn-outline-danger shadow-sm"><i class="fa-solid fa-file-pdf me-2"></i>Imprimir / PDF</a>
-        @if (Model.Status == "Concluído" && Model.NotaFiscal == null)
+        @if (Model.Status == OrderStatus.Concluido && Model.NotaFiscal == null)
         {
             <form asp-controller="NotasFiscais" asp-action="Emitir" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="pedidoId" value="@Model.Id" /><button class="btn btn-success shadow-sm"><i class="fa-solid fa-file-invoice me-2"></i>Emitir NF</button></form>
         }
@@ -110,12 +110,10 @@
                 <input type="hidden" name="id" value="@Model.Id" />
                 <div class="input-group">
                     <select name="status" class="form-select">
-                        <option value="Pendente" selected="@(Model.Status == "Pendente")">Pendente</option>
-                        <option value="Em produção" selected="@(Model.Status == "Em produção")">Em produção</option>
-                        <option value="Pronto" selected="@(Model.Status == "Pronto")">Pronto</option>
-                        <option value="Concluído" selected="@(Model.Status == "Concluído")">Concluído</option>
-                        <option value="Entregue" selected="@(Model.Status == "Entregue")">Entregue</option>
-                        <option value="Cancelado" selected="@(Model.Status == "Cancelado")">Cancelado</option>
+                        @foreach (var status in OrderStatus.Todos)
+                        {
+                            <option value="@status" selected="@(Model.Status == status)">@status</option>
+                        }
                     </select>
                     <button type="submit" class="btn btn-outline-primary">Atualizar</button>
                 </div>
@@ -139,7 +137,7 @@
                 <span class="fw-bold fs-5 @(Model.BalanceDue > 0 ? "text-danger" : "text-success")">R$ @Model.BalanceDue.ToString("N2")</span>
             </div>
 
-            @if (Model.BalanceDue > 0 && Model.Status != "Cancelado")
+            @if (Model.BalanceDue > 0 && Model.Status != OrderStatus.Cancelado)
             {
                 <button type="button" class="btn btn-success w-100 fw-semibold" data-bs-toggle="modal" data-bs-target="#paymentModal">
                     <i class="fa-solid fa-hand-holding-dollar me-2"></i>Dar Baixa em Pagamento

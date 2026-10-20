@@ -37,12 +37,10 @@
             <label class="form-label small fw-semibold">Status</label>
             <select name="status" class="form-select form-select-sm">
                 <option value="">-- Todos --</option>
-                <option value="Pendente" selected="@(ViewBag.CurrentStatus == "Pendente")">Pendente</option>
-                <option value="Em produção" selected="@(ViewBag.CurrentStatus == "Em produção")">Em produção</option>
-                <option value="Pronto" selected="@(ViewBag.CurrentStatus == "Pronto")">Pronto</option>
-                <option value="Concluído" selected="@(ViewBag.CurrentStatus == "Concluído")">Concluído</option>
-                <option value="Entregue" selected="@(ViewBag.CurrentStatus == "Entregue")">Entregue</option>
-                <option value="Cancelado" selected="@(ViewBag.CurrentStatus == "Cancelado")">Cancelado</option>
+                @foreach (var status in OrderStatus.Todos)
+                {
+                    <option value="@status" selected="@(ViewBag.CurrentStatus == status)">@status</option>
+                }
             </select>
         </div>
 
@@ -89,12 +87,12 @@
                     {
                         var badgeClass = order.Status switch
                         {
-                            "Pendente" => "bg-warning text-dark",
-                            "Em produção" => "bg-info text-white",
-                            "Pronto" => "bg-primary",
-                            "Concluído" => "bg-success",
-                            "Entregue" => "bg-success",
-                            "Cancelado" => "bg-danger",
+                            OrderStatus.Pendente => "bg-warning text-dark",
+                            OrderStatus.EmProducao => "bg-info text-white",
+                            OrderStatus.Pronto => "bg-primary",
+                            OrderStatus.Concluido => "bg-success",
+                            OrderStatus.Entregue => "bg-success",
+                            OrderStatus.Cancelado => "bg-danger",
                             _ => "bg-secondary"
                         };
                         <tr>

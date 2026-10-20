@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using GestPro.Models;
+using GestPro.Validation;
 
 namespace GestPro.ViewModels
 {
@@ -10,10 +11,15 @@ namespace GestPro.ViewModels
         [Required(ErrorMessage = "Descrição é obrigatória")]
         public string Description { get; set; } = string.Empty;
 
-        [Range(1, int.MaxValue, ErrorMessage = "A quantidade deve ser de no mínimo 1")]
+        [Range(1, ValidationRules.QuantidadeMaximaPorItem, ErrorMessage = ValidationRules.MensagemQuantidadeForaDoLimite)]
         public int Quantity { get; set; } = 1;
 
-        [Range(0, double.MaxValue, ErrorMessage = "O valor deve ser maior ou igual a 0")]
+        /// <summary>
+        /// Preço unitário. O teto existe para a soma dos itens não estourar
+        /// <see cref="decimal"/> (o <c>[Range]</c> com <c>typeof(decimal)</c> era
+        /// convertido pela cultura corrente e derrubava toda validação de pedido).
+        /// </summary>
+        [ValorEmDinheiro]
         public decimal UnitPrice { get; set; }
     }
 
@@ -21,6 +27,12 @@ namespace GestPro.ViewModels
     {
         public int Id { get; set; }
 
+        /// <summary>
+        /// Número do pedido. Vazio vira um número gerado pelo controller, e a
+        /// colisão com um número já usado é resolvida no INSERT; o limite aqui é
+        /// só para um POST forjado não gravar um texto sem tamanho.
+        /// </summary>
+        [StringLength(30, ErrorMessage = "O número do pedido deve ter no máximo 30 caracteres")]
         public string OrderNumber { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Selecione um cliente")]
@@ -28,8 +40,16 @@ namespace GestPro.ViewModels
 
         public DateTime OrderDate { get; set; } = DateTime.UtcNow;
 
-        [Required]
-        public string Status { get; set; } = "Pendente";
+        /// <summary>
+        /// Status do pedido, validado contra o catálogo (<see cref="OrderStatus.Todos"/>).
+        /// </summary>
+        /// <remarks>
+        /// O <c>[Required]</c> saiu porque o <see cref="OrderStatusAttribute"/> já
+        /// recusa vazio e em pt-BR — o <c>[Required]</c> sem mensagem própria caía no
+        /// texto padrão do framework, em inglês.
+        /// </remarks>
+        [OrderStatus]
+        public string Status { get; set; } = OrderStatus.Inicial;
 
         public string? Observations { get; set; }
 

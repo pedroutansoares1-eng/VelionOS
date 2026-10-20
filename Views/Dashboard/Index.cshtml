@@ -307,11 +307,12 @@
                     {
                         var badgeClass = o.Status switch
                         {
-                            "Pendente" => "bg-secondary-subtle text-secondary",
-                            "Em produção" => "bg-warning-subtle text-warning",
-                            "Pronto" => "bg-primary-subtle text-primary",
-                            "Entregue" => "bg-success-subtle text-success",
-                            "Cancelado" => "bg-danger-subtle text-danger",
+                            OrderStatus.Pendente => "bg-secondary-subtle text-secondary",
+                            OrderStatus.EmProducao => "bg-warning-subtle text-warning",
+                            OrderStatus.Pronto => "bg-primary-subtle text-primary",
+                            OrderStatus.Concluido => "bg-success-subtle text-success",
+                            OrderStatus.Entregue => "bg-success-subtle text-success",
+                            OrderStatus.Cancelado => "bg-danger-subtle text-danger",
                             _ => "bg-secondary"
                         };
                         <tr>
@@ -499,16 +500,26 @@
             });
 
             // 2. Chart: Status Donut Chart
-            const statusCounts = JSON.parse('@Html.Raw(ViewBag.StatusCountsJson)');
+            // Rótulos e valores vêm do catálogo (via controller): a lista fixa daqui
+            // não tinha "Concluído" e o gráfico omitia esses pedidos.
+            const statusSeries = JSON.parse('@Html.Raw(ViewBag.StatusSeriesJson)');
+            const statusColors = {
+                'Pendente': '#64748b',
+                'Em produção': '#f59e0b',
+                'Pronto': '#2563eb',
+                'Concluído': '#14b8a6',
+                'Entregue': '#10b981',
+                'Cancelado': '#ef4444'
+            };
             const ctxDonut = document.getElementById('statusDonutChart').getContext('2d');
 
             new Chart(ctxDonut, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Pendente', 'Em produção', 'Pronto', 'Entregue', 'Cancelado'],
+                    labels: statusSeries.map(s => s.rotulo),
                     datasets: [{
-                        data: [statusCounts.Pendente, statusCounts.Producao, statusCounts.Pronto, statusCounts.Entregue, statusCounts.Cancelado],
-                        backgroundColor: ['#64748b', '#f59e0b', '#2563eb', '#10b981', '#ef4444'],
+                        data: statusSeries.map(s => s.valor),
+                        backgroundColor: statusSeries.map(s => statusColors[s.rotulo] ?? '#cbd5e1'),
                         borderWidth: 0
                     }]
                 },

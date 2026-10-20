@@ -82,11 +82,12 @@
                             {
                                 var badgeClass = order.Status switch
                                 {
-                                    "Pendente" => "bg-warning text-dark",
-                                    "Em produção" => "bg-info text-white",
-                                    "Pronto" => "bg-primary",
-                                    "Entregue" => "bg-success",
-                                    "Cancelado" => "bg-danger",
+                                    OrderStatus.Pendente => "bg-warning text-dark",
+                                    OrderStatus.EmProducao => "bg-info text-white",
+                                    OrderStatus.Pronto => "bg-primary",
+                                    OrderStatus.Concluido => "bg-success",
+                                    OrderStatus.Entregue => "bg-success",
+                                    OrderStatus.Cancelado => "bg-danger",
                                     _ => "bg-secondary"
                                 };
                                 <tr>

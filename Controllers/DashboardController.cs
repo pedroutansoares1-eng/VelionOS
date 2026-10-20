@@ -55,22 +55,21 @@ namespace GestPro.Controllers
             int CountOf(string status) =>
                 statusGroups.FirstOrDefault(g => g.Status == status)?.Count ?? 0;
 
-            var statusCounts = new
-            {
-                Pendente = CountOf("Pendente"),
-                Producao = CountOf("Em produção"),
-                Pronto = CountOf("Pronto"),
-                Entregue = CountOf("Entregue"),
-                Cancelado = CountOf("Cancelado")
-            };
+            // Série do gráfico montada a partir do catálogo: enquanto a lista era
+            // escrita à mão na view, "Concluído" ficou de fora e o pedido concluído
+            // desaparecia do gráfico. Com o catálogo como fonte, um status novo
+            // aparece aqui sozinho.
+            var statusSeries = OrderStatus.Todos
+                .Select(status => new { rotulo = status, valor = CountOf(status) })
+                .ToList();
 
             // 1. KPI 1: Total a Receber
             var totalPendingThisMonth = await ordersQuery
-                .Where(o => o.Status != "Cancelado")
+                .Where(o => o.Status != OrderStatus.Cancelado)
                 .SumAsync(o => (decimal?)(o.TotalAmount - o.AmountPaid)) ?? 0m;
 
             var totalPendingLastMonth = await ordersQuery
-                .Where(o => o.Status != "Cancelado" && o.OrderDate <= endOfLastMonth)
+                .Where(o => o.Status != OrderStatus.Cancelado && o.OrderDate <= endOfLastMonth)
                 .SumAsync(o => (decimal?)(o.TotalAmount - o.AmountPaid)) ?? 0m;
 
             double pendingVarPercentage = totalPendingLastMonth > 0
@@ -90,12 +89,12 @@ namespace GestPro.Controllers
                 ? (double)((receivedThisMonth - receivedLastMonth) / receivedLastMonth * 100)
                 : (receivedThisMonth > 0 ? 100.0 : 0.0);
 
-            // 3. KPI 3: Pedidos Abertos — a contagem atual sai do donut, calculado
-            // uma única vez acima; aqui só falta a comparação com o mês passado.
-            var openOrdersCount = statusCounts.Pendente + statusCounts.Producao;
+            // 3. KPI 3: Pedidos Abertos — pendente + em produção, na mesma definição
+            // usada pela comparação com o mês passado logo abaixo.
+            var openOrdersCount = CountOf(OrderStatus.Pendente) + CountOf(OrderStatus.EmProducao);
 
             var openOrdersLastMonth = await ordersQuery
-                .CountAsync(o => (o.Status == "Pendente" || o.Status == "Em produção") && o.OrderDate <= endOfLastMonth);
+                .CountAsync(o => (o.Status == OrderStatus.Pendente || o.Status == OrderStatus.EmProducao) && o.OrderDate <= endOfLastMonth);
 
             double openOrdersVarPercentage = openOrdersLastMonth > 0
                 ? (double)((openOrdersCount - openOrdersLastMonth) / (double)openOrdersLastMonth * 100)
@@ -166,7 +165,7 @@ namespace GestPro.Controllers
                 {
                     Name = c.Name,
                     Initials = GetInitials(c.Name),
-                    TotalSpent = c.Orders.Where(o => o.Status != "Cancelado").Sum(o => o.TotalAmount)
+                    TotalSpent = c.Orders.Where(o => o.Status != OrderStatus.Cancelado).Sum(o => o.TotalAmount)
                 })
                 .Where(c => c.TotalSpent > 0)
                 .OrderByDescending(c => c.TotalSpent)
@@ -238,7 +237,7 @@ namespace GestPro.Controllers
             {
                 Encoder = JavaScriptEncoder.Default
             };
-            ViewBag.StatusCountsJson = JsonSerializer.Serialize(statusCounts, jsonOptions);
+            ViewBag.StatusSeriesJson = JsonSerializer.Serialize(statusSeries, jsonOptions);
             ViewBag.MonthlyFinancialJson = JsonSerializer.Serialize(monthlyFinancialList, jsonOptions);
             ViewBag.Notifications = notifications;
 

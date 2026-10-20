@@ -5,6 +5,7 @@ using System.Security.Claims;
 using GestPro.Data;
 using GestPro.Services;
 using GestPro.Models;
+using GestPro.Validation;
 using GestPro.ViewModels;
 
 namespace GestPro.Controllers
@@ -141,10 +142,23 @@ namespace GestPro.Controllers
                 ModelState.AddModelError(string.Empty, "O pedido deve conter pelo menos um item.");
             }
 
+            var validItems = (model.Items ?? new List<OrderItemViewModel>())
+                .Where(i => !string.IsNullOrWhiteSpace(i.Description))
+                .ToList();
+
+            // A soma é calculada antes da checagem final, e não dentro dela: com uma
+            // quantidade e um preço no teto do decimal, o produto estoura antes de
+            // qualquer gravação, e o pedido precisa voltar para a tela com a
+            // mensagem — não como 500. Também é daqui que sai o TotalAmount gravado.
+            var total = 0m;
+            if (validItems.Count > 0)
+            {
+                SomarItensDoPedido(validItems, out total);
+            }
+
             if (ModelState.IsValid)
             {
                 var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-                var validItems = (model.Items ?? new List<OrderItemViewModel>()).Where(i => !string.IsNullOrWhiteSpace(i.Description)).ToList();
 
                 // A numeração sugerida no GET (maior sufixo + 1) é só uma sugestão:
                 // sob concorrência dois pedidos disputam o mesmo número. O índice
@@ -166,7 +180,7 @@ namespace GestPro.Controllers
                         OrderDate = model.OrderDate,
                         Status = model.Status,
                         Observations = model.Observations,
-                        TotalAmount = validItems.Sum(i => i.Quantity * i.UnitPrice),
+                        TotalAmount = total,
                         AmountPaid = 0
                     };
 
@@ -261,6 +275,14 @@ namespace GestPro.Controllers
                 ModelState.AddModelError(string.Empty, "O pedido deve ter ao menos um item.");
             }
 
+            // Mesmo guard do Create: soma de muitos itens pode passar do teto da
+            // coluna, e um total que não cabe não pode virar 500.
+            var totalEditado = 0m;
+            if (validItems is { Count: > 0 })
+            {
+                SomarItensDoPedido(validItems, out totalEditado);
+            }
+
             if (ModelState.IsValid)
             {
                 order.CustomerId = model.CustomerId;
@@ -297,7 +319,7 @@ namespace GestPro.Controllers
                     _context.OrderItems.RemoveRange(existingItems.Skip(incomingItems.Count));
                 }
 
-                order.TotalAmount = incomingItems.Sum(i => i.Quantity * i.UnitPrice);
+                order.TotalAmount = totalEditado;
 
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = $"Pedido {order.OrderNumber} atualizado com sucesso!";
@@ -321,10 +343,9 @@ namespace GestPro.Controllers
                 return Forbid();
             }
 
-            var allowedStatuses = new[] { "Pendente", "Em produção", "Pronto", "Concluído", "Entregue", "Cancelado" };
-            if (!allowedStatuses.Contains(status))
+            if (!OrderStatus.EhValido(status))
             {
-                TempData["ErrorMessage"] = "Status de pedido inválido.";
+                TempData["ErrorMessage"] = ValidationRules.MensagemStatusDePedido;
                 return RedirectToAction(nameof(Details), new { id });
             }
             order.Status = status;
@@ -368,6 +389,46 @@ namespace GestPro.Controllers
 
             TempData["SuccessMessage"] = "Pedido excluído com sucesso!";
             return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>
+        /// Soma os itens do pedido e recusa quando o total não cabe na coluna de valor.
+        /// </summary>
+        /// <remarks>
+        /// Cada item passou pelo <c>[Range]</c>, que agora usa o mesmo teto da coluna
+        /// <c>decimal(18,2)</c>; aqui a comparação é feita <em>antes</em> de
+        /// multiplicar, porque o produto de quantidade e preço pode passar do
+        /// <c>decimal</c> mesmo com os dois fatores dentro do teto — e aí o
+        /// <c>OverflowException</c> derrubava o <c>Create</c> e o <c>Edit</c> com 500
+        /// (era o defeito reproduzido na fase 19). A soma também para no teto, então
+        /// nem a soma nem o produto estouram: no pior caso o total chega a 2x o teto,
+        /// muito abaixo do limite do tipo.
+        /// </remarks>
+        private void SomarItensDoPedido(IEnumerable<OrderItemViewModel> itens, out decimal total)
+        {
+            total = 0m;
+            foreach (var item in itens)
+            {
+                // Quantidade ou preço fora de faixa é assunto da validação de campo:
+                // somar isso aqui não acrescentaria nada e poderia estourar.
+                if (item.Quantity <= 0 || item.UnitPrice < 0m)
+                {
+                    continue;
+                }
+
+                if (item.UnitPrice > 0m && item.Quantity > ValidationRules.ValorMaximo / item.UnitPrice)
+                {
+                    ModelState.AddModelError(string.Empty, ValidationRules.MensagemTotalAcimaDoLimite);
+                    return;
+                }
+
+                total += item.Quantity * item.UnitPrice;
+                if (total > ValidationRules.ValorMaximo)
+                {
+                    ModelState.AddModelError(string.Empty, ValidationRules.MensagemTotalAcimaDoLimite);
+                    return;
+                }
+            }
         }
     }
 }
