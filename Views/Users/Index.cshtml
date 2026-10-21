@@ -30,7 +30,15 @@
                 {
                     var isAdmin = user.Role == "Admin";
                     <tr>
-                        <td class="fw-bold"><i class="fa-solid fa-user me-2 text-muted"></i>@user.Username</td>
+                        <td class="fw-bold">
+                            <i class="fa-solid fa-user me-2 text-muted"></i>@user.Username
+                            @if (!user.EmailConfirmado)
+                            {
+                                <span class="badge bg-warning text-dark ms-2" title="O acesso ainda não foi liberado">
+                                    <i class="fa-solid fa-hourglass-half me-1"></i>Pendente
+                                </span>
+                            }
+                        </td>
                         <td>@user.FullName</td>
                         <td>@user.Email</td>
                         <td>
@@ -43,6 +51,13 @@
                         <td><span class="badge bg-secondary">@user.OrdersCount</span></td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
+                                @if (!user.EmailConfirmado)
+                                {
+                                    <form asp-action="Aprovar" asp-route-id="@user.Id" method="post" class="d-inline" data-confirm="Liberar o acesso de @user.Username?">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-success" title="Liberar acesso"><i class="fa-solid fa-check"></i></button>
+                                    </form>
+                                }
                                 <a href="@Url.Action("Edit", new { id = user.Id })" class="btn btn-outline-warning" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                 @if (user.Username != User.Identity?.Name)
                                 {

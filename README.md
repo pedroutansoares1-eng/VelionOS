@@ -130,13 +130,36 @@ Variáveis lidas pelo app (todas por ambiente — nada de segredo em arquivo):
 | `GESTPRO_SESSION_HOURS` | não | Expiração da sessão em horas (padrão 8; aceita 1–720). |
 | `GESTPRO_DATAPROTECTION_CERT_PATH` e `GESTPRO_DATAPROTECTION_CERT_PASSWORD` | recomendada | Certificado `.pfx` que criptografa as chaves de sessão em repouso no banco. |
 | `Smtp__Host`, `Smtp__Port`, `Smtp__User`, `Smtp__Password`, `Smtp__From` | não | Envio de confirmação e recuperação de senha. Sem SMTP o cadastro conclui e avisa que o e-mail não saiu. |
+| `Cadastro__Modo` | não | Como o cadastro público libera acesso: `confirmacaoemail` (padrão), `aprovacaoadmin` ou `aberto`. Ver [Cadastro de usuários](#cadastro-de-usuários). |
+
+### Cadastro de usuários
+
+`Cadastro__Modo` decide como uma conta criada na tela de registro passa a ter
+acesso:
+
+| Valor | Como libera | Quando usar |
+|---|---|---|
+| `confirmacaoemail` (padrão) | link de confirmação por e-mail (24 h, uso único) | há SMTP de saída disponível |
+| `aprovacaoadmin` | o cadastro nasce **Pendente** e um administrador libera em **Usuários → ✓** | hospedagem sem SMTP de saída (ex.: Render Free bloqueia 25/465/587) |
+| `aberto` | entra imediatamente após o cadastro | ambiente interno, sem cadastro público exposto |
+
+Qualquer outro valor — inclusive ausente — cai em `confirmacaoemail`: um erro de
+digitação na configuração não abre acesso sem verificação. O modo efetivo aparece
+no log de boot (`Modo de cadastro: ...`).
+
+Nos três modos o nome de usuário é gerado a partir do e-mail e mostrado na tela
+de login logo após o cadastro (ele não vai em nenhum e-mail). Contas criadas pelo
+administrador em **Usuários** já nascem liberadas, e a aprovação serve também
+para contas antigas presas em "confirme seu email". Em `aprovacaoadmin` a tela de
+acesso esconde o "Reenviar email de confirmação".
 
 ### Envio de e-mail (SMTP)
 
 Dois fluxos dependem de e-mail: **confirmação de conta** (link válido por 24 h,
-uso único) e **redefinição de senha** (2 h, uso único). O login exige e-mail
-confirmado; a tela de acesso tem "Reenviar email de confirmação", com espera de
-2 minutos entre envios.
+uso único) e **redefinição de senha** (2 h, uso único). No modo padrão
+(`confirmacaoemail`) o login exige e-mail confirmado; a tela de acesso tem
+"Reenviar email de confirmação", com espera de 2 minutos entre envios. Nos modos
+`aprovacaoadmin` e `aberto` só a recuperação de senha usa e-mail.
 
 O link é montado a partir de `App__PublicUrl`. Sem ela em produção, o envio falha
 fechado — de propósito, para não usar o `Host` da requisição (host header

@@ -20,6 +20,12 @@ namespace GestPro.ViewModels
         public DateTime CreatedAt { get; set; }
 
         public int OrdersCount { get; set; }
+
+        /// <summary>
+        /// Indica se o acesso está liberado. Contas criadas pelo cadastro público
+        /// ficam pendentes até a confirmação por e-mail ou a aprovação do admin.
+        /// </summary>
+        public bool EmailConfirmado { get; set; }
     }
 
     /// <summary>
