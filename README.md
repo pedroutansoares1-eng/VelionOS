@@ -331,6 +331,9 @@ Resumo:
 2. Publique a imagem (`main` publica `ghcr.io/<owner>/gestpro:latest`) ou use
    `docker compose up -d`.
 3. Confira `/health` (200 = banco acessível) e os logs de migração.
+   Para o health check do provedor, prefira `/health/live` (200 enquanto o
+   processo está de pé, sem consultar o banco) e monitore `/health` por fora —
+   assim um banco que está acordando não reinicia a aplicação.
 4. Teste login, cadastro de cliente e um pedido; reinicie e confirme que os
    dados persistem.
 

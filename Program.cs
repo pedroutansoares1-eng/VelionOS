@@ -422,6 +422,12 @@ app.MapControllerRoute(
 // Health check para o readiness probe do provedor/monitoramento: 200 quando o
 // banco responde, 503 quando não. O filtro "ready" inclui apenas a checagem de
 // banco (tags: ["ready"] no registro). Corpo em JSON para leitura fácil.
+// Liveness: responde enquanto o processo está de pé, sem tocar no banco. O Render
+// usa o health check para decidir reiniciar a instância; consultando o banco, um
+// Neon suspenso (plano free) pode passar dos 5 s do probe e gerar reinício em
+// loop. O readiness (/health) continua sendo o que atesta o banco.
+app.MapGet("/health/live", () => Results.Json(new { status = "live" })).AllowAnonymous();
+
 app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
     ResponseWriter = async (context, report) =>
