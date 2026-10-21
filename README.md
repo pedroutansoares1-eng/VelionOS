@@ -129,7 +129,9 @@ Variáveis lidas pelo app (todas por ambiente — nada de segredo em arquivo):
 | `GESTPRO_SEED_DEMO` | não | `true` inclui clientes/pedidos fictícios fora de Development. |
 | `GESTPRO_SESSION_HOURS` | não | Expiração da sessão em horas (padrão 8; aceita 1–720). |
 | `GESTPRO_DATAPROTECTION_CERT_PATH` e `GESTPRO_DATAPROTECTION_CERT_PASSWORD` | recomendada | Certificado `.pfx` que criptografa as chaves de sessão em repouso no banco. |
-| `Smtp__Host`, `Smtp__Port`, `Smtp__User`, `Smtp__Password`, `Smtp__From` | não | Envio de confirmação e recuperação de senha. Sem SMTP o cadastro conclui e avisa que o e-mail não saiu. |
+| `Smtp__Host`, `Smtp__Port`, `Smtp__User`, `Smtp__Password`, `Smtp__From` | não | Envio por SMTP (STARTTLS). Sem transporte configurado o cadastro conclui e avisa que o e-mail não saiu. |
+| `Email__Provider` | não | `smtp` ou `brevo`. Sem valor, usa Brevo quando `Brevo__ApiKey` existe; senão SMTP. |
+| `Brevo__ApiKey`, `Brevo__From`, `Brevo__FromName` | não | Envio pela API HTTP do Brevo (HTTPS 443) — funciona onde SMTP de saída é bloqueado. `Brevo__From` cai em `Smtp__From` quando ausente. |
 | `Cadastro__Modo` | não | Como o cadastro público libera acesso: `confirmacaoemail` (padrão), `aprovacaoadmin` ou `aberto`. Ver [Cadastro de usuários](#cadastro-de-usuários). |
 
 ### Cadastro de usuários
@@ -153,7 +155,7 @@ administrador em **Usuários** já nascem liberadas, e a aprovação serve tamb�
 para contas antigas presas em "confirme seu email". Em `aprovacaoadmin` a tela de
 acesso esconde o "Reenviar email de confirmação".
 
-### Envio de e-mail (SMTP)
+### Envio de e-mail (SMTP ou API HTTP)
 
 Dois fluxos dependem de e-mail: **confirmação de conta** (link válido por 24 h,
 uso único) e **redefinição de senha** (2 h, uso único). No modo padrão
@@ -161,10 +163,20 @@ uso único) e **redefinição de senha** (2 h, uso único). No modo padrão
 "Reenviar email de confirmação", com espera de 2 minutos entre envios. Nos modos
 `aprovacaoadmin` e `aberto` só a recuperação de senha usa e-mail.
 
+Dois transportes, escolhidos por `Email__Provider`:
+
+| Transporte | Como autentica | Quando usar |
+|---|---|---|
+| `brevo` | `Brevo__ApiKey`, HTTPS 443 | hospedagem que bloqueia SMTP de saída (Render Free, Heroku) ou com IP de saída dinâmico |
+| `smtp` | login + SMTP key, STARTTLS 587 | servidor próprio/VPS, ou provedor com IP fixo autorizado |
+
+Sem `Email__Provider`, a presença de `Brevo__ApiKey` decide (API HTTP vence). O
+transporte efetivo aparece no log de boot: `Envio de e-mail: Brevo (configurado)`.
+
 O link é montado a partir de `App__PublicUrl`. Sem ela em produção, o envio falha
 fechado — de propósito, para não usar o `Host` da requisição (host header
-injection). Em `Development`, sem SMTP configurado, o link é **escrito no log**
-em vez de enviado, o que permite testar o fluxo inteiro sem provedor:
+injection). Em `Development`, sem transporte configurado, o link é **escrito no
+log** em vez de enviado, o que permite testar o fluxo inteiro sem provedor:
 
 ```bash
 grep -A3 "Link de confirmação" <log-da-aplicação>
@@ -202,6 +214,35 @@ APP_PUBLIC_URL=https://seudominio.com
 
 `Smtp__From` aceita nome de exibição (`Vélion OS <...>`). A falha de envio nunca
 derruba o cadastro: a conta é criada e a tela avisa que o e-mail não saiu.
+
+#### Brevo por API HTTP (recomendado sem SMTP)
+
+Mesma conta do Brevo, outra porta: HTTPS 443, sem allowlist de IP. É o caminho
+para hospedagem gratuita que bloqueia 25/465/587.
+
+1. *SMTP & API → API Keys* → **Create a new API key** (`xkeysib-…`). É uma chave
+   diferente da SMTP key.
+2. O remetente precisa estar verificado (mesma regra do SMTP).
+3. **Configuração**:
+
+```env
+Email__Provider=brevo
+Brevo__ApiKey=xkeysib-...
+Brevo__From=nao-responda@seudominio.com
+Brevo__FromName=Vélion OS
+APP_PUBLIC_URL=https://seudominio.com
+```
+
+O envio usa `POST https://api.brevo.com/v3/smtp/email` com timeout de 10 s. Um
+`429` (limite de taxa) é repetido **uma vez**; `5xx` não é repetido de propósito,
+porque a API não tem chave de idempotência e a repetição poderia duplicar o
+e-mail. Falha vira log com status e mensagem do Brevo — nunca com a chave.
+
+| Sintoma no log | Causa |
+|---|---|
+| `401 Unauthorized` | chave revogada ou copiada incompleta |
+| `400 sender not valid` | `Brevo__From` não é remetente verificado |
+| `429 Too Many Requests` | limite diário/por segundo do plano; o app repete uma vez e desiste |
 
 ## Testes e cobertura
 
