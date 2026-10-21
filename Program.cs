@@ -129,7 +129,15 @@ if (!string.IsNullOrWhiteSpace(dataProtectionCertPath))
 }
 
 builder.Services.AddHttpClient<IReceitaService, ReceitaService>();
-builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+// API HTTP do Brevo: 10 s é folga suficiente para o envio. O timeout padrão de
+// 100 s prenderia a requisição de cadastro por tempo demais se a API travar.
+builder.Services.AddHttpClient<BrevoEmailSender>(client => client.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddScoped<SmtpEmailSender>();
+// Transporte escolhido por Email__Provider (ou pela presença de Brevo__ApiKey).
+builder.Services.AddScoped<IEmailSender>(sp =>
+    EmailSenderSelector.Escolher(sp.GetRequiredService<IConfiguration>()) == ProvedorDeEmail.Brevo
+        ? sp.GetRequiredService<BrevoEmailSender>()
+        : sp.GetRequiredService<SmtpEmailSender>());
 builder.Services.AddScoped<INotaFiscalEmissorService, NotaFiscalEmissorService>();
 
 // Health check: /health responde 200 quando o banco está acessível, 503 caso
@@ -261,6 +269,13 @@ if (ConexaoPostgres.EhUri(bootConnectionStringBruto))
 // Registrado no boot: em produção, "por que o cadastro não entra?" tem resposta
 // no log, e não numa investigação de código.
 app.Logger.LogInformation("Modo de cadastro: {Modo}", PoliticaDeCadastro.Ler(app.Configuration));
+
+var provedorDeEmail = EmailSenderSelector.Escolher(app.Configuration);
+var emailConfigurado = provedorDeEmail == ProvedorDeEmail.Brevo
+    ? !string.IsNullOrWhiteSpace(app.Configuration["Brevo:ApiKey"])
+    : !string.IsNullOrWhiteSpace(app.Configuration["Smtp:Host"]);
+app.Logger.LogInformation("Envio de e-mail: {Provedor} ({Estado})", provedorDeEmail,
+    emailConfigurado ? "configurado" : "não configurado — em Development o link vai para o log");
 
 app.Logger.LogInformation("Banco de dados configurado: {Provider}",
     UsesPostgres(app.Configuration.GetConnectionString("Default")

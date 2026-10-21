@@ -46,7 +46,12 @@ services:
       # Como o cadastro público libera acesso: confirmacaoemail (padrão),
       # aprovacaoadmin (admin libera em Usuários) ou aberto.
       Cadastro__Modo: "${CADASTRO_MODO:-confirmacaoemail}"
-      # SMTP é opcional: sem ele o cadastro conclui e avisa que o e-mail não saiu.
+      # E-mail é opcional: sem transporte o cadastro conclui e avisa que o e-mail
+      # não saiu. "brevo" usa a API HTTP (HTTPS 443); "smtp" usa STARTTLS.
+      Email__Provider: "${EMAIL_PROVIDER:-}"
+      Brevo__ApiKey: "${BREVO_API_KEY:-}"
+      Brevo__From: "${BREVO_FROM:-}"
+      Brevo__FromName: "${BREVO_FROM_NAME:-Vélion OS}"
       Smtp__Host: "${SMTP_HOST:-}"
       Smtp__Port: "${SMTP_PORT:-}"
       Smtp__User: "${SMTP_USER:-}"
