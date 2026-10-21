@@ -188,3 +188,101 @@ corrupção significa perda permanente.
 
 > Regra prática: **3-2-1** — 3 cópias dos dados, em 2 meios diferentes, com
 > 1 cópia fora da plataforma (não só no Neon).
+
+## 7. Deploy no Render (passo a passo)
+
+O Render não tem região no Brasil; a mais próxima é **Virginia (us-east-1)**.
+
+### 7.1 Banco (Neon)
+
+1. Crie o projeto em `sa-east-1` (São Paulo) e copie a connection string
+   **pooled** (host com `-pooler`).
+2. O app aceita a URI como o Neon entrega
+   (`postgresql://...?sslmode=require`) e também o formato
+   `Host=...;SSL Mode=Require` — a URI é convertida automaticamente.
+3. No plano gratuito o banco suspende após ~5 min de inatividade: a primeira
+   consulta demora 1–3 s. As migrações têm 5 tentativas com backoff, então o
+   primeiro start não falha por causa disso.
+
+### 7.2 Serviço
+
+1. **New → Web Service**.
+2. Fonte: **Deploy an existing image** (`ghcr.io/<owner>/gestpro:latest`) ou
+   **Build and deploy from a Git repository** (Dockerfile na raiz).
+3. Região **Virginia (us-east-1)**; instância **Free** para avaliar.
+4. **Health Check Path:** `/health/live` — não consulta o banco (ver
+   [README](README.md#deploy)).
+5. Para a imagem privada do GHCR, informe usuário do GitHub e um PAT com
+   `read:packages` em *Registry Credentials*.
+6. Ative *Auto-Deploy* se disponível para imagem; senão use *Manual Deploy*
+   após cada merge em `main`.
+
+### 7.3 Variáveis de ambiente
+
+```text
+PORT=8080
+DATABASE_URL=postgresql://usuario:senha@ep-...-pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require
+App__PublicUrl=https://SEU-SERVICO.onrender.com
+GESTPRO_ADMIN_PASSWORD=uma-senha-forte
+GESTPRO_VENDEDOR_PASSWORD=outra-senha-forte
+
+# Sem SMTP de saída no plano free: o admin libera os cadastros em Usuários.
+Cadastro__Modo=aprovacaoadmin
+
+# E-mail por HTTPS 443 (funciona onde SMTP é bloqueado).
+Email__Provider=brevo
+Brevo__ApiKey=xkeysib-...
+Brevo__From=nao-responda@seudominio.com
+Brevo__FromName=Vélion OS
+```
+
+Não defina `GESTPRO_SEED_DEMO` em produção — ele grava clientes e pedidos
+fictícios na base real.
+
+`PORT` é obrigatório: o container escuta `0.0.0.0:8080` e o Render roteia pelo
+valor de `PORT`. Sem ele, o serviço responde 502 mesmo com o processo de pé.
+
+### 7.4 Primeiro deploy — o que deve aparecer no log
+
+```text
+Banco de dados configurado: PostgreSQL
+Modo de cadastro: AprovacaoAdmin
+Envio de e-mail: Brevo (configurado)
+Applying migration ...
+Now listening on: http://0.0.0.0:8080
+```
+
+Se `DATABASE_URL` vier como URI, aparece também
+`DATABASE_URL veio em formato URI ... convertida para chave=valor do Npgsql`.
+
+Depois: entre como `admin` (senha de `GESTPRO_ADMIN_PASSWORD`), abra **Usuários**
+e libere os cadastros pendentes no botão ✓.
+
+### 7.5 E-mail no plano gratuito
+
+O Render Free bloqueia saída SMTP (25/465/587) e a porta 2525 do Brevo exige
+plano pago. Use a **API HTTP** (`Email__Provider=brevo`): HTTPS 443, sem allowlist
+de IP. Com ela, confirmação de conta e "esqueceu a senha" voltam a funcionar — e
+`Cadastro__Modo` pode voltar para `confirmacaoemail` se você quiser cadastro
+aberto.
+
+### 7.6 Problemas conhecidos
+
+| Sintoma no log | Causa e correção |
+|---|---|
+| `Couldn't set postgresql://...` | imagem anterior à normalização de URI; publique a `latest` ou use `Host=...;SSL Mode=Require` |
+| `GESTPRO_ADMIN_PASSWORD and GESTPRO_VENDEDOR_PASSWORD must be configured` | variáveis de seed ausentes no primeiro start |
+| `Exited with status 139` após 5 tentativas de migração | falha de configuração (connection string/senha); corrija a variável e redeploye |
+| 502 ou timeout no health check | use `/health/live`; o `/health` consulta o banco e pode passar de 5 s com o Neon acordando |
+| `525 Unauthorized IP address` | SMTP do Brevo com IP fora da allowlist — use a API HTTP |
+| `401 Unauthorized` no Brevo | chave revogada ou copiada incompleta |
+| `400 sender not valid` | `Brevo__From` não é um remetente verificado |
+
+### 7.7 Checklist
+
+- [ ] `PORT=8080`, `DATABASE_URL`, `App__PublicUrl` e senhas do seed definidos
+- [ ] Health check em `/health/live`
+- [ ] `Cadastro__Modo` coerente com o transporte de e-mail disponível
+- [ ] Login do admin, um cliente de teste e um pedido
+- [ ] Reiniciar o serviço e confirmar que os dados persistem
+- [ ] Senha do Neon e chaves do Brevo rotacionadas após qualquer exposição
