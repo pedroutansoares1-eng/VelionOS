@@ -322,12 +322,15 @@ Decisões que sustentam o resto:
 ## Deploy
 
 Passo a passo de produção (Neon/PostgreSQL, provedor com Docker, backup e
-verificação pós-deploy): [DEPLOY.md](DEPLOY.md).
+verificação pós-deploy): [DEPLOY.md](DEPLOY.md). O passo a passo específico do
+Render — incluindo health check, variáveis e diagnóstico de falhas — está em
+[DEPLOY.md §7](DEPLOY.md#7-deploy-no-render-passo-a-passo).
 
 Resumo:
 
-1. Configure `DATABASE_URL`, `App__PublicUrl`, as senhas do seed e, se houver,
-   SMTP no painel do provedor.
+1. Configure `DATABASE_URL`, `App__PublicUrl`, as senhas do seed e o transporte
+   de e-mail (`Email__Provider` + `Brevo__ApiKey` ou `Smtp__*`) no painel do
+   provedor. Sem SMTP de saída, use `Cadastro__Modo=aprovacaoadmin`.
 2. Publique a imagem (`main` publica `ghcr.io/<owner>/gestpro:latest`) ou use
    `docker compose up -d`.
 3. Confira `/health` (200 = banco acessível) e os logs de migração.
