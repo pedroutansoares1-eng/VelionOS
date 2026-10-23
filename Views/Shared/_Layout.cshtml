@@ -147,6 +147,14 @@
                     <i class="fa-solid fa-user-minus me-2"></i> Clientes Devedores
                 </a>
 
+                <div class="nav-section-title mt-2">Portal &amp; Site</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Portal" ? "active" : "")" href="@Url.Action("Index", "Portal")">
+                    <i class="fa-solid fa-briefcase me-2"></i> Portal do Cliente
+                </a>
+                <a class="nav-link" href="@Url.Action("Index", "Home")" target="_blank" rel="noopener">
+                    <i class="fa-solid fa-arrow-up-right-from-square me-2"></i> Site institucional
+                </a>
+
                 @if (User.IsInRole("Admin"))
                 {
                     <div class="nav-section-title mt-2">Administração</div>

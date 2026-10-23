@@ -1,54 +1,235 @@
 ﻿@{
-    ViewData["Title"] = "Vélion OS — Gestão Comercial sem complicação";
-    Layout = null;
+    ViewData["Title"] = "Estratégia clara e resultados sustentáveis";
+    ViewData["Description"] = "Consultoria estratégica e gestão de negócios para pequenas e médias empresas. Organizamos finanças, processos e crescimento com método prático e presença real.";
+    ViewData["ActiveNav"] = "home";
+    Layout = "_MarketingLayout";
 }
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Vélion OS: clientes, vendas, pedidos, notas fiscais e relatórios em um só lugar. Organize seu negócio com simplicidade." />
-    <meta property="og:title" content="Vélion OS — Gestão Comercial sem complicação" />
-    <meta property="og:description" content="A plataforma simples para organizar e fazer seu negócio crescer." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="@Context.Request.Scheme://@Context.Request.Host@Context.Request.Path" />
-    <title>@ViewData["Title"]</title>
-    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
-</head>
-<body class="landing-page">
-    <nav class="landing-nav navbar navbar-expand-lg" aria-label="Navegação principal">
-        <div class="container">
-            <a class="brand-mark" asp-controller="Home" asp-action="Index"><span class="brand-icon">V</span>Vélion<span>OS</span></a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#landingMenu" aria-label="Abrir menu"><span class="navbar-toggler-icon"></span></button>
-            <div class="collapse navbar-collapse" id="landingMenu">
-                <ul class="navbar-nav mx-auto gap-lg-2"><li><a class="nav-link" href="#inicio">Início</a></li><li><a class="nav-link" href="#funcionalidades">Funcionalidades</a></li><li><a class="nav-link" href="#planos">Planos</a></li><li><a class="nav-link" href="#sobre">Sobre</a></li><li><a class="nav-link" href="#contato">Contato</a></li></ul>
-                <div class="d-flex gap-2 align-items-center"><a class="btn btn-link nav-login" asp-controller="Account" asp-action="Login">Entrar</a><a class="btn btn-primary rounded-pill px-4" asp-controller="Account" asp-action="Register">Inscreva-se</a></div>
+
+<section class="mk-hero">
+    <div class="mk-container">
+        <div class="mk-hero-grid">
+            <div>
+                <span class="mk-eyebrow"><i class="fa-solid fa-circle-check"></i> Consultoria Estratégica &amp; Gestão de Negócios</span>
+                <h1>Estratégia clara e resultados sustentáveis para o crescimento da sua empresa.</h1>
+                <p class="mk-hero-lead">
+                    Ajudamos pequenas e médias empresas a organizarem finanças, otimizarem processos
+                    operacionais e acelerarem vendas de forma segura e duradoura.
+                </p>
+                <div class="mk-hero-actions">
+                    <a class="btn-mk-primary" asp-controller="Home" asp-action="Contact">
+                        Solicitar Diagnóstico Gratuito <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a class="btn-mk-ghost" asp-controller="Home" asp-action="Services">Conhecer Nossas Soluções</a>
+                </div>
+                <div class="mk-hero-checks">
+                    <span><i class="fa-solid fa-circle-check"></i> Atendimento personalizado</span>
+                    <span><i class="fa-solid fa-circle-check"></i> Mais de 15 anos de mercado</span>
+                    <span><i class="fa-solid fa-circle-check"></i> Sem contratos de fidelidade compulsória</span>
+                </div>
+            </div>
+
+            <div class="mk-hero-visual">
+                <div class="mk-hero-photo">
+                    <span class="mk-photo-label"><i class="fa-solid fa-video"></i> Presença executiva real</span>
+                    <div class="mk-photo-caption">
+                        <h3>Sentamos com a sua liderança. Todo mês.</h3>
+                        <p>Diagnóstico, plano de ação e implantação acompanhada de perto.</p>
+                    </div>
+                </div>
+                <div class="mk-stat-float">
+                    <span class="icon"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                    <div>
+                        <div class="value">+34%</div>
+                        <div class="label">Lucro operacional médio<br />em 12 meses</div>
+                    </div>
+                </div>
             </div>
         </div>
-    </nav>
+    </div>
+</section>
 
-    <main>
-        <section id="inicio" class="hero-section">
-            <div class="container"><div class="row align-items-center g-5"><div class="col-lg-6 reveal"><span class="eyebrow">Gestão que acompanha o seu crescimento</span><h1>Vélion OS — Gestão Comercial <em>sem complicação</em></h1><p class="hero-copy">Tenha clientes, vendas, pedidos, pagamentos e indicadores organizados em uma plataforma feita para simplificar sua rotina.</p><div class="d-flex flex-wrap gap-3"><a class="btn btn-primary btn-lg rounded-pill px-4" asp-controller="Account" asp-action="Register">Quero me inscrever <span aria-hidden="true">→</span></a><a class="btn btn-outline-dark btn-lg rounded-pill px-4" href="#funcionalidades">Saiba mais</a></div><div class="hero-proof"><span>✓ Comece gratuitamente</span><span>✓ Sem cartão de crédito</span></div></div><div class="col-lg-6 reveal"><div class="dashboard-mockup"><div class="mockup-top"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="mockup-url">app.velionos.com.br/dashboard</span></div><div class="mockup-body"><div class="mock-sidebar"><strong>Vélion<span>OS</span></strong><i></i><i></i><i></i><i></i></div><div class="mock-content"><div class="mock-heading"><div><small>Visão geral</small><h3>Bom dia, equipe!</h3></div><span class="mock-avatar">A</span></div><div class="mock-metrics"><div><small>Faturamento</small><b>R$ 48.750</b><span class="up">+12,8%</span></div><div><small>Pedidos</small><b>128</b><span class="up">+8,4%</span></div><div><small>Clientes</small><b>342</b><span class="up">+5,2%</span></div></div><div class="mock-chart"><small>Faturamento mensal</small><div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div></div></div></div></div>
-        </section>
+<section class="mk-metrics" aria-label="Indicadores da Vértice">
+    <div class="mk-container">
+        <div class="mk-metrics-grid">
+            <div class="mk-metric">
+                <div class="k"><i class="fa-solid fa-coins"></i> Valor gerado</div>
+                <div class="v">R$ 480M+</div>
+                <p>Em valor econômico e margem operacional destravados para clientes.</p>
+            </div>
+            <div class="mk-metric">
+                <div class="k"><i class="fa-solid fa-building"></i> Empresas atendidas</div>
+                <div class="v">320+</div>
+                <p>Negócios reestruturados e preparados para expansão segura.</p>
+            </div>
+            <div class="mk-metric">
+                <div class="k"><i class="fa-solid fa-clock-rotate-left"></i> Trajetória sólida</div>
+                <div class="v">15 anos</div>
+                <p>De vivência executiva prática no ecossistema corporativo brasileiro.</p>
+            </div>
+            <div class="mk-metric">
+                <div class="k"><i class="fa-solid fa-thumbs-up"></i> Aprovação</div>
+                <div class="v">98,4%</div>
+                <p>Taxa de satisfação e recomendação comprovada por conselhos e fundadores.</p>
+            </div>
+        </div>
+    </div>
+</section>
 
-        <section id="funcionalidades" class="section-padding bg-light-subtle"><div class="container"><div class="section-heading text-center reveal"><span class="eyebrow">Tudo em um só lugar</span><h2>Feito para deixar sua gestão mais leve</h2><p>Ferramentas práticas para você cuidar do negócio e não da burocracia.</p></div><div class="row g-4 mt-3"><div class="col-md-6 col-lg-4 reveal"><article class="feature-card"><span class="feature-icon">♙</span><h3>Gestão de Clientes</h3><p>Cadastre clientes, consulte o histórico e mantenha todos os contatos organizados.</p></article></div><div class="col-md-6 col-lg-4 reveal"><article class="feature-card"><span class="feature-icon">↗</span><h3>Vendas e Pedidos</h3><p>Acompanhe pedidos do início ao fim e tenha clareza sobre cada venda.</p></article></div><div class="col-md-6 col-lg-4 reveal"><article class="feature-card"><span class="feature-icon">▣</span><h3>Notas Fiscais em PDF</h3><p>Emita documentos internos simplificados e gere DANFEs com poucos cliques.</p></article></div><div class="col-md-6 col-lg-4 reveal"><article class="feature-card"><span class="feature-icon">▥</span><h3>Relatórios e Indicadores</h3><p>Veja faturamento, devedores e resultados para decidir com segurança.</p></article></div><div class="col-md-6 col-lg-4 reveal"><article class="feature-card"><span class="feature-icon">◇</span><h3>Produtos e Estoque</h3><p>Tenha uma visão simples dos itens e serviços que movimentam sua operação.</p></article></div><div class="col-md-6 col-lg-4 reveal"><article class="feature-card"><span class="feature-icon">⌁</span><h3>Acesso em qualquer lugar</h3><p>Use no computador, tablet ou celular com uma experiência responsiva.</p></article></div></div></div></section>
+<section class="mk-section mk-section-alt">
+    <div class="mk-container">
+        <div class="mk-section-head-row">
+            <div class="mk-section-head">
+                <span class="mk-kicker">Pilares de Atuação</span>
+                <h2>Como simplificamos a gestão do seu negócio</h2>
+                <p class="lead">
+                    Estruturamos sua operação com foco em três pilares interdependentes, transformando
+                    desordem diária em rotinas financeiras e produtivas claras.
+                </p>
+            </div>
+            <span class="mk-badges" style="margin:0">
+                <span><i class="fa-solid fa-wand-magic-sparkles"></i> Metodologia prática • Sem complicação</span>
+            </span>
+        </div>
 
-        <section id="sobre" class="section-padding"><div class="container"><div class="section-heading text-center reveal"><span class="eyebrow">Comece em minutos</span><h2>Do cadastro ao controle do negócio</h2></div><div class="steps row g-4 mt-4"><div class="col-md-4 reveal"><div class="step-card"><span>01</span><h3>Inscreva-se</h3><p>Crie sua conta gratuita com seus dados básicos.</p></div></div><div class="col-md-4 reveal"><div class="step-card"><span>02</span><h3>Confirme seu email</h3><p>Acesse o link enviado para ativar sua conta com segurança.</p></div></div><div class="col-md-4 reveal"><div class="step-card"><span>03</span><h3>Comece a gerenciar</h3><p>Cadastre clientes, registre pedidos e acompanhe resultados.</p></div></div></div></div></section>
+        <div class="mk-service-grid">
+            <article class="mk-service-card">
+                <span class="mk-service-icon"><i class="fa-solid fa-wallet"></i></span>
+                <h3>Finanças &amp; Lucratividade</h3>
+                <p>
+                    Elimine a insegurança sobre o caixa. Mapeamos despesas invisíveis, reajustamos sua
+                    precificação para margens saudáveis e implementamos relatórios que qualquer diretor
+                    compreende em 5 minutos.
+                </p>
+                <ul>
+                    <li><i class="fa-solid fa-check"></i> Clareza total do fluxo de caixa diário</li>
+                    <li><i class="fa-solid fa-check"></i> Redução de desperdícios sem cortes bruscos</li>
+                    <li><i class="fa-solid fa-check"></i> Precificação técnica e rentável por linha</li>
+                </ul>
+                <a class="mk-link-arrow" asp-controller="Home" asp-action="Services">Explorar diagnóstico financeiro <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
 
-        <section id="planos" class="section-padding plans-section"><div class="container"><div class="section-heading text-center reveal"><span class="eyebrow">Planos simples</span><h2>Escolha o ritmo do seu negócio</h2></div><div class="row justify-content-center g-4 mt-3"><div class="col-md-5 reveal"><article class="plan-card"><span class="plan-label">Para começar</span><h3>Gratuito</h3><p class="plan-price">R$ 0 <small>/ sempre</small></p><ul><li>Gestão de clientes e pedidos</li><li>Relatórios essenciais</li><li>Acesso responsivo</li></ul><a class="btn btn-primary rounded-pill w-100" asp-controller="Account" asp-action="Register">Começar agora</a></article></div><div class="col-md-5 reveal"><article class="plan-card featured"><span class="plan-label">Mais completo</span><h3>Pro</h3><p class="plan-price">Em breve</p><ul><li>Todos os recursos do Gratuito</li><li>Notas fiscais e DANFE</li><li>Indicadores avançados e suporte</li></ul><a class="btn btn-outline-primary rounded-pill w-100" asp-controller="Account" asp-action="Register">Entrar na lista</a></article></div></div></div></section>
+            <article class="mk-service-card">
+                <span class="mk-service-icon"><i class="fa-solid fa-arrows-rotate"></i></span>
+                <h3>Processos &amp; Produtividade</h3>
+                <p>
+                    Liberte o seu tempo pessoal dos problemas rotineiros. Criamos fluxos limpos de trabalho
+                    onde a equipe assume responsabilidade pelas entregas, erradicando gargalos e retrabalhos caros.
+                </p>
+                <ul>
+                    <li><i class="fa-solid fa-check"></i> Padronização simples e acessível de tarefas</li>
+                    <li><i class="fa-solid fa-check"></i> Eliminação de gargalos e sobrecarga interna</li>
+                    <li><i class="fa-solid fa-check"></i> Autonomia operacional para a liderança</li>
+                </ul>
+                <a class="mk-link-arrow" asp-controller="Home" asp-action="Services">Entender otimização de rotinas <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
 
-        <section class="benefits-section section-padding"><div class="container"><div class="row align-items-center g-5"><div class="col-lg-5 reveal"><span class="eyebrow">Mais controle, menos correria</span><h2>Seu negócio merece decisões melhores.</h2><p>O Vélion OS transforma tarefas espalhadas em uma rotina clara, para você ganhar tempo e crescer com confiança.</p></div><div class="col-lg-7"><div class="row g-3"><div class="col-sm-4 reveal"><div class="benefit"><b>+100%</b><span>visão do negócio</span></div></div><div class="col-sm-4 reveal"><div class="benefit"><b>Menos</b><span>tempo com planilhas</span></div></div><div class="col-sm-4 reveal"><div class="benefit"><b>Dados</b><span>para decidir melhor</span></div></div></div></div></div></div></section>
+            <article class="mk-service-card">
+                <span class="mk-service-icon"><i class="fa-solid fa-chart-line"></i></span>
+                <h3>Estratégia de Crescimento</h3>
+                <p>
+                    Planeje sem castelos no ar. Definimos objetivos viáveis mês a mês, exploramos novos canais
+                    de vendas rentáveis e preparamos a estrutura operacional da empresa para suportar a nova escala.
+                </p>
+                <ul>
+                    <li><i class="fa-solid fa-check"></i> Metas graduais com acompanhamento quinzenal</li>
+                    <li><i class="fa-solid fa-check"></i> Aceleração de canais comerciais previsíveis</li>
+                    <li><i class="fa-solid fa-check"></i> Blindagem jurídica e gestão de riscos</li>
+                </ul>
+                <a class="mk-link-arrow" asp-controller="Home" asp-action="Services">Construir plano de expansão <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
+        </div>
+    </div>
+</section>
 
-        <section id="contato" class="cta-section"><div class="container text-center reveal"><span class="eyebrow">Pronto para dar o próximo passo?</span><h2>Organize seu negócio hoje.</h2><p>Crie sua conta gratuita e descubra uma gestão mais simples.</p><a class="btn btn-light btn-lg rounded-pill px-5" asp-controller="Account" asp-action="Register">Criar conta gratuita →</a></div></section>
-    </main>
+<section class="mk-section">
+    <div class="mk-container">
+        <div class="mk-section-head center">
+            <span class="mk-kicker">Nossa Abordagem</span>
+            <h2>Por que a Vértice é diferente</h2>
+            <p class="lead">
+                Acreditamos que consultoria só faz sentido quando gera paz de espírito e dinheiro real no caixa,
+                e não apresentações teóricas que ninguém aplica.
+            </p>
+        </div>
 
-    <footer class="landing-footer"><div class="container d-flex flex-column flex-md-row justify-content-between gap-4"><div><a class="brand-mark" asp-controller="Home" asp-action="Index"><span class="brand-icon">V</span>Vélion<span>OS</span></a><p class="mt-2 mb-0">Gestão comercial feita para você.</p></div><div class="footer-links"><a href="#sobre">Sobre</a><a asp-controller="Home" asp-action="Privacy">Privacidade</a><a href="#contato">Contato</a><span>© @DateTime.UtcNow.Year Vélion OS</span></div><div class="social-links" aria-label="Redes sociais"><a href="#contato" aria-label="Instagram">◎</a><a href="#contato" aria-label="LinkedIn">in</a><a href="#contato" aria-label="Facebook">f</a></div></div></footer>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script nonce="@Context.Items["CspNonce"]">document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const el=document.querySelector(a.getAttribute('href'));if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'});}}));const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.12});document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));</script>
-</body>
-</html>
+        <div class="mk-compare">
+            <div class="mk-compare-col muted">
+                <h3><i class="fa-solid fa-xmark"></i> Consultorias Tradicionais</h3>
+                <h4 class="mt-3" style="font-size:1.02rem;color:#5f6673">Relatórios densos que viram gaveta</h4>
+                <ul class="mk-compare-list">
+                    <li><i class="fa-regular fa-circle-xmark"></i> Entregam PDFs volumosos com centenas de páginas e diagnósticos que sua equipe não tem tempo nem preparo para executar.</li>
+                    <li><i class="fa-regular fa-circle-xmark"></i> Foco excessivo em jargões de mercado que confundem em vez de direcionar decisões objetivas.</li>
+                    <li><i class="fa-regular fa-circle-xmark"></i> O consultor vai embora assim que apresenta o diagnóstico, abandonando a implantação na sua mão.</li>
+                </ul>
+                <p class="mt-3 mb-0" style="font-size:.8rem;color:#5f6673"><strong>Resultado:</strong> frustração e recursos desperdiçados.</p>
+            </div>
+
+            <div class="mk-compare-col highlight">
+                <h3><i class="fa-solid fa-circle-check"></i> O Método Vértice Negócios</h3>
+                <h4 class="mt-3" style="font-size:1.02rem">Planos práticos com presença lado a lado</h4>
+                <ul class="mk-compare-list">
+                    <li><i class="fa-solid fa-circle-check"></i> Planos de ação divididos em etapas quinzenais fáceis de aplicar, desenhados para a realidade específica da sua empresa.</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Linguagem direta e humana, pensada para donos e equipes que priorizam o dia a dia e precisam de clareza.</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Nossos diretores participam ativamente da implantação das rotinas, corrigindo rotas semanalmente junto com você.</li>
+                </ul>
+                <p class="mt-3 mb-0" style="font-size:.8rem;color:var(--mk-primary)"><strong>Resultado:</strong> processos que rodam sozinhos e margem no bolso.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mk-section" style="padding-top:0">
+    <div class="mk-container">
+        <div class="mk-quote">
+            <div class="mk-quote-media">
+                <div class="mk-quote-avatar">MG</div>
+                <strong>Marcelo Guimarães</strong>
+                <span>Diretor-Presidente • Distribuidora SulLog</span>
+                <div class="mk-stars" role="img" aria-label="5 de 5 estrelas">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                </div>
+            </div>
+            <div>
+                <blockquote>
+                    “Antes da Vértice, eu passava 12 horas por dia apagando incêndios operacionais e tínhamos
+                    a sensação contínua de faturar muito sem ver o dinheiro sobrar. Em apenas 6 meses de trabalho
+                    conjunto, ajustamos nossa margem bruta em 8,2 pontos percentuais e reorganizamos a liderança.
+                    Hoje a empresa roda com precisão e recuperei a tranquilidade dos meus fins de semana.”
+                </blockquote>
+                <div class="mk-quote-tags">
+                    <span>+8,2% de Margem Bruta</span>
+                    <span>Redução de 60% em retrabalhos</span>
+                    <span>Parceria contínua de 3 anos</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mk-cta-wrap">
+    <div class="mk-container">
+        <div class="mk-cta">
+            <span class="mk-eyebrow" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff">
+                <i class="fa-regular fa-calendar-days"></i> Diagnóstico sem custo inicial
+            </span>
+            <h2 class="mt-3">Pronto para ter clareza total sobre o próximo passo da sua empresa?</h2>
+            <p>
+                Agende uma sessão diagnóstica de 45 minutos com um de nossos diretores. Analisaremos seu
+                momento atual, identificaremos as maiores travas de margem e apresentaremos caminhos práticos
+                para a sua gestão.
+            </p>
+            <div class="mk-cta-actions">
+                <a class="btn-mk-light" asp-controller="Home" asp-action="Contact">
+                    Fale com um Consultor Especialista <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <div class="mk-cta-phone">
+                    <i class="fa-solid fa-phone-volume me-1"></i> Ligação gratuita
+                    <strong>0800 720 4000</strong>
+                </div>
+            </div>
+            <p class="mt-3 mb-0" style="font-size:.72rem;color:rgba(255,255,255,.6)">
+                Atendimento sigiloso • Retorno em até 2 horas comerciais • Sem compromisso
+            </p>
+        </div>
+    </div>
+</section>

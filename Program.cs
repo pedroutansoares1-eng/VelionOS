@@ -101,6 +101,9 @@ builder.Services.AddRateLimiter(options =>
     // Endpoint de relatório de CSP é anônimo e pode ser bombardeado por um
     // atacante para inundar os logs: limitamos a 60 req/min por IP.
     options.AddPolicy("csp-report", ctx => FixedPerClient(ctx, 60, TimeSpan.FromMinutes(1)));
+    // Formulário institucional é anônimo: limita spam/abuso sem atrapalhar um
+    // visitante legítimo (que raramente envia mais de uma solicitação).
+    options.AddPolicy("contact", ctx => FixedPerClient(ctx, 10, TimeSpan.FromMinutes(10)));
 });
 // Chaves de criptografia (cookies + antiforgery) persistidas no banco:
 // sem isso, cada restart/deploy do container em produção gera chaves novas e

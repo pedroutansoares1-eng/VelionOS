@@ -19,6 +19,7 @@ namespace GestPro.Data
         public DbSet<FinancialTransaction> FinancialTransactions { get; set; } = null!;
         public DbSet<EmailConfirmationToken> EmailConfirmationTokens { get; set; } = null!;
         public DbSet<NotaFiscal> NotasFiscais { get; set; } = null!;
+        public DbSet<ContactLead> ContactLeads { get; set; } = null!;
 
         /// <summary>
         /// Chaves do Data Protection persistidas no banco. Sem isso cada restart
@@ -101,6 +102,7 @@ namespace GestPro.Data
                 .HasOne(t => t.User).WithMany(u => u.EmailConfirmationTokens)
                 .HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<NotaFiscal>().HasIndex(n => new { n.Numero, n.Serie }).IsUnique();
+            modelBuilder.Entity<ContactLead>().HasIndex(l => l.CreatedAtUtc);
             modelBuilder.Entity<NotaFiscal>().HasIndex(n => n.PedidoId).IsUnique();
             modelBuilder.Entity<NotaFiscal>()
                 .HasOne(n => n.Cliente).WithMany(c => c.NotasFiscais)

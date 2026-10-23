@@ -1,0 +1,177 @@
+@using System.Security.Claims
+@{
+    var nav = ViewData["PortalNav"] as string ?? "overview";
+    string NavClass(string key) => nav == key ? "active" : "";
+    string? NavCurrent(string key) => nav == key ? "page" : null;
+
+    var userName = User.FindFirst(ClaimTypes.GivenName)?.Value
+                   ?? User.Identity?.Name
+                   ?? "Roberto Silva";
+    var userInitial = string.IsNullOrWhiteSpace(userName) ? "R" : userName.Substring(0, 1).ToUpper();
+    var userRole = User.IsInRole("Admin") ? "Administrador" : "Diretor Presidente";
+    var orgName = ViewData["OrgName"] as string ?? "Indústrias Apex S.A.";
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — Vértice | Portal do Cliente</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="~/lib/fontawesome/css/all.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/portal.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body class="pt-body">
+    <a class="visually-hidden-focusable" href="#ptContent">Pular para o conteúdo</a>
+
+    <div class="pt-sidebar" id="ptSidebar">
+        <a class="pt-brand" asp-controller="Portal" asp-action="Index">
+            <span class="pt-brand-mark"><i class="fa-solid fa-chart-line"></i></span>
+            <span class="pt-brand-text">
+                <strong>Vértice</strong>
+                <small>Negócios</small>
+            </span>
+        </a>
+
+        <div class="pt-org">
+            <div class="txt">
+                <span class="lbl">Organização ativa</span>
+                <strong>@orgName</strong>
+            </div>
+            <i class="fa-solid fa-chevron-down"></i>
+        </div>
+
+        <nav class="pt-nav" aria-label="Navegação do portal">
+            <a class="@NavClass("overview")" aria-current="@NavCurrent("overview")" asp-controller="Portal" asp-action="Index">
+                <i class="fa-solid fa-table-cells-large"></i> Visão Geral
+            </a>
+            <a class="@NavClass("projects")" aria-current="@NavCurrent("projects")" asp-controller="Portal" asp-action="Projects">
+                <i class="fa-solid fa-bullseye"></i> Projetos &amp; Ações
+            </a>
+            <a class="@NavClass("documents")" aria-current="@NavCurrent("documents")" asp-controller="Portal" asp-action="Documents">
+                <i class="fa-regular fa-file-lines"></i> Relatórios &amp; Documentos
+            </a>
+            <a class="@NavClass("consulting")" aria-current="@NavCurrent("consulting")" asp-controller="Portal" asp-action="Consulting">
+                <i class="fa-solid fa-headset"></i> Consultoria Direta
+            </a>
+            <a class="@NavClass("dossier")" aria-current="@NavCurrent("dossier")" asp-controller="Portal" asp-action="Dossier">
+                <i class="fa-solid fa-file-invoice"></i> Dossiê Executivo
+            </a>
+        </nav>
+
+        <div class="pt-sidebar-foot">
+            <div class="pt-consultant">
+                <span class="pt-avatar">MV</span>
+                <div>
+                    <strong>Mariana Vaz</strong>
+                    <span><span class="pt-online me-1"></span>Consultora Online</span>
+                </div>
+            </div>
+            <form asp-controller="Account" asp-action="Logout" method="post" class="mt-2">
+                <button type="submit" class="pt-btn pt-btn-sm pt-btn-block">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="pt-main">
+        <header class="pt-topbar">
+            <div class="pt-topbar-inner">
+                <button class="pt-iconbtn pt-sidebar-toggle" type="button" id="ptSidebarToggle" aria-label="Abrir menu" aria-controls="ptSidebar" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="pt-breadcrumb">
+                    <i class="fa-solid fa-building"></i>
+                    <span>Grupo Apex</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                    <strong>Unidade Operacional SP</strong>
+                </div>
+
+                <div class="pt-topbar-right">
+                    <span class="pt-status"><span class="pt-online"></span> Consultor sênior disponível</span>
+                    <button class="pt-iconbtn" type="button" aria-label="Buscar" data-demo-action="Busca global disponível na versão conectada."><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <button class="pt-iconbtn" type="button" aria-label="Notificações" data-demo-action="Central de notificações disponível na versão conectada."><i class="fa-regular fa-bell"></i></button>
+                    <div class="pt-user">
+                        <div class="txt">
+                            <strong>@userName</strong>
+                            <span>@userRole</span>
+                        </div>
+                        <span class="pt-avatar">@userInitial</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="pt-content" id="ptContent">
+            @RenderBody()
+        </main>
+    </div>
+
+    <div class="pt-toast" id="ptToast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script nonce="@Context.Items["CspNonce"]">
+        (function () {
+            var btn = document.getElementById('ptSidebarToggle');
+            var side = document.getElementById('ptSidebar');
+            if (!btn || !side) return;
+
+            function setOpen(open) {
+                side.classList.toggle('open', open);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                btn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+                document.body.style.overflow = open ? 'hidden' : '';
+            }
+
+            btn.addEventListener('click', function () {
+                setOpen(!side.classList.contains('open'));
+            });
+
+            document.addEventListener('click', function (e) {
+                if (window.innerWidth > 991.98) return;
+                if (side.classList.contains('open') && !side.contains(e.target) && !btn.contains(e.target)) {
+                    setOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && side.classList.contains('open')) {
+                    setOpen(false);
+                    btn.focus();
+                }
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 991.98 && side.classList.contains('open')) setOpen(false);
+            });
+
+            // Ações demonstrativas: nunca deixar um controle clicável sem feedback.
+            var toast = document.getElementById('ptToast');
+            var timer;
+            window.ptToast = function (message) {
+                if (!toast) return;
+                toast.textContent = message;
+                toast.hidden = false;
+                clearTimeout(timer);
+                timer = setTimeout(function () { toast.hidden = true; }, 3200);
+            };
+            document.addEventListener('click', function (e) {
+                var el = e.target.closest('[data-demo-action]');
+                if (!el) return;
+                e.preventDefault();
+                window.ptToast(el.getAttribute('data-demo-action') || 'Disponível na versão conectada.');
+            });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

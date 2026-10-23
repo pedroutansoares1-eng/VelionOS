@@ -1,0 +1,281 @@
+@using System.Security.Claims
+@{
+    Layout = "_PortalLayout";
+    var displayName = User.FindFirst(ClaimTypes.GivenName)?.Value
+                       ?? User.Identity?.Name
+                       ?? "Roberto";
+    var firstName = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Roberto";
+
+    // Saudação pelo horário de Brasília (UTC-3, sem horário de verão desde 2019).
+    var brHour = DateTime.UtcNow.AddHours(-3).Hour;
+    var greeting = brHour < 12 ? "Bom dia" : brHour < 18 ? "Boa tarde" : "Boa noite";
+}
+
+<div class="pt-page-head">
+    <div>
+        <span class="pt-eyebrow">Ciclo Ativo 2024 · Q3</span>
+        <h1>@greeting, @firstName.</h1>
+        <p>
+            Aqui está o resumo executivo atualizado para a <strong>Indústrias Apex S.A.</strong>
+            Os indicadores apontam ritmo de expansão com convergência orçamentária.
+        </p>
+    </div>
+    <div class="pt-page-actions">
+        <a class="pt-btn" href="#indicadores" data-demo-action="Exportação do relatório mensal em PDF disponível na versão conectada."><i class="fa-solid fa-download"></i> Exportar Relatório Mensal</a>
+        <a class="pt-btn pt-btn-primary" asp-controller="Portal" asp-action="Consulting">
+            <i class="fa-regular fa-calendar-plus"></i> Agendar com Consultor Dedicado
+        </a>
+    </div>
+</div>
+
+<div class="pt-kpis">
+    <div class="pt-kpi">
+        <div class="top">
+            <span class="lbl">Margem Operacional</span>
+            <span class="ic"><i class="fa-solid fa-chart-line"></i></span>
+        </div>
+        <div class="val">19,4%</div>
+        <div class="delta"><i class="fa-solid fa-arrow-trend-up"></i> +3,8 p.p.</div>
+        <div class="pt-progress"><span style="width:92%"></span></div>
+        <div class="foot"><span>Meta Q3: 21,0%</span><strong>92% atingido</strong></div>
+    </div>
+
+    <div class="pt-kpi">
+        <div class="top">
+            <span class="lbl">Economia Mapeada</span>
+            <span class="ic navy"><i class="fa-solid fa-piggy-bank"></i></span>
+        </div>
+        <div class="val">R$ 420.000 <small>/ano</small></div>
+        <div class="delta" style="color:var(--pt-navy)">R$ 327.600 retidos</div>
+        <div class="pt-progress navy"><span style="width:78%"></span></div>
+        <div class="foot"><span>Projeto de compras</span><strong>78% progresso</strong></div>
+    </div>
+
+    <div class="pt-kpi">
+        <div class="top">
+            <span class="lbl">Entregáveis do Mês</span>
+            <span class="ic"><i class="fa-solid fa-list-check"></i></span>
+        </div>
+        <div class="val">5 <small>/ 6</small></div>
+        <div class="delta"><i class="fa-solid fa-circle-check"></i> No prazo</div>
+        <div class="pt-progress"><span style="width:83%"></span></div>
+        <div class="foot"><span>1 ação sob validação</span><strong>83%</strong></div>
+    </div>
+
+    <div class="pt-kpi">
+        <div class="top">
+            <span class="lbl">Saúde da Gestão</span>
+            <span class="ic navy"><i class="fa-solid fa-heart-pulse"></i></span>
+        </div>
+        <div class="val">88 <small>/ 100</small></div>
+        <div class="delta"><i class="fa-solid fa-shield-heart"></i> Excelente</div>
+        <div class="pt-progress navy"><span style="width:88%"></span></div>
+        <div class="foot"><span>Status</span><strong>Saudável e estável</strong></div>
+    </div>
+</div>
+
+<div class="pt-layout">
+    <div class="pt-stack">
+        <section class="pt-card" id="indicadores">
+            <div class="pt-card-head">
+                <div>
+                    <span class="kicker">Performance Operacional</span>
+                    <h2>Evolução Margem Líquida &amp; EBITDA</h2>
+                </div>
+                <div class="pt-chart-legend">
+                    <span><i class="pt-dot teal"></i> Margem EBITDA</span>
+                    <span><i class="pt-dot navy"></i> Margem Líquida</span>
+                </div>
+            </div>
+
+            <div class="pt-chart">
+                <svg viewBox="0 0 760 240" role="img" aria-label="Gráfico de linhas: margem EBITDA sobe de 16,8% em maio para 21,9% em outubro; margem líquida sobe de 9,6% para 13,8%.">
+                    <defs>
+                        <linearGradient id="ebitdaFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0e6f65" stop-opacity=".16" />
+                            <stop offset="100%" stop-color="#0e6f65" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+
+                    <g stroke="#eef0f7" stroke-width="1">
+                        <line x1="50" y1="30" x2="710" y2="30" />
+                        <line x1="50" y1="72.5" x2="710" y2="72.5" />
+                        <line x1="50" y1="115" x2="710" y2="115" />
+                        <line x1="50" y1="157.5" x2="710" y2="157.5" />
+                        <line x1="50" y1="200" x2="710" y2="200" />
+                    </g>
+                    <g fill="#8b93a3" font-size="12" font-family="'Source Sans 3', sans-serif">
+                        <text x="4" y="34">24%</text>
+                        <text x="4" y="76">19,5%</text>
+                        <text x="4" y="119">15%</text>
+                        <text x="4" y="161">10,5%</text>
+                        <text x="4" y="204">6%</text>
+                    </g>
+
+                    <path d="M50,98 L180,90 L310,86 L440,77 L570,64 L700,50 L700,200 L50,200 Z" fill="url(#ebitdaFill)" />
+                    <polyline points="50,98 180,90 310,86 440,77 570,64 700,50"
+                              fill="none" stroke="#0e6f65" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round" />
+                    <polyline points="50,166 180,160 310,157 440,149 570,138 700,126"
+                              fill="none" stroke="#123c69" stroke-width="2"
+                              stroke-dasharray="6 5" stroke-linecap="round" />
+
+                    <g fill="#0e6f65">
+                        <circle cx="50" cy="98" r="3.5" /><circle cx="180" cy="90" r="3.5" />
+                        <circle cx="310" cy="86" r="3.5" /><circle cx="440" cy="77" r="3.5" />
+                        <circle cx="570" cy="64" r="3.5" /><circle cx="700" cy="50" r="4.5" />
+                    </g>
+                    <g fill="#123c69">
+                        <circle cx="50" cy="166" r="3" /><circle cx="180" cy="160" r="3" />
+                        <circle cx="310" cy="157" r="3" /><circle cx="440" cy="149" r="3" />
+                        <circle cx="570" cy="138" r="3" /><circle cx="700" cy="126" r="3.5" />
+                    </g>
+
+                    <g fill="#8b93a3" font-size="12" font-family="'Source Sans 3', sans-serif" text-anchor="middle">
+                        <text x="50" y="228">Mai 24</text>
+                        <text x="180" y="228">Jun 24</text>
+                        <text x="310" y="228">Jul 24</text>
+                        <text x="440" y="228">Ago 24</text>
+                        <text x="570" y="228">Set 24</text>
+                        <text x="700" y="228" fill="#0e6f65" font-weight="700">Out 24</text>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="pt-insight">
+                <i class="fa-regular fa-lightbulb"></i>
+                <span>
+                    O descolamento positivo observado em setembro decorre da eliminação de ociosidade logística.
+                    <a asp-controller="Portal" asp-action="Documents" class="ms-1">Ver detalhamento contábil <i class="fa-solid fa-arrow-right"></i></a>
+                </span>
+            </div>
+        </section>
+
+        <section class="pt-card">
+            <div class="pt-card-head">
+                <div>
+                    <span class="kicker">Cronograma Executivo</span>
+                    <h2>Próximos Marcos e Entregáveis</h2>
+                </div>
+                <span class="pt-badge gray">Ciclo Mensal 09/12</span>
+            </div>
+
+            <div class="pt-milestones">
+                <div class="pt-milestone">
+                    <span class="ic"><i class="fa-regular fa-clipboard"></i></span>
+                    <div class="body">
+                        <h4>Modelagem de Novo Centro de Distribuição SP</h4>
+                        <div class="sub">
+                            <span><i class="fa-regular fa-user me-1"></i>Eduardo Albuquerque (Vértice)</span>
+                            <span><i class="fa-regular fa-calendar me-1"></i>28/Out/2024</span>
+                        </div>
+                    </div>
+                    <span class="pt-badge amber">Em revisão</span>
+                    <a class="go" asp-controller="Portal" asp-action="Projects" aria-label="Abrir ação"><i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="pt-milestone">
+                    <span class="ic teal"><i class="fa-solid fa-user-shield"></i></span>
+                    <div class="body">
+                        <h4>Matriz de Riscos de Fornecedores Críticos</h4>
+                        <div class="sub">
+                            <span><i class="fa-regular fa-user me-1"></i>Carlos Nogueira (Líder Interno Supply)</span>
+                            <span><i class="fa-regular fa-calendar me-1"></i>04/Nov/2024</span>
+                        </div>
+                    </div>
+                    <span class="pt-badge navy">Aguardando validação</span>
+                    <a class="go" asp-controller="Portal" asp-action="Projects" aria-label="Abrir ação"><i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="pt-milestone">
+                    <span class="ic"><i class="fa-solid fa-diagram-project"></i></span>
+                    <div class="body">
+                        <h4>Auditoria de Eficiência Fabril — Linha B</h4>
+                        <div class="sub">
+                            <span><i class="fa-regular fa-user me-1"></i>Equipe Vértice &amp; Eng. Roberto</span>
+                            <span><i class="fa-regular fa-calendar me-1"></i>11/Nov/2024</span>
+                        </div>
+                    </div>
+                    <span class="pt-badge teal">Em andamento</span>
+                    <a class="go" asp-controller="Portal" asp-action="Projects" aria-label="Abrir ação"><i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="pt-stack">
+        <section class="pt-side-card pt-consult-card">
+            <span class="kicker">Consultoria Exclusiva</span>
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="pt-badge green"><span class="pt-online"></span> Online agora</span>
+                <i class="fa-solid fa-headset" style="color:var(--pt-primary)"></i>
+            </div>
+            <div class="who">
+                <span class="pt-avatar lg">EA</span>
+                <div>
+                    <strong>Eduardo Albuquerque</strong>
+                    <span>Sócio Especialista em Eficiência</span>
+                    <span>Vértice Gestão Estratégica</span>
+                </div>
+            </div>
+            <div class="pt-reply"><i class="fa-regular fa-comment"></i> Tempo médio de resposta: 12 minutos</div>
+            <div class="pt-consult-actions">
+                <a class="pt-btn pt-btn-soft" asp-controller="Portal" asp-action="Consulting">
+                    <i class="fa-regular fa-comments"></i> Conversa Segura
+                </a>
+                <a class="pt-btn" asp-controller="Portal" asp-action="Consulting">
+                    <i class="fa-solid fa-file-signature"></i> Pedir Parecer
+                </a>
+            </div>
+        </section>
+
+        <section class="pt-side-card">
+            <span class="kicker">Governança Trimestral</span>
+            <div class="pt-meeting mt-2">
+                <div class="pt-date"><span>Out</span><strong>29</strong></div>
+                <div>
+                    <h4>Reunião de Alinhamento Q3</h4>
+                    <p>Apresentação da revisão orçamentária para a diretoria executiva e consolidação dos ganhos fabris.</p>
+                    <span class="when">14:30 – 16:00 (BRT)</span>
+                    <span class="room"><i class="fa-solid fa-video me-1"></i>Sala Virtual de Governança #04</span>
+                </div>
+            </div>
+            <button type="button" class="pt-btn pt-btn-primary pt-btn-block" data-demo-action="Sala virtual disponível na versão conectada ao Google Meet.">
+                <i class="fa-solid fa-link"></i> Acessar Sala Virtual
+            </button>
+        </section>
+
+        <section class="pt-side-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="kicker" style="color:var(--pt-danger)">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i> Requer atenção
+                </span>
+                <span class="pt-badge red">2 pendências</span>
+            </div>
+
+            <div class="pt-alert red">
+                <span class="tag"><i class="fa-solid fa-circle-exclamation"></i> Crítico · vence em 48h</span>
+                <h4>Assinatura de Termo de Renegociação</h4>
+                <p>Aprovação pendente da Cláusula 4.2 com o consórcio de matérias-primas.</p>
+                <a asp-controller="Portal" asp-action="Documents">Revisar e assinar <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+
+            <div class="pt-alert amber mt-2">
+                <span class="tag"><i class="fa-solid fa-lightbulb"></i> Oportunidade · impacto médio</span>
+                <h4>Crédito Fiscal Tributário Q2</h4>
+                <p>Identificado potencial residual de recuperação no valor de R$ 94.000.</p>
+                <a asp-controller="Portal" asp-action="Projects">Habilitar protocolo <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 mt-3" style="font-size:.62rem;color:var(--pt-muted)">
+                <i class="fa-solid fa-shield-halved"></i>
+                Conexão criptografada de ponta a ponta com Vértice Advisory Cloud.
+            </div>
+            <div class="d-flex flex-wrap gap-3 mt-2" style="font-size:.62rem">
+                <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none">Termos de Sigilo</a>
+                <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none">Auditoria Externa</a>
+                <a asp-controller="Home" asp-action="Contact" class="text-decoration-none">Canal de Ouvidoria</a>
+            </div>
+        </section>
+    </div>
+</div>

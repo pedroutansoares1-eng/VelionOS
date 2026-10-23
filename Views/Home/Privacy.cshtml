@@ -1,72 +1,107 @@
 ﻿@{
+    Layout = "_MarketingLayout";
     ViewData["Title"] = "Política de Privacidade";
+    ViewData["Description"] = "Como a Vértice Negócios coleta, usa, armazena e protege dados pessoais, em conformidade com a LGPD.";
 }
 
-@* O template padrão do ASP.NET ("Use this page to detail your site's privacy
-   policy.") estava no rodapé da página inicial, em inglês. *@
-<div class="row justify-content-center">
-    <div class="col-12 col-lg-9">
-        <div class="card card-custom p-4 p-md-5">
-            <h1 class="h3 fw-bold text-dark mb-1">Política de Privacidade</h1>
-            <p class="text-muted small mb-4">Última atualização: outubro de 2026</p>
+<section class="mk-section" style="padding-top:3.2rem">
+    <div class="mk-container" style="max-width:900px">
+        <span class="mk-kicker">Transparência &amp; LGPD</span>
+        <h1 style="font-size:clamp(2rem,4vw,2.8rem);margin:.4rem 0 .6rem">Política de Privacidade</h1>
+        <p class="lead" style="color:var(--mk-muted);max-width:730px">
+            Esta política explica quais dados pessoais a Vértice Negócios trata, com quais finalidades,
+            por quanto tempo e como você pode exercer os seus direitos como titular.
+        </p>
+        <p class="mb-0" style="font-size:.78rem;color:var(--mk-muted)">
+            Última atualização: 22 de outubro de 2026 · Lei Geral de Proteção de Dados (Lei nº 13.709/2018)
+        </p>
 
+        <div class="card card-custom p-4 p-md-5 mt-4">
+            <h2 class="h5 fw-bold">1. Quem é o controlador</h2>
             <p>
-                Esta página explica quais dados o Vélion OS trata, para que eles são usados e como você pode
-                exercer os seus direitos como titular, conforme a Lei Geral de Proteção de Dados (Lei
-                13.709/2018).
+                A <strong>Vértice Negócios Consultoria Estratégica</strong> (CNPJ 14.823.901/0001-44),
+                com sede na Av. Brigadeiro Faria Lima, 3477 — Itaim Bibi, São Paulo/SP, é a controladora
+                dos dados pessoais tratados neste site e no Portal do Cliente.
+            </p>
+            <p class="mb-0">
+                Encarregado de Proteção de Dados (DPO): <a href="mailto:privacidade@@verticenegocios.com.br">privacidade@@verticenegocios.com.br</a>.
             </p>
 
-            <h2 class="h5 fw-bold text-dark mt-4">Dados que o sistema trata</h2>
-            <ul class="text-muted">
-                <li><strong>Da sua conta:</strong> nome completo, e-mail, nome de usuário e o registro de quando a conta foi criada.</li>
-                <li><strong>De clientes cadastrados por você:</strong> nome ou razão social, CPF ou CNPJ, e-mail, telefone e endereço.</li>
-                <li><strong>Da operação comercial:</strong> pedidos, itens, valores, pagamentos, lançamentos financeiros e notas fiscais internas.</li>
-                <li><strong>Técnicos:</strong> registros de acesso com data, hora, endereço IP e o usuário autenticado, usados para segurança e auditoria.</li>
+            <h2 class="h5 fw-bold mt-4">2. Quais dados coletamos</h2>
+            <ul class="mb-0">
+                <li><strong>Formulário de contato:</strong> nome, e-mail corporativo, telefone/WhatsApp, empresa, área de interesse, mensagem, endereço IP e data/hora do envio.</li>
+                <li><strong>Portal do Cliente:</strong> nome, e-mail, perfil de acesso, registros de autenticação e trilha de acesso a documentos.</li>
+                <li><strong>Navegação:</strong> dados técnicos essenciais ao funcionamento e à segurança do site, como cookies de sessão e de proteção contra falsificação de requisição (CSRF).</li>
+            </ul>
+            <p class="mt-2 mb-0">
+                Não solicitamos dados sensíveis (origem racial, convicção religiosa, dados de saúde, biometria etc.)
+                por meio deste site. Se isso for necessário em um projeto, o tratamento será combinado em instrumento próprio.
+            </p>
+
+            <h2 class="h5 fw-bold mt-4">3. Para que usamos e com qual base legal</h2>
+            <ul class="mb-0">
+                <li><strong>Responder à sua solicitação de diagnóstico</strong> — consentimento (art. 7º, I) e procedimentos preliminares de contrato (art. 7º, V).</li>
+                <li><strong>Executar contratos de consultoria e operar o Portal do Cliente</strong> — execução de contrato (art. 7º, V).</li>
+                <li><strong>Proteger o site, prevenir fraudes e manter registros de auditoria</strong> — legítimo interesse (art. 7º, IX) e cumprimento de obrigação legal (art. 7º, II).</li>
+                <li><strong>Enviar comunicações institucionais</strong> — somente com consentimento específico, revogável a qualquer momento.</li>
             </ul>
 
-            <h2 class="h5 fw-bold text-dark mt-4">Para que os dados são usados</h2>
-            <ul class="text-muted">
-                <li>autenticar o acesso e manter a sua conta segura;</li>
-                <li>registrar e acompanhar pedidos, pagamentos e documentos fiscais internos;</li>
-                <li>gerar relatórios e indicadores do próprio negócio;</li>
-                <li>prevenir fraudes, investigar acessos indevidos e cumprir obrigações legais.</li>
+            <h2 class="h5 fw-bold mt-4">4. Compartilhamento</h2>
+            <p class="mb-0">
+                Não vendemos dados pessoais. Compartilhamos apenas o necessário com provedores de hospedagem,
+                e-mail corporativo e serviços de segurança, sempre sob contrato e dever de confidencialidade,
+                ou quando exigido por autoridade competente. Quando houver transferência internacional,
+                adotamos as salvaguardas previstas na LGPD.
+            </p>
+
+            <h2 class="h5 fw-bold mt-4">5. Cookies</h2>
+            <p class="mb-0">
+                Utilizamos apenas cookies essenciais: sessão autenticada e token antifraude. Não usamos cookies
+                de publicidade ou de rastreamento comportamental neste site. Você pode bloquear cookies no
+                navegador, mas o Portal do Cliente não funcionará sem os cookies essenciais.
+            </p>
+
+            <h2 class="h5 fw-bold mt-4">6. Por quanto tempo guardamos</h2>
+            <ul class="mb-0">
+                <li>Leads de contato: até 24 meses após a última interação, salvo obrigação legal ou relação contratual.</li>
+                <li>Registros de acesso ao portal: 12 meses, conforme o Marco Civil da Internet (Lei nº 12.965/2014).</li>
+                <li>Documentos contratuais e fiscais: pelo prazo legal aplicável, que pode chegar a 10 anos.</li>
             </ul>
 
-            <h2 class="h5 fw-bold text-dark mt-4">Compartilhamento</h2>
-            <p class="text-muted">
-                Os dados ficam no ambiente em que o sistema está hospedado e não são vendidos nem usados para
-                publicidade. Há uma única consulta a serviço de terceiro: ao cadastrar um cliente com CNPJ, o
-                sistema pode consultar a base pública da <em>receitaws.com.br</em> para conferir a razão social
-                e a situação cadastral. A consulta envia apenas o número do documento.
+            <h2 class="h5 fw-bold mt-4">7. Seus direitos</h2>
+            <p>
+                Você pode solicitar confirmação de tratamento, acesso, correção, anonimização, bloqueio,
+                eliminação, portabilidade, informação sobre compartilhamentos e revogação de consentimento.
+            </p>
+            <p class="mb-0">
+                Envie a solicitação para <a href="mailto:privacidade@@verticenegocios.com.br">privacidade@@verticenegocios.com.br</a>.
+                Responderemos em até 15 dias corridos. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
             </p>
 
-            <h2 class="h5 fw-bold text-dark mt-4">Segurança</h2>
-            <ul class="text-muted">
-                <li>as senhas são guardadas como hash (BCrypt) e nunca em texto legível;</li>
-                <li>o acesso é feito por sessão com cookie <code>HttpOnly</code>, em conexão HTTPS;</li>
-                <li>cada usuário vê apenas os pedidos e lançamentos que são dele; a visão de todos é restrita ao perfil administrador;</li>
-                <li>tentativas de acesso são limitadas por taxa e registradas para auditoria.</li>
-            </ul>
-
-            <h2 class="h5 fw-bold text-dark mt-4">Por quanto tempo</h2>
-            <p class="text-muted">
-                Os dados da conta e da operação são mantidos enquanto a conta existir. Registros exigidos por
-                obrigação legal ou fiscal podem ser mantidos pelo prazo previsto na legislação, mesmo após o
-                encerramento da conta.
+            <h2 class="h5 fw-bold mt-4">8. Segurança</h2>
+            <p class="mb-0">
+                Adotamos HTTPS, controle de acesso por perfil, registro de auditoria, hash de senhas e rotinas
+                de backup. Nenhum ambiente é totalmente imune a incidentes; em caso de incidente relevante,
+                comunicaremos os titulares e a ANPD nos prazos legais.
             </p>
 
-            <h2 class="h5 fw-bold text-dark mt-4">Seus direitos</h2>
-            <p class="text-muted">
-                Você pode pedir a confirmação do tratamento, o acesso, a correção, a portabilidade e a exclusão
-                dos seus dados, além de revogar consentimentos. Para exercer esses direitos, fale com o
-                administrador do sistema responsável pela sua conta.
+            <h2 class="h5 fw-bold mt-4">9. Alterações desta política</h2>
+            <p class="mb-0">
+                Podemos atualizar esta política para refletir mudanças legais ou operacionais. A data de
+                atualização no topo indica a versão vigente. Mudanças materiais serão comunicadas no site
+                ou pelos canais de atendimento.
             </p>
 
-            <div class="border-top pt-3 mt-4">
-                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-                    <i class="fa-solid fa-arrow-left me-2"></i>Voltar
-                </a>
-            </div>
+            <h2 class="h5 fw-bold mt-4">10. Contato</h2>
+            <p class="mb-0">
+                Dúvidas sobre privacidade: <a href="mailto:privacidade@@verticenegocios.com.br">privacidade@@verticenegocios.com.br</a>
+                ou (11) 3040-8800, de segunda a sexta, das 08h às 18h.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a class="btn-mk-primary" asp-controller="Home" asp-action="Contact">Falar com um especialista <i class="fa-solid fa-arrow-right"></i></a>
+            <a class="btn-mk-ghost" asp-controller="Home" asp-action="Index">Voltar ao início</a>
         </div>
     </div>
-</div>
+</section>

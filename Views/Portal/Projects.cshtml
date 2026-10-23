@@ -1,0 +1,479 @@
+@{
+    Layout = "_PortalLayout";
+}
+
+<div class="pt-page-head">
+    <div>
+        <span class="pt-eyebrow">Contrato Apex-2024.B • Ciclo Estratégico Vigente</span>
+        <h1>Projetos Estruturados &amp; Planos de Ação</h1>
+        <p>
+            Acompanhamento de metas de alto impacto, governança deliberativa e entregáveis
+            com validação contínua da consultoria Vértice.
+        </p>
+    </div>
+    <div class="pt-page-actions">
+        <button type="button" class="pt-btn" data-demo-action="Exportação do status report disponível na versão conectada ao ERP."><i class="fa-solid fa-file-export"></i> Exportar Status Report</button>
+        <button type="button" class="pt-btn pt-btn-primary" data-bs-toggle="modal" data-bs-target="#modalNovaAcao">
+            <i class="fa-solid fa-plus"></i> Propor Nova Ação / Demanda
+        </button>
+    </div>
+</div>
+
+<section class="pt-master">
+    <span class="kicker">Plano Mestre Ativo • Ciclo 2024.2</span>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <h2>Reestruturação Financeira &amp; Otimização de Compras</h2>
+            <p>
+                Fase operacional: consolidação das margens de fornecimento, saneamento tributário
+                direto e redesenho de logística reversa.
+            </p>
+        </div>
+        <span class="pt-badge green" style="background:rgba(255,255,255,.14);color:#fff">
+            <i class="fa-solid fa-circle-check"></i> Plano validado
+        </span>
+    </div>
+
+    <div class="pt-master-stats">
+        <div class="pt-master-stat">
+            <span>Tempo decorrido</span>
+            <strong>Mês 4 <small>/ 6 meses</small></strong>
+        </div>
+        <div class="pt-master-stat">
+            <span>Evolução geral</span>
+            <strong>68% <small>atingido</small></strong>
+        </div>
+        <div class="pt-master-stat">
+            <span>Próximo marco</span>
+            <strong>30/Nov <small>Auditoria DRE</small></strong>
+        </div>
+    </div>
+</section>
+
+<section class="pt-card mt-3">
+    <div class="pt-card-head">
+        <div>
+            <span class="kicker">Trilha de execução</span>
+            <h2>Fases do plano mestre</h2>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <div class="pt-ring" aria-label="68% concluído">
+                <svg width="64" height="64" viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="#ececf4" stroke-width="6" />
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="#0e6f65" stroke-width="6"
+                            stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="52.3" />
+                </svg>
+                <span class="pct">68%</span>
+            </div>
+            <div style="font-size:.66rem;color:var(--pt-muted)">OKRs<br /><strong style="color:var(--pt-ink)">Ciclo 2024.2</strong></div>
+        </div>
+    </div>
+
+    <div class="row g-3 align-items-center">
+        <div class="col-lg-7">
+            <div class="row g-2">
+                <div class="col-sm-6">
+                    <div class="pt-milestone">
+                        <span class="ic teal"><i class="fa-solid fa-check"></i></span>
+                        <div class="body"><h4>Diagnóstico &amp; Matriz de Riscos</h4><div class="sub"><span>Concluído</span></div></div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="pt-milestone">
+                        <span class="ic teal"><i class="fa-solid fa-check"></i></span>
+                        <div class="body"><h4>Renegociação Top 20 Contratos</h4><div class="sub"><span>Concluído</span></div></div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="pt-milestone" style="border-color:var(--pt-primary-line);background:var(--pt-primary-soft)">
+                        <span class="ic teal"><i class="fa-solid fa-arrows-rotate"></i></span>
+                        <div class="body"><h4>Validação DRE Semanal</h4><div class="sub"><span>Em execução</span></div></div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="pt-milestone">
+                        <span class="ic"><i class="fa-regular fa-circle"></i></span>
+                        <div class="body"><h4>Auditoria &amp; Transferência de Rotinas</h4><div class="sub"><span>Previsto</span></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="pt-subcard">
+                <div class="d-flex justify-content-between" style="font-size:.68rem;color:var(--pt-muted)">
+                    <span>Início: 01 de Julho</span>
+                    <span>Previsão: 15 de Janeiro</span>
+                </div>
+                <div class="pt-progress mt-2"><span style="width:68%"></span></div>
+                <div class="mt-2" style="font-size:.72rem;color:var(--pt-muted)">
+                    <strong style="color:var(--pt-primary)">Fase 3:</strong> Operação &amp; Indicadores em Execução
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="pt-layout mt-3">
+    <div class="pt-stack">
+        <section class="pt-card">
+            <div class="pt-card-head">
+                <div>
+                    <span class="kicker">Matriz de Planos de Ação &amp; OKRs</span>
+                    <h2>Iniciativas táticas prioritárias</h2>
+                </div>
+                <span class="meta" id="actionCount">Mostrando 4 planos de ação</span>
+            </div>
+
+            <div class="pt-tabs" role="group" aria-label="Filtrar planos de ação">
+                <button type="button" class="active" data-status="all">Todos (4)</button>
+                <button type="button" data-status="doing">Em andamento (2)</button>
+                <button type="button" data-status="approval">Sob aprovação (1)</button>
+                <button type="button" data-status="done">Concluídos (1)</button>
+            </div>
+
+            <div class="pt-search mb-3">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="actionSearch" placeholder="Buscar por ação, responsável ou frente..." aria-label="Buscar planos de ação" />
+            </div>
+
+            <div class="d-grid gap-2" id="actionList">
+                <article class="pt-action-card" data-status="doing" data-text="renegociação de contratos de insumos críticos compras estratégicas beatriz menezes">
+                    <div class="top">
+                        <span class="idx">01 · FRENTE</span>
+                        <div class="d-flex gap-1">
+                            <span class="pt-badge teal">Em execução</span>
+                            <span class="pt-badge gray">85%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="front">Compras Estratégicas</div>
+                        <h3>Renegociação de Contratos de Insumos Críticos</h3>
+                    </div>
+                    <div class="meta">
+                        <span><i class="fa-regular fa-user"></i> Resp: Dra. Beatriz Menezes</span>
+                        <span><i class="fa-solid fa-coins"></i> Impacto: R$ 180k/ano</span>
+                        <span><i class="fa-regular fa-calendar"></i> Prazo: 28/Nov</span>
+                    </div>
+                    <div class="foot">
+                        <div class="progress-line">
+                            <span>Avanço</span>
+                            <div class="pt-progress"><span style="width:85%"></span></div>
+                            <span>85%</span>
+                        </div>
+                        <button type="button" class="pt-btn pt-btn-sm" data-bs-toggle="modal" data-bs-target="#modalDetalhe">
+                            <i class="fa-regular fa-eye"></i> Ver detalhes
+                        </button>
+                    </div>
+                </article>
+
+                <article class="pt-action-card" data-status="approval" data-text="implantação de rotina dre semanal controladoria caixa roberto silva vértice">
+                    <div class="top">
+                        <span class="idx">02 · FRENTE</span>
+                        <div class="d-flex gap-1">
+                            <span class="pt-badge navy">Aguardando aprovação</span>
+                            <span class="pt-badge gray">Validação</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="front">Controladoria &amp; Caixa</div>
+                        <h3>Implantação de Rotina DRE Semanal</h3>
+                    </div>
+                    <div class="meta">
+                        <span><i class="fa-regular fa-user"></i> Resp: Roberto Silva + Consultoria Vértice</span>
+                        <span><i class="fa-solid fa-lightbulb"></i> Impacto: transparência integral de caixa</span>
+                        <span><i class="fa-regular fa-calendar"></i> Prazo: 15/Dez</span>
+                    </div>
+                    <div class="foot">
+                        <span style="font-size:.66rem;color:var(--pt-muted)"><i class="fa-solid fa-circle-info me-1"></i>Modelo aguarda sua validação executiva</span>
+                        <button type="button" class="pt-btn pt-btn-sm pt-btn-primary" data-demo-action="Aprovação registrada no fluxo demonstrativo; sem efeito no ambiente conectado.">
+                            <i class="fa-solid fa-user-shield"></i> Aprovar modelo
+                        </button>
+                    </div>
+                </article>
+
+                <article class="pt-action-card" data-status="doing" data-text="redução de ociosidade na logística supply chain distribuição marcelo castro neves">
+                    <div class="top">
+                        <span class="idx">03 · FRENTE</span>
+                        <div class="d-flex gap-1">
+                            <span class="pt-badge teal">Planejamento</span>
+                            <span class="pt-badge gray">20%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="front">Supply Chain &amp; Distribuição</div>
+                        <h3>Redução de Ociosidade na Logística</h3>
+                    </div>
+                    <div class="meta">
+                        <span><i class="fa-regular fa-user"></i> Resp: Marcelo Castro Neves</span>
+                        <span><i class="fa-solid fa-piggy-bank"></i> Impacto: -14% no custo de frete</span>
+                        <span><i class="fa-regular fa-calendar"></i> Prazo: 10/Jan</span>
+                    </div>
+                    <div class="foot">
+                        <div class="progress-line">
+                            <span>Avanço</span>
+                            <div class="pt-progress"><span style="width:20%"></span></div>
+                            <span>20%</span>
+                        </div>
+                        <button type="button" class="pt-btn pt-btn-sm" data-demo-action="Escopo completo disponível na versão conectada ao projeto."><i class="fa-solid fa-ruler"></i> Ver escopo</button>
+                    </div>
+                </article>
+
+                <article class="pt-action-card" data-status="done" data-text="unificação de cadastros erp ti operações fiscais">
+                    <div class="top">
+                        <span class="idx">04 · FRENTE</span>
+                        <div class="d-flex gap-1">
+                            <span class="pt-badge green"><i class="fa-solid fa-check"></i> Concluído</span>
+                            <span class="pt-badge gray">100%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="front">TI &amp; Operações Fiscais</div>
+                        <h3>Unificação de Cadastros ERP</h3>
+                    </div>
+                    <div class="meta">
+                        <span><i class="fa-regular fa-calendar-check"></i> Finalizado em: 12/Out</span>
+                        <span><i class="fa-solid fa-circle-check"></i> Impacto: erro zero em emissão fiscal</span>
+                        <span><i class="fa-solid fa-user-check"></i> Homologado pelo diretor</span>
+                    </div>
+                    <div class="foot">
+                        <span style="font-size:.66rem;color:var(--pt-muted)"><i class="fa-solid fa-box-archive me-1"></i>Dossiê da entrega disponível</span>
+                        <a class="pt-btn pt-btn-sm" asp-controller="Portal" asp-action="Documents">
+                            <i class="fa-solid fa-inbox"></i> Dossiê da entrega
+                        </a>
+                    </div>
+                </article>
+            </div>
+
+            <p class="mb-0 mt-3" id="actionEmpty" hidden style="font-size:.75rem;color:var(--pt-muted)">Nenhum plano corresponde ao filtro.</p>
+        </section>
+
+        <section class="pt-card">
+            <div class="pt-card-head">
+                <div>
+                    <span class="kicker"><i class="fa-solid fa-gavel me-1"></i> Governança &amp; Compliance</span>
+                    <h2>Registro de Decisões do Comitê Executivo</h2>
+                </div>
+                <span class="meta"><i class="fa-solid fa-fingerprint me-1"></i> Atas assinadas digitalmente</span>
+            </div>
+
+            <div class="pt-stack">
+                <div class="pt-subcard">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="pt-badge navy">Ata #2024-11</span>
+                        <span style="font-size:.66rem;color:var(--pt-muted)">04 de Novembro, 2024</span>
+                        <span class="pt-badge green"><i class="fa-solid fa-fingerprint"></i> ICP-Brasil</span>
+                    </div>
+                    <p style="font-size:.76rem;color:var(--pt-muted);margin:0 0 .4rem">
+                        <strong>Deliberação 01/11:</strong> homologação da substituição da frota própria do canal Sul
+                        por contratação sob demanda de terceiros dedicados, com teto fixado em R$ 92.000/mês.
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <span style="font-size:.64rem;color:var(--pt-soft)">Presentes: Roberto Silva, Mariana Vaz (Vértice), Marcelo Neves</span>
+                        <button type="button" class="pt-linklike" data-demo-action="Leitura da ata disponível na versão conectada."><i class="fa-solid fa-paperclip"></i> Visualizar ata (PDF)</button>
+                    </div>
+                </div>
+
+                <div class="pt-subcard">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="pt-badge navy">Ata #2024-10</span>
+                        <span style="font-size:.66rem;color:var(--pt-muted)">18 de Outubro, 2024</span>
+                        <span class="pt-badge green"><i class="fa-solid fa-fingerprint"></i> ICP-Brasil</span>
+                    </div>
+                    <p style="font-size:.76rem;color:var(--pt-muted);margin:0 0 .4rem">
+                        <strong>Deliberação 02/10:</strong> aprovação da política de alçada para compras extraordinárias
+                        e implementação do fluxo de aprovação com dupla chave para valores acima de R$ 50k.
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <span style="font-size:.64rem;color:var(--pt-soft)">Presentes: Roberto Silva, Dra. Beatriz Menezes, Mariana Vaz (Vértice)</span>
+                        <button type="button" class="pt-linklike" data-demo-action="Leitura da ata disponível na versão conectada."><i class="fa-solid fa-paperclip"></i> Visualizar ata (PDF)</button>
+                    </div>
+                </div>
+
+                <div class="pt-subcard">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="pt-badge navy">Ata #2024-09</span>
+                        <span style="font-size:.66rem;color:var(--pt-muted)">27 de Setembro, 2024</span>
+                        <span class="pt-badge green"><i class="fa-solid fa-fingerprint"></i> ICP-Brasil</span>
+                    </div>
+                    <p style="font-size:.76rem;color:var(--pt-muted);margin:0 0 .4rem">
+                        <strong>Deliberação 01/09:</strong> definição do índice de corte de 8% nos centros de custo
+                        não operacionais para o fechamento do 4º trimestre.
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <span style="font-size:.64rem;color:var(--pt-soft)">Presentes: Conselho Executivo Integral Apex &amp; Liderança Vértice</span>
+                        <button type="button" class="pt-linklike" data-demo-action="Leitura da ata disponível na versão conectada."><i class="fa-solid fa-paperclip"></i> Visualizar ata (PDF)</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="pt-stack">
+        <section class="pt-side-card">
+            <div class="who d-flex gap-2 align-items-center">
+                <span class="pt-avatar lg">MV</span>
+                <div>
+                    <strong style="font-family:var(--pt-font-head);font-size:.9rem">Mariana Vaz</strong>
+                    <span style="display:block;font-size:.66rem;color:var(--pt-muted)">Sócia Consultora Vértice</span>
+                </div>
+            </div>
+            <div class="pt-insight mt-3">
+                <i class="fa-regular fa-lightbulb"></i>
+                <span>
+                    <strong>Parecer técnico da semana:</strong> a negociação de insumos atingiu 85% e já supera
+                    a projeção de economia do trimestre. Recomendamos antecipar a assinatura do termo com a
+                    Dow Química até 28/Nov para garantir o desconto no lote do Q1.
+                </span>
+            </div>
+            <a class="pt-btn pt-btn-primary pt-btn-block mt-3" asp-controller="Portal" asp-action="Consulting">
+                <i class="fa-regular fa-calendar"></i> Agendar alinhamento direto
+            </a>
+            <div class="text-center mt-2" style="font-size:.62rem;color:var(--pt-muted)">Próxima sessão pré-agendada: quinta, 10:00</div>
+        </section>
+
+        <section class="pt-side-card">
+            <span class="kicker">Visita técnica #04</span>
+            <h3 style="font-size:.95rem;font-weight:800;margin:.35rem 0 .2rem">Centro de Distribuição SP</h3>
+            <span class="pt-badge green mb-2"><i class="fa-solid fa-check"></i> Auditoria física concluída</span>
+            <p style="font-size:.74rem;color:var(--pt-muted);line-height:1.55;margin:0">
+                Mapeamento in loco reduziu 320 m² de área retida por estoque inativo, liberando espaço
+                para o novo terminal logístico.
+            </p>
+        </section>
+
+        <section class="pt-side-card">
+            <span class="kicker">Indicadores do plano</span>
+            <div class="d-grid gap-2 mt-2">
+                <div class="pt-subcard d-flex justify-content-between align-items-center">
+                    <span style="font-size:.72rem;color:var(--pt-muted)">Impacto mapeado total</span>
+                    <strong style="font-family:var(--pt-font-head);color:var(--pt-primary)">R$ 540k/ano</strong>
+                </div>
+                <div class="pt-subcard d-flex justify-content-between align-items-center">
+                    <span style="font-size:.72rem;color:var(--pt-muted)">Já validado em compras</span>
+                    <strong style="font-family:var(--pt-font-head)">R$ 180k</strong>
+                </div>
+                <div class="pt-subcard d-flex justify-content-between align-items-center">
+                    <span style="font-size:.72rem;color:var(--pt-muted)">Aderência aos prazos</span>
+                    <strong style="font-family:var(--pt-font-head);color:var(--pt-success)">94,2%</strong>
+                </div>
+                <div class="pt-subcard d-flex justify-content-between align-items-center">
+                    <span style="font-size:.72rem;color:var(--pt-muted)">Eficiência logística alvo</span>
+                    <strong style="font-family:var(--pt-font-head)">-14%</strong>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNovaAcao" tabindex="-1" aria-labelledby="modalNovaAcaoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:16px;border:1px solid var(--pt-border)">
+            <div class="modal-header">
+                <div>
+                    <span class="pt-eyebrow">Comitê executivo</span>
+                    <h2 class="modal-title" id="modalNovaAcaoLabel" style="font-size:1.15rem">Propor nova ação ou demanda</h2>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:.8rem;color:var(--pt-muted)">
+                    Submeta uma necessidade ao Comitê Executivo e à Consultoria Vértice para estudo de
+                    viabilidade e impacto no cronograma.
+                </p>
+                <div class="mb-3">
+                    <label class="form-label" style="font-size:.75rem;font-weight:700">Título da demanda / objetivo</label>
+                    <input class="form-control" placeholder="Ex.: Revisar política de frete para o canal Norte" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="font-size:.75rem;font-weight:700">Frente relacionada</label>
+                    <select class="form-select">
+                        <option>Financeiro &amp; Controladoria</option>
+                        <option>Compras &amp; Suprimentos</option>
+                        <option>Logística &amp; Operações</option>
+                        <option>Tecnologia &amp; Processos</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="font-size:.75rem;font-weight:700">Impacto estimado</label>
+                    <input class="form-control" placeholder="Ex.: R$ 80k/ano" />
+                </div>
+                <div>
+                    <label class="form-label" style="font-size:.75rem;font-weight:700">Descrição e justificativa de negócio</label>
+                    <textarea class="form-control" rows="3" placeholder="Contexto, urgência e resultado esperado."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="pt-btn" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="pt-btn pt-btn-primary" data-bs-dismiss="modal">
+                    <i class="fa-solid fa-paper-plane"></i> Enviar para análise
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalDetalhe" tabindex="-1" aria-labelledby="modalDetalheLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:16px;border:1px solid var(--pt-border)">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalDetalheLabel" style="font-size:1.1rem">Detalhes da ação</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <h3 style="font-size:.95rem;font-weight:800">Renegociação de Contratos de Insumos Críticos</h3>
+                <div class="d-grid gap-2 mt-3">
+                    <div class="pt-subcard d-flex justify-content-between"><span style="font-size:.74rem;color:var(--pt-muted)">Responsável designado</span><strong style="font-size:.76rem">Dra. Beatriz Menezes</strong></div>
+                    <div class="pt-subcard d-flex justify-content-between"><span style="font-size:.74rem;color:var(--pt-muted)">Impacto mapeado</span><strong style="font-size:.76rem">R$ 180k/ano</strong></div>
+                    <div class="pt-subcard d-flex justify-content-between"><span style="font-size:.74rem;color:var(--pt-muted)">Data limite</span><strong style="font-size:.76rem">28/Nov</strong></div>
+                    <div class="pt-subcard d-flex justify-content-between"><span style="font-size:.74rem;color:var(--pt-muted)">Status atual de entrega</span><strong style="font-size:.76rem">Em execução (85%)</strong></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="pt-btn pt-btn-primary" data-bs-dismiss="modal">Concluir visualização</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script nonce="@Context.Items["CspNonce"]">
+        (function () {
+            var tabs = document.querySelectorAll('.pt-tabs [data-status]');
+            var cards = document.querySelectorAll('#actionList [data-status]');
+            var search = document.getElementById('actionSearch');
+            var empty = document.getElementById('actionEmpty');
+            var count = document.getElementById('actionCount');
+            var status = 'all';
+
+            // Busca em pt-BR sem exigir acentuação: "logistica" encontra "logística".
+            function normalize(value) {
+                return (value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            }
+
+            function apply() {
+                var term = normalize(search && search.value);
+                var visible = 0;
+                cards.forEach(function (card) {
+                    var okStatus = status === 'all' || card.getAttribute('data-status') === status;
+                    var text = normalize(card.getAttribute('data-text'));
+                    var okTerm = !term || text.indexOf(term) !== -1;
+                    var show = okStatus && okTerm;
+                    card.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                });
+                if (empty) empty.hidden = visible !== 0;
+                if (count) count.textContent = 'Mostrando ' + visible + (visible === 1 ? ' plano de ação' : ' planos de ação');
+            }
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    tabs.forEach(function (t) { t.classList.remove('active'); });
+                    tab.classList.add('active');
+                    status = tab.getAttribute('data-status');
+                    apply();
+                });
+            });
+            if (search) search.addEventListener('input', apply);
+        })();
+    </script>
+}

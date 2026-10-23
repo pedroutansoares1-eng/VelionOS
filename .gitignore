@@ -13,3 +13,8 @@ vulnerabilidades.txt
 GestPro.Tests/TestResults/
 TestResults/
 coverage.cobertura.xml
+
+# Loop visual (deps e saídas do gate)
+tools/visual-gate/node_modules/
+tools/visual-gate/out/
+.auth/
