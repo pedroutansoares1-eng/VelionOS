@@ -96,6 +96,13 @@ public class GestProWebAppFactory : WebApplicationFactory<Program>
     /// Devolve um cliente HTTP já autenticado (cookie de sessão) para o usuário
     /// informado. O login é feito uma única vez por usuário e reaproveitado.
     /// </summary>
+    /// <remarks>
+    /// NÃO use <c>using</c> com o retorno: o cliente fica no cache e é
+    /// compartilhado por todas as classes da coleção. Descartá-lo aqui quebra os
+    /// testes seguintes com <c>ObjectDisposedException</c> (137 falhas em cascata
+    /// na primeira vez que isso aconteceu). Se precisar descartar, crie outro
+    /// com <see cref="CreateClientWithIp"/> e autentique-o no fluxo do teste.
+    /// </remarks>
     public async Task<HttpClient> GetAuthenticatedClientAsync(string username, string password)
     {
         lock (_authedClients)

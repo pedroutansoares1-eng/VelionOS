@@ -1,4 +1,5 @@
 @using System.Security.Claims
+@using GestPro.Services
 @{
     Layout = "_PortalLayout";
     var displayName = User.FindFirst(ClaimTypes.GivenName)?.Value
@@ -6,9 +7,9 @@
                        ?? "Roberto";
     var firstName = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Roberto";
 
-    // Saudação pelo horário de Brasília (UTC-3, sem horário de verão desde 2019).
-    var brHour = DateTime.UtcNow.AddHours(-3).Hour;
-    var greeting = brHour < 12 ? "Bom dia" : brHour < 18 ? "Boa tarde" : "Boa noite";
+    // Saudação pelo horário de Brasília via RelogioBrasil (TimeZoneInfo, com
+    // queda para UTC-3) — antes era um offset fixo na própria view.
+    var greeting = RelogioBrasil.Saudacao(RelogioBrasil.AgoraBrasilia());
 }
 
 <div class="pt-page-head">
@@ -89,7 +90,7 @@
             </div>
 
             <div class="pt-chart">
-                <svg viewBox="0 0 760 240" role="img" aria-label="Gráfico de linhas: margem EBITDA sobe de 16,8% em maio para 21,9% em outubro; margem líquida sobe de 9,6% para 13,8%.">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 760 240" role="img" aria-label="Gráfico de linhas: margem EBITDA sobe de 16,8% em maio para 21,9% em outubro; margem líquida sobe de 9,6% para 13,8%.">
                     <defs>
                         <linearGradient id="ebitdaFill" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stop-color="#0e6f65" stop-opacity=".16" />
@@ -269,7 +270,7 @@
 
             <div class="d-flex align-items-center gap-2 mt-3" style="font-size:.62rem;color:var(--pt-muted)">
                 <i class="fa-solid fa-shield-halved"></i>
-                Conexão criptografada de ponta a ponta com Vértice Advisory Cloud.
+                Ambiente de demonstração: a conexão com a plataforma será fechada na versão conectada.
             </div>
             <div class="d-flex flex-wrap gap-3 mt-2" style="font-size:.62rem">
                 <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none">Termos de Sigilo</a>

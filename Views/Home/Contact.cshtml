@@ -33,10 +33,10 @@
                         <div>
                             <h4>Atendimento imediato</h4>
                             <p>Central gratuita nacional</p>
-                            <a href="tel:08005910022">0800 591 0022</a>
+                            <a href="tel:08007204000">0800 720 4000</a>
                             <p class="mt-1">Ligação gratuita de todo o Brasil (telefonia fixa e celular).</p>
                             <p class="mt-2 mb-1">Sede corporativa direta (São Paulo)</p>
-                            <a href="tel:+551134567890">(11) 3456-7890</a>
+                            <a href="tel:+551130408800">(11) 3040-8800</a>
                         </div>
                     </div>
 
@@ -112,50 +112,52 @@
                         <p>Preencha os dados essenciais para direcionarmos a conversa ao sócio responsável pela sua vertical de mercado.</p>
 
                         <form asp-controller="Home" asp-action="Contact" method="post" novalidate>
-                            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
 
                             <div class="row g-3">
                                 <div class="col-12">
                                     <label class="form-label" asp-for="Name">Seu nome completo <span class="text-danger">*</span></label>
-                                    <input class="form-control" asp-for="Name" autocomplete="name" placeholder="Como podemos chamar você?" />
+                                    <input class="form-control" asp-for="Name" required aria-required="true" autocomplete="name" placeholder="Como podemos chamar você?" />
                                     <span class="text-danger small" asp-validation-for="Name"></span>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" asp-for="Email">E-mail corporativo <span class="text-danger">*</span></label>
-                                    <input class="form-control" asp-for="Email" type="email" autocomplete="email" placeholder="voce@empresa.com.br" />
+                                    <input class="form-control" asp-for="Email" type="email" required aria-required="true" autocomplete="email" placeholder="voce@empresa.com.br" />
                                     <span class="text-danger small" asp-validation-for="Email"></span>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" asp-for="Phone">Telefone / WhatsApp com DDD <span class="text-danger">*</span></label>
-                                    <input class="form-control" asp-for="Phone" type="tel" autocomplete="tel" placeholder="(11) 99999-9999" />
+                                    <input class="form-control" asp-for="Phone" type="tel" required aria-required="true" autocomplete="tel" placeholder="(11) 99999-9999" />
                                     <span class="text-danger small" asp-validation-for="Phone"></span>
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label" asp-for="Company">Nome da sua empresa <span class="text-danger">*</span></label>
-                                    <input class="form-control" asp-for="Company" autocomplete="organization" placeholder="Razão social ou nome fantasia" />
+                                    <input class="form-control" asp-for="Company" required aria-required="true" autocomplete="organization" placeholder="Razão social ou nome fantasia" />
                                     <span class="text-danger small" asp-validation-for="Company"></span>
                                 </div>
                                 <div class="col-12">
-                                    <span class="form-label d-block mb-2">Área onde mais precisa de apoio hoje <span class="text-danger">*</span></span>
-                                    <div class="mk-radio-grid">
+                                    <fieldset class="mk-fieldset">
+                                        <legend class="form-label d-block mb-2">Área onde mais precisa de apoio hoje <span class="text-danger">*</span></legend>
+                                        <div class="mk-radio-grid">
                                         <div class="mk-radio">
-                                            <input asp-for="Area" type="radio" value="Gestão Financeira & Caixa" id="areaFin" />
+                                            <input asp-for="Area" type="radio" required aria-required="true" value="Gestão Financeira &amp; Caixa" id="areaFin" />
                                             <label for="areaFin"><strong>Gestão Financeira &amp; Caixa</strong><span>Valuation, fluxo, alavancagem</span></label>
                                         </div>
                                         <div class="mk-radio">
-                                            <input asp-for="Area" type="radio" value="Organização de Processos" id="areaProc" />
+                                            <input asp-for="Area" type="radio" required aria-required="true" value="Organização de Processos" id="areaProc" />
                                             <label for="areaProc"><strong>Organização de Processos</strong><span>Eficiência operacional e governança</span></label>
                                         </div>
                                         <div class="mk-radio">
-                                            <input asp-for="Area" type="radio" value="Planejamento Estratégico" id="areaPlan" />
+                                            <input asp-for="Area" type="radio" required aria-required="true" value="Planejamento Estratégico" id="areaPlan" />
                                             <label for="areaPlan"><strong>Planejamento Estratégico</strong><span>Expansão, OKRs e novos mercados</span></label>
                                         </div>
                                         <div class="mk-radio">
-                                            <input asp-for="Area" type="radio" value="Outro / Desafio Misto" id="areaOutro" />
+                                            <input asp-for="Area" type="radio" required aria-required="true" value="Outro / Desafio Misto" id="areaOutro" />
                                             <label for="areaOutro"><strong>Outro / Desafio Misto</strong><span>M&amp;A, sucessão ou turnaround</span></label>
                                         </div>
-                                    </div>
-                                    <span class="text-danger small" asp-validation-for="Area"></span>
+                                        </div>
+                                        <span class="text-danger small" asp-validation-for="Area"></span>
+                                    </fieldset>
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label" asp-for="Message">Mensagem ou principal desafio <span class="text-muted fw-normal">(opcional)</span></label>
@@ -218,7 +220,7 @@
 
         <div class="mk-badges mt-4">
             <span><i class="fa-solid fa-shield-halved"></i> Conformidade LGPD</span>
-            <span><i class="fa-solid fa-certificate"></i> ISO 27001 Certified Practices</span>
+            <span><i class="fa-solid fa-certificate"></i> Práticas alinhadas à ISO 27001</span>
             <span><i class="fa-solid fa-scale-balanced"></i> IBGC Member Guidelines</span>
         </div>
     </div>
@@ -251,10 +253,24 @@
                 });
             }
 
-            form.addEventListener('submit', function () { setTimeout(syncAria, 0); });
+            form.addEventListener('submit', function () {
+                setTimeout(function () {
+                    syncAria();
+                    // 3.3.1 + 2.4.3: sem foco explícito, o usuário de leitor de tela
+                    // não é levado ao erro — o sumário é anunciado (role="alert") mas
+                    // o cursor continua onde estava.
+                    var primeiroInvalido = form.querySelector('.input-validation-error');
+                    if (primeiroInvalido) primeiroInvalido.focus();
+                }, 0);
+            });
             form.addEventListener('input', syncAria);
             form.addEventListener('change', syncAria);
             syncAria();
+
+            // Erro vindo do servidor (ModelState inválido, whitelist de área,
+            // banco indisponível): o HTML já traz .input-validation-error.
+            var invalidoNoLoad = form.querySelector('.input-validation-error');
+            if (invalidoNoLoad) invalidoNoLoad.focus();
         })();
     </script>
 }

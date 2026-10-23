@@ -38,6 +38,8 @@
   letter-spacing: -.03em;
 }
 .mk-body a { color: var(--mk-primary); }
+/* Alvo do skip link: focável por script, sem contorno de clique. */
+#conteudo:focus, #conteudo:focus-visible { outline: none; }
 .mk-container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
 
 /* ---------- Header ---------- */
@@ -440,6 +442,24 @@
 .mk-privacy i { color: var(--mk-primary); margin-top: .15rem; }
 .mk-consent { margin: 0 0 .85rem; font-size: .72rem; line-height: 1.55; color: var(--mk-muted); }
 .mk-consent a { color: var(--mk-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Grupo de radios: fieldset/legend dá nome acessível ao conjunto (WCAG 1.3.1). */
+.mk-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.mk-fieldset legend { float: left; width: 100%; padding: 0; margin-bottom: .5rem; }
+
+/* ---------- Indicador de foco (WCAG 2.4.11 Focus Appearance) ----------
+   Sem regra própria o ring vinha do UA e saía com 1px em vários componentes
+   (.pt-iconbtn, links inline, .pt-dir). Espessura e offset explícitos, e
+   dupla cor (primária + branco) para funcionar sobre fundos escuros e claros. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--mk-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.mk-body :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--mk-primary);
+  outline-offset: 2px;
+}
 .mk-map {
   margin-top: 1.2rem; border-radius: 16px; border: 1px solid var(--mk-border);
   min-height: 220px; position: relative; overflow: hidden;

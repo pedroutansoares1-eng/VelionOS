@@ -7,8 +7,9 @@
         <span class="pt-eyebrow"><i class="fa-solid fa-lock me-1"></i> Cofre Seguro Vértice v2.4</span>
         <h1>Repositório de Documentos &amp; Relatórios Executivos</h1>
         <p>
-            Ambiente corporativo de alta custódia digital. Documentos validados por assinatura
-            criptográfica e rastreabilidade total em livro-razão de acessos.
+            Acervo executivo da organização. Neste ambiente de demonstração os arquivos são
+            conteúdo estático; a custódia digital e a trilha de acessos entram com a
+            integração real.
         </p>
     </div>
     <div class="pt-page-actions">
@@ -125,7 +126,7 @@
                     <span class="kicker">Índice geral de custódia</span>
                     <h2>32 arquivos auditáveis</h2>
                 </div>
-                <span class="meta" id="docCount">Mostrando 8 de 32</span>
+                <span class="meta" id="docCount" role="status" aria-live="polite">Mostrando 8 de 32</span>
             </div>
 
             <div class="pt-toolbar">
@@ -148,6 +149,7 @@
             <span class="pt-scroll-hint"><i class="fa-solid fa-arrows-left-right"></i> Deslize a tabela para o lado para ver todas as colunas.</span>
             <div class="pt-table-wrap">
                 <table class="pt-table">
+                    <caption class="visually-hidden">Documentos do acervo: arquivo, categoria, data de emissão, responsável, tamanho, nível de sigilo e ações disponíveis.</caption>
                     <thead>
                         <tr>
                             <th scope="col">Documento / arquivo</th>
@@ -156,7 +158,7 @@
                             <th scope="col">Responsável</th>
                             <th scope="col">Tamanho</th>
                             <th scope="col">Sigilo</th>
-                            <th scope="col"></th>
+                            <th scope="col"><span class="visually-hidden">Ações</span></th>
                         </tr>
                     </thead>
                     <tbody id="docTable">
@@ -237,7 +239,7 @@
             </div>
 
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-                <span style="font-size:.68rem;color:var(--pt-muted)" id="docEmpty" hidden>Nenhum documento corresponde ao filtro.</span>
+                <span style="font-size:.68rem;color:var(--pt-muted)" id="docEmpty" role="status" aria-live="polite" hidden>Nenhum documento corresponde ao filtro.</span>
                 <nav class="d-flex gap-1 ms-auto" aria-label="Paginação de documentos" id="docPager">
                     <button class="pt-btn pt-btn-sm" type="button" id="docPrev" aria-label="Página anterior" disabled><i class="fa-solid fa-chevron-left"></i></button>
                     <span class="d-flex gap-1" id="docPages"></span>
@@ -262,7 +264,7 @@
                     <div class="body">
                         <strong>Mariana Vaz</strong>
                         <span>Visualizou DRE Gerencial — Out/2024</span>
-                        <span class="ip">IP 189.45.22.10</span>
+                        <span class="ip">São Paulo / SP · sessão autenticada</span>
                     </div>
                 </div>
                 <div class="pt-audit-item">
@@ -270,7 +272,7 @@
                     <div class="body">
                         <strong>Roberto Silva</strong>
                         <span>Baixou Laudo de Valuation</span>
-                        <span class="ip">IP 177.92.14.88</span>
+                        <span class="ip">São Paulo / SP · sessão autenticada</span>
                     </div>
                 </div>
                 <div class="pt-audit-item">
@@ -278,7 +280,7 @@
                     <div class="body">
                         <strong>Dr. Henrique Sales</strong>
                         <span>Carregou novo laudo (versão 2)</span>
-                        <span class="ip">IP 201.17.55.3</span>
+                        <span class="ip">São Paulo / SP · sessão autenticada</span>
                     </div>
                 </div>
                 <div class="pt-audit-item">
@@ -292,7 +294,7 @@
             </div>
             <div class="pt-insight">
                 <i class="fa-solid fa-lock"></i>
-                <span>Registro imutável em livro-razão. Cada download exige reautenticação para níveis <strong>Restrito</strong> e <strong>Conselho</strong>.</span>
+                <span>Trilha de acessos ilustrativa no ambiente de demonstração; reautenticação por nível será aplicada na versão conectada.</span>
             </div>
         </section>
 
@@ -324,12 +326,12 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <div class="modal-body">
-                <div class="pt-dropzone mb-3">
+                <label class="pt-dropzone mb-3" for="docFile">
                     <i class="fa-solid fa-cloud-arrow-up"></i>
                     <strong>Arraste o arquivo ou clique para selecionar</strong>
-                    <span>PDF, XLSX, DOCX ou PPTX • até 25 MB • criptografia em repouso</span>
-                    <input type="file" class="d-none" aria-label="Selecionar arquivo" />
-                </div>
+                    <span>PDF, XLSX, DOCX ou PPTX • até 25 MB</span>
+                    <input type="file" class="visually-hidden" id="docFile" aria-label="Selecionar arquivo" />
+                </label>
                 <div class="mb-3">
                     <label class="form-label" style="font-size:.75rem;font-weight:700">Título do documento</label>
                     <input class="form-control" placeholder="Ex.: Balanço Patrimonial — Novembro 2024" />

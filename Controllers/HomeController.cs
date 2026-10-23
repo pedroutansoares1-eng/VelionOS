@@ -1,12 +1,14 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using GestPro.Data;
 using GestPro.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 namespace GestPro.Controllers;
 
-public class HomeController : Controller
+public partial class HomeController : Controller
 {
     private static readonly HashSet<string> AllowedAreas = new(StringComparer.Ordinal)
     {
@@ -15,6 +17,33 @@ public class HomeController : Controller
         "Planejamento Estratégico",
         "Outro / Desafio Misto"
     };
+
+    /// <summary>
+    /// Remove marcação HTML e caracteres de controle dos campos de texto do lead.
+    /// </summary>
+    /// <remarks>
+    /// O Razor encodifica na saída, então hoje não há XSS executável — mas o lead é
+    /// PII de terceiro guardada em banco e o próximo leitor (painel de leads,
+    /// exportação CSV, integração com CRM) não é obrigado a saber disso. Foi
+    /// reproduzido o armazenamento cru de <c>&lt;script&gt;</c>/<c>&lt;img onerror&gt;</c>
+    /// antes desta sanitização; agora a gravação só guarda texto.
+    /// NÃO é encodado em entidade (&amp;lt;): só as tags são removidas, para o texto
+    /// legível no banco — "A &amp; B" continua "A & B".
+    /// </remarks>
+    private static string Sanitize(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+
+        var text = TagRegex().Replace(value, string.Empty);   // <script>, <img ...>, etc.
+        text = ControlRegex().Replace(text, string.Empty);    // \0-\x1F exceto \t\n\r
+        return text.Trim();
+    }
+
+    [GeneratedRegex("<[^>]*>")]
+    private static partial Regex TagRegex();
+
+    [GeneratedRegex("[\u0000-\u0008\u000B\u000C\u000E-\u001F]")]
+    private static partial Regex ControlRegex();
 
     private readonly AppDbContext _db;
     private readonly ILogger<HomeController> _logger;
@@ -87,18 +116,33 @@ public class HomeController : Controller
 
         var lead = new ContactLead
         {
-            Name = model.Name.Trim(),
-            Email = model.Email.Trim(),
-            Phone = model.Phone.Trim(),
-            Company = model.Company.Trim(),
-            Area = model.Area.Trim(),
-            Message = string.IsNullOrWhiteSpace(model.Message) ? null : model.Message.Trim(),
+            Name = Sanitize(model.Name),
+            Email = Sanitize(model.Email),
+            Phone = Sanitize(model.Phone),
+            Company = Sanitize(model.Company),
+            Area = Sanitize(model.Area),
+            Message = string.IsNullOrWhiteSpace(model.Message) ? null : Sanitize(model.Message),
             CreatedAtUtc = DateTime.UtcNow,
             SourceIp = HttpContext.Connection.RemoteIpAddress?.ToString()
         };
 
-        _db.ContactLeads.Add(lead);
-        await _db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            _db.ContactLeads.Add(lead);
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+        {
+            // Sem este catch, banco indisponível (pool esgotado, plano suspenso,
+            // timeout) respondia 500 e o visitante não tinha como saber que a
+            // solicitação não foi gravada — justamente o que o comentário deste
+            // método diz querer evitar. Mesmo padrão de Customers/Users.
+            _logger.LogError(ex, "Falha ao persistir lead de contato ({Area}).", model.Area);
+            ModelState.AddModelError(string.Empty,
+                "Não foi possível enviar sua solicitação agora. Tente novamente em alguns minutos " +
+                "ou ligue para (11) 3040-8800.");
+            return View(model);
+        }
 
         _logger.LogInformation(
             "Lead de contato {LeadId} registrado ({Area}).",

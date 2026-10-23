@@ -8,7 +8,7 @@
                    ?? User.Identity?.Name
                    ?? "Roberto Silva";
     var userInitial = string.IsNullOrWhiteSpace(userName) ? "R" : userName.Substring(0, 1).ToUpper();
-    var userRole = User.IsInRole("Admin") ? "Administrador" : "Diretor Presidente";
+    var userRole = User.FindFirst(ClaimTypes.Role)?.Value ?? "Cliente";
     var orgName = ViewData["OrgName"] as string ?? "Indústrias Apex S.A.";
 }
 <!DOCTYPE html>
@@ -20,9 +20,13 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Fontes auto-hospedadas: elimina o CSS render-blocking de terceiro e o
+         CLS causado pelo swap do webfont (ver fonts.css). -->
+    <link href="~/css/fonts.css" rel="stylesheet" asp-append-version="true" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/hkg-700-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/hkg-800-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/ss3-400-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/ss3-600-latin.woff2" crossorigin />
     <link href="~/lib/fontawesome/css/all.min.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
@@ -111,9 +115,21 @@
             </div>
         </header>
 
-        <main class="pt-content" id="ptContent">
+        <main class="pt-content" id="ptContent" tabindex="-1">
             @RenderBody()
         </main>
+
+        @* Landmark contentinfo: sem <footer>, o portal não tinha rodapé
+           acessível (header/main/nav existiam). *@
+        <footer class="pt-footer">
+            <div class="pt-content" style="max-width:none">
+                <span>Vértice Negócios · Portal do Cliente — conteúdo de demonstração.</span>
+                <span class="pt-footer-links">
+                    <a asp-controller="Home" asp-action="Privacy">Privacidade</a>
+                    <a asp-controller="Home" asp-action="Terms">Termos</a>
+                </span>
+            </div>
+        </footer>
     </div>
 
     <div class="pt-toast" id="ptToast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
@@ -130,6 +146,13 @@
                 btn.setAttribute('aria-expanded', open ? 'true' : 'false');
                 btn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
                 document.body.style.overflow = open ? 'hidden' : '';
+                // O painel vem ANTES do botão no DOM: sem mover o foco, o 1º Tab
+                // cai no topbar e as entradas do menu só se alcançam com Shift+Tab
+                // (WCAG 2.4.3).
+                if (open) {
+                    var first = side.querySelector('a, button');
+                    if (first) first.focus();
+                }
             }
 
             btn.addEventListener('click', function () {
@@ -138,7 +161,11 @@
 
             document.addEventListener('click', function (e) {
                 if (window.innerWidth > 991.98) return;
-                if (side.classList.contains('open') && !side.contains(e.target) && !btn.contains(e.target)) {
+                // composedPath() em vez de contains(): se algum handler reescrever
+                // o HTML do botão, o e.target e destacado e contains() devolve
+                // false, fechando o painel no proprio clique de abertura.
+                var caminho = e.composedPath();
+                if (side.classList.contains('open') && !caminho.includes(side) && !caminho.includes(btn)) {
                     setOpen(false);
                 }
             });
@@ -165,7 +192,10 @@
                 timer = setTimeout(function () { toast.hidden = true; }, 3200);
             };
             document.addEventListener('click', function (e) {
-                var el = e.target.closest('[data-demo-action]');
+                // composedPath() (não closest) porque o handler acima pode ter
+                // reescrito o HTML do botão e destacado o e.target.
+                var el = e.composedPath().find(function (n) { return n instanceof Element && n.closest && n.closest('[data-demo-action]'); });
+                if (el) el = el.closest('[data-demo-action]');
                 if (!el) return;
                 e.preventDefault();
                 window.ptToast(el.getAttribute('data-demo-action') || 'Disponível na versão conectada.');

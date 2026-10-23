@@ -18,3 +18,5 @@ coverage.cobertura.xml
 tools/visual-gate/node_modules/
 tools/visual-gate/out/
 .auth/
+tools/visual-gate/out/
+tools/visual-gate/tools/visual-gate/

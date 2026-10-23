@@ -37,11 +37,11 @@
         </div>
 
         <div class="mk-filter" role="group" aria-label="Filtrar casos por setor">
-            <button type="button" class="active" data-filter="all">Todos os casos</button>
-            <button type="button" data-filter="industria">Indústria &amp; Manufatura</button>
-            <button type="button" data-filter="varejo">Varejo &amp; Comércio</button>
-            <button type="button" data-filter="saude">Saúde &amp; Clínicas</button>
-            <button type="button" data-filter="servicos">Serviços &amp; Logística</button>
+            <button type="button" class="active" data-filter="all" aria-pressed="true">Todos os casos</button>
+            <button type="button" data-filter="industria" aria-pressed="false">Indústria &amp; Manufatura</button>
+            <button type="button" data-filter="varejo" aria-pressed="false">Varejo &amp; Comércio</button>
+            <button type="button" data-filter="saude" aria-pressed="false">Saúde &amp; Clínicas</button>
+            <button type="button" data-filter="servicos" aria-pressed="false">Serviços &amp; Logística</button>
         </div>
 
         <div class="mk-case-grid" id="caseGrid">
@@ -238,8 +238,12 @@
             var empty = document.getElementById('caseEmpty');
             buttons.forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    buttons.forEach(function (b) { b.classList.remove('active'); });
+                    buttons.forEach(function (b) {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-pressed', 'false');
+                    });
                     btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
                     var filter = btn.getAttribute('data-filter');
                     var visible = 0;
                     cards.forEach(function (card) {

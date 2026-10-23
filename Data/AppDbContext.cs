@@ -21,6 +21,11 @@ namespace GestPro.Data
         public DbSet<NotaFiscal> NotasFiscais { get; set; } = null!;
         public DbSet<ContactLead> ContactLeads { get; set; } = null!;
 
+        // ContactLead: sem índice. O único índice que existia (CreatedAtUtc) não
+        // tinha nenhuma query leitora — não há listagem de leads no sistema, só
+        // inserção — então era custo puro de escrita. Quando a listagem/purge de
+        // retenção entrar, o índice volta junto dela.
+
         /// <summary>
         /// Chaves do Data Protection persistidas no banco. Sem isso cada restart
         /// do container gera chaves novas, invalidando todos os cookies de sessão
@@ -102,7 +107,6 @@ namespace GestPro.Data
                 .HasOne(t => t.User).WithMany(u => u.EmailConfirmationTokens)
                 .HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<NotaFiscal>().HasIndex(n => new { n.Numero, n.Serie }).IsUnique();
-            modelBuilder.Entity<ContactLead>().HasIndex(l => l.CreatedAtUtc);
             modelBuilder.Entity<NotaFiscal>().HasIndex(n => n.PedidoId).IsUnique();
             modelBuilder.Entity<NotaFiscal>()
                 .HasOne(n => n.Cliente).WithMany(c => c.NotasFiscais)

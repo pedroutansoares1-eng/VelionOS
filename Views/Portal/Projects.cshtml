@@ -57,8 +57,8 @@
             <h2>Fases do plano mestre</h2>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <div class="pt-ring" aria-label="68% concluído">
-                <svg width="64" height="64" viewBox="0 0 64 64">
+            <div class="pt-ring" role="progressbar" aria-label="Progresso dos OKRs do ciclo" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100">
+                <svg aria-hidden="true" focusable="false" width="64" height="64" viewBox="0 0 64 64">
                     <circle cx="32" cy="32" r="26" fill="none" stroke="#ececf4" stroke-width="6" />
                     <circle cx="32" cy="32" r="26" fill="none" stroke="#0e6f65" stroke-width="6"
                             stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="52.3" />
@@ -121,14 +121,14 @@
                     <span class="kicker">Matriz de Planos de Ação &amp; OKRs</span>
                     <h2>Iniciativas táticas prioritárias</h2>
                 </div>
-                <span class="meta" id="actionCount">Mostrando 4 planos de ação</span>
+                <span class="meta" id="actionCount" role="status" aria-live="polite">Mostrando 4 planos de ação</span>
             </div>
 
             <div class="pt-tabs" role="group" aria-label="Filtrar planos de ação">
-                <button type="button" class="active" data-status="all">Todos (4)</button>
-                <button type="button" data-status="doing">Em andamento (2)</button>
-                <button type="button" data-status="approval">Sob aprovação (1)</button>
-                <button type="button" data-status="done">Concluídos (1)</button>
+                <button type="button" class="active" data-status="all" aria-pressed="true">Todos (4)</button>
+                <button type="button" data-status="doing" aria-pressed="false">Em andamento (2)</button>
+                <button type="button" data-status="approval" aria-pressed="false">Sob aprovação (1)</button>
+                <button type="button" data-status="done" aria-pressed="false">Concluídos (1)</button>
             </div>
 
             <div class="pt-search mb-3">
@@ -244,7 +244,7 @@
                 </article>
             </div>
 
-            <p class="mb-0 mt-3" id="actionEmpty" hidden style="font-size:.75rem;color:var(--pt-muted)">Nenhum plano corresponde ao filtro.</p>
+            <p class="mb-0 mt-3" id="actionEmpty" hidden role="status" aria-live="polite" style="font-size:.75rem;color:var(--pt-muted)">Nenhum plano corresponde ao filtro.</p>
         </section>
 
         <section class="pt-card">
@@ -261,7 +261,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                         <span class="pt-badge navy">Ata #2024-11</span>
                         <span style="font-size:.66rem;color:var(--pt-muted)">04 de Novembro, 2024</span>
-                        <span class="pt-badge green"><i class="fa-solid fa-fingerprint"></i> ICP-Brasil</span>
+                        <span class="pt-badge green"><i class="fa-solid fa-file-signature"></i> Ata registrada</span>
                     </div>
                     <p style="font-size:.76rem;color:var(--pt-muted);margin:0 0 .4rem">
                         <strong>Deliberação 01/11:</strong> homologação da substituição da frota própria do canal Sul
@@ -277,7 +277,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                         <span class="pt-badge navy">Ata #2024-10</span>
                         <span style="font-size:.66rem;color:var(--pt-muted)">18 de Outubro, 2024</span>
-                        <span class="pt-badge green"><i class="fa-solid fa-fingerprint"></i> ICP-Brasil</span>
+                        <span class="pt-badge green"><i class="fa-solid fa-file-signature"></i> Ata registrada</span>
                     </div>
                     <p style="font-size:.76rem;color:var(--pt-muted);margin:0 0 .4rem">
                         <strong>Deliberação 02/10:</strong> aprovação da política de alçada para compras extraordinárias
@@ -293,7 +293,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                         <span class="pt-badge navy">Ata #2024-09</span>
                         <span style="font-size:.66rem;color:var(--pt-muted)">27 de Setembro, 2024</span>
-                        <span class="pt-badge green"><i class="fa-solid fa-fingerprint"></i> ICP-Brasil</span>
+                        <span class="pt-badge green"><i class="fa-solid fa-file-signature"></i> Ata registrada</span>
                     </div>
                     <p style="font-size:.76rem;color:var(--pt-muted);margin:0 0 .4rem">
                         <strong>Deliberação 01/09:</strong> definição do índice de corte de 8% nos centros de custo
@@ -404,7 +404,8 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="pt-btn" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="pt-btn pt-btn-primary" data-bs-dismiss="modal">
+                <button type="button" class="pt-btn pt-btn-primary" data-bs-dismiss="modal"
+                        data-demo-action="Solicitação registrada no fluxo demonstrativo.">
                     <i class="fa-solid fa-paper-plane"></i> Enviar para análise
                 </button>
             </div>
@@ -467,8 +468,14 @@
 
             tabs.forEach(function (tab) {
                 tab.addEventListener('click', function () {
-                    tabs.forEach(function (t) { t.classList.remove('active'); });
+                    tabs.forEach(function (t) {
+                        t.classList.remove('active');
+                        t.setAttribute('aria-pressed', 'false');
+                    });
                     tab.classList.add('active');
+                    // Sem aria-pressed o filtro ativo só existe na classe visual:
+                    // leitor de tela não sabe o que está aplicado.
+                    tab.setAttribute('aria-pressed', 'true');
                     status = tab.getAttribute('data-status');
                     apply();
                 });

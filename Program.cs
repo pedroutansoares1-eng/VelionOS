@@ -67,6 +67,21 @@ builder.Services.AddControllersWithViews(options =>
 });
 builder.Services.AddMemoryCache();
 
+// Purge de leads (compromisso de retenção publicado em /privacidade).
+// Sem ele a política prometia 24 meses e a tabela só crescia com PII.
+builder.Services.AddHostedService<ContactLeadRetentionService>();
+
+// Portal do cliente: área com conteúdo de outra organização (a demo usa o Grupo
+// Apex). Antes bastava estar autenticado — o usuário "vendedor" abria o
+// dossiê, o valuation e os IPs da trilha de outra empresa. A policy restringe a
+// leitura a perfis de cliente/administrador e dá nome ao requisito, para que o
+// escopo por organização (claim "org") seja plugado aqui quando os dados reais
+// entrarem, sem caçar controller por controller.
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("PortalCliente", policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole("Admin", "Cliente"));
+
 // O rate limiter precisa ser particionado por cliente: sem partição, TODAS as
 // requisições compartilham um único contador global e 10 logins por minuto
 // travariam o sistema inteiro em vez de limitar cada atacante.
@@ -104,6 +119,20 @@ builder.Services.AddRateLimiter(options =>
     // Formulário institucional é anônimo: limita spam/abuso sem atrapalhar um
     // visitante legítimo (que raramente envia mais de uma solicitação).
     options.AddPolicy("contact", ctx => FixedPerClient(ctx, 10, TimeSpan.FromMinutes(10)));
+    // Retry-After em toda rejeição: sem ele o 429 não informa quando tentar de
+    // novo e o UseStatusCodePagesWithReExecute caía no texto genérico do 429.
+    // O middleware do ASP.NET já acrescenta o header quando a política declara
+    // RetryAfter; aqui só garantimos o fallback e um corpo legível.
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        if (!context.HttpContext.Response.Headers.ContainsKey("Retry-After"))
+        {
+            context.HttpContext.Response.Headers["Retry-After"] = "60";
+        }
+        await context.HttpContext.Response.WriteAsync(
+            "Limite de tentativas excedido. Aguarde alguns instantes e tente novamente.",
+            cancellationToken);
+    };
 });
 // Chaves de criptografia (cookies + antiforgery) persistidas no banco:
 // sem isso, cada restart/deploy do container em produção gera chaves novas e
@@ -324,12 +353,31 @@ app.UseStatusCodePagesWithReExecute("/Home/StatusCode", "?code={0}");
 // loopback é aceito, o X-Forwarded-For é ignorado e o RemoteIpAddress vira o
 // IP do proxy — o que reagruparia todos os usuários na mesma partição de
 // rate limiting e quebraria o redirect HTTPS.
+//
+// FALHA FECHADA: a confiança ampla ("confie em qualquer origem") é opcional e
+// explícita. Antes ela era o padrão incondicional — e qualquer cliente podia
+// enviar X-Forwarded-For com IP rotativo para (a) furar o rate limit (login,
+// contact, password-recovery ficavam sem limite efetivo) e (b) forjar o
+// ContactLeads.SourceIp, destruindo o valor de auditoria do campo.
+// Ambos os vetores foram reproduzidos antes desta mudança.
+//
+// Em PaaS, onde o proxy do provedor tem IPs dinâmicos e não há como listá-los,
+// ligue a opção explicitamente:  Trust__ProxyHeaders=true
+// Semela, o app exige que o proxy esteja em KnownProxies/KnownNetworks.
+var trustProxyHeaders = builder.Configuration.GetValue("Trust:ProxyHeaders", false);
 var forwardedHeadersOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost
 };
-forwardedHeadersOptions.KnownIPNetworks.Clear();
-forwardedHeadersOptions.KnownProxies.Clear();
+if (trustProxyHeaders)
+{
+    forwardedHeadersOptions.KnownIPNetworks.Clear();
+    forwardedHeadersOptions.KnownProxies.Clear();
+    app.Logger.LogWarning(
+        "Trust:ProxyHeaders=true — X-Forwarded-For é aceito de qualquer origem. " +
+        "Só use atrás de um proxy do provedor; a chave do rate limiter e o " +
+        "ContactLeads.SourceIp passam a ser controláveis pelo cliente.");
+}
 app.UseForwardedHeaders(forwardedHeadersOptions);
 app.UseHttpsRedirection();
 app.Use(async (context, next) =>
@@ -344,13 +392,25 @@ app.Use(async (context, next) =>
     // script-src estrito com nonce já neutraliza XSS via injeção de script.
     var cspNonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
     context.Items["CspNonce"] = cspNonce;
+
+    // og:url/canônicas nunca refletem o header Host: controlável pelo cliente
+    // (Open Graph spoofing, cache poisoning). Só existe quando App:PublicUrl
+    // está configurada; caso contrário a tag sai vazia em vez de ecoar o request.
+    if (publicUrlConfigured && Uri.TryCreate(builder.Configuration["App:PublicUrl"], UriKind.Absolute, out var publicUri))
+    {
+        context.Items["OgUrl"] = publicUri.GetLeftPart(UriPartial.Authority) + context.Request.Path;
+    }
+
     context.Response.Headers["Content-Security-Policy"] =
         "default-src 'self'; " +
-        // script-src sem origens externas: bootstrap, imask e Font Awesome são
-        // vendorizados em /lib, então nenhuma dependência roda de CDN pública.
+        // Nenhuma origem externa em nenhuma diretiva: scripts (bootstrap, imask),
+        // estilos e fontes são vendorizados. As fontes saíram do Google no mesmo
+        // commit que removeu o CLS de swap: a entrega do woff2 de terceiro
+        // remediava as métricas do fallback e deslocava o layout (medido 0,30 em
+        // /portal e /portal/projetos).
         $"script-src 'self' 'nonce-{cspNonce}'; " +
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-        "font-src 'self' https://fonts.gstatic.com; " +
+        "style-src 'self' 'unsafe-inline'; " +
+        "font-src 'self'; " +
         "img-src 'self' data:; " +
         "connect-src 'self'; " +
         "frame-ancestors 'none'; " +

@@ -128,6 +128,22 @@
 .pt-sidebar-toggle { display: none; }
 
 .pt-content { padding: 1.7rem 1.9rem 2.6rem; max-width: 1320px; }
+/* Alvo do skip link: focável por script, sem contorno de clique. */
+.pt-content:focus, .pt-content:focus-visible { outline: none; }
+
+/* ---------- Indicador de foco (WCAG 2.4.11 Focus Appearance) ----------
+   O ring padrão do UA saía com 1px em vários componentes (.pt-iconbtn,
+   .pt-linklike, .pt-dir). Anel de 3px em dupla cor (primária + branco) garante
+   ≥3:1 de contraste sobre fundos claros E escuros. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--pt-primary);
+  outline-offset: 2px;
+}
+.pt-body :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--pt-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, .9);
+}
 
 /* ---------- Cabeçalho de página ---------- */
 .pt-eyebrow { font-size: .58rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; color: var(--pt-primary); }
@@ -434,7 +450,13 @@
 }
 @media (max-width: 991.98px) {
   .pt-sidebar { transform: translateX(-100%); box-shadow: 0 0 0 100vmax rgba(15, 41, 66, .28); }
-  .pt-sidebar.open { transform: translateX(0); }
+  /* Fechada não é só invisível: visibility:hidden tira os links do tab order.
+     Sem isso o foco entrava em itens fora da tela no mobile (WCAG 2.4.3/2.4.7).
+     O atraso da transação é zero ao ABRIR e .25s ao FECHAR: com atraso na
+     abertura, a primeira chamada de focus() (síncrona, no clique) caia em
+     elemento ainda invisível e era ignorada — o foco ficava no botão. */
+  .pt-sidebar { visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
+  .pt-sidebar.open { transform: translateX(0); visibility: visible; transition: transform .25s ease, visibility 0s; }
   .pt-main { margin-left: 0; }
   .pt-sidebar-toggle { display: grid; }
   .pt-layout { grid-template-columns: 1fr; }
@@ -457,11 +479,49 @@
   .pt-page-actions .pt-btn { flex: 1; justify-content: center; }
   .pt-milestone h4 { white-space: normal; }
 }
+/* Rodapé do portal: landmark contentinfo (o layout só tinha header/main/nav). */
+.pt-footer {
+  border-top: 1px solid var(--pt-border);
+  background: var(--pt-card);
+  padding: .9rem 1.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .68rem;
+  color: var(--pt-soft);
+}
+.pt-footer-links { display: flex; gap: 1rem; }
+.pt-footer-links a { color: var(--pt-soft); font-weight: 600; }
+
+/* Paginação: sem estilo próprio, o botão desabilitado renderizava igual ao
+   habilitado (mesmo fundo e borda) — o usuário não percebia que não havia página
+   anterior. */
+.pt-btn:disabled, .pt-btn[disabled], .pt-iconbtn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.pt-btn:disabled:hover, .pt-iconbtn:disabled:hover { transform: none; }
+
+/* Tabelas do dossiê: sem este wrapper, a tabela de 5 colunas estourava a
+   viewport em 375px e criava scroll horizontal na página inteira.
+   Wrapper próprio (não .pt-table-wrap) para não herdar a moldura do acervo. */
+.pt-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+.pt-table-scroll > table { min-width: 34rem; }
+
 @media print {
-  .pt-sidebar, .pt-topbar, .pt-page-actions, .no-print { display: none !important; }
+  .pt-sidebar, .pt-topbar, .pt-page-actions, .pt-footer, .no-print { display: none !important; }
   .pt-main { margin: 0; }
   .pt-content { padding: 0; max-width: none; }
   .pt-card, .pt-side-card { box-shadow: none; border-color: #ccc; break-inside: avoid; }
+  /* Na impressão a largura é livre: sem scroll e sem min-width. */
+  .pt-table-scroll { overflow: visible; }
+  .pt-table-scroll > table { min-width: 0; width: 100%; }
   body { background: #fff; }
 }
 .pt-toast {

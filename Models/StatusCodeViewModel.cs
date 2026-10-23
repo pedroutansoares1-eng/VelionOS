@@ -32,6 +32,9 @@ public sealed class StatusCodeViewModel
             405 => ("Ação não permitida",
                     "Esta página não aceita esse tipo de requisição.",
                     "Volte pelo menu e tente novamente."),
+            429 => ("Muitas tentativas em pouco tempo",
+                    "Para proteger o sistema, este endereço excedeu o limite de requisições.",
+                    "Aguarde alguns minutos e tente novamente."),
             _ => ("Não foi possível atender o pedido",
                   "O sistema encontrou um problema ao processar esta requisição.",
                   "Tente novamente em instantes.")

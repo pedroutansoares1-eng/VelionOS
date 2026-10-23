@@ -71,6 +71,77 @@ Qualquer falha 3× → `blocked`
 - `2026-10-22` — contato persiste lead real em `ContactLeads` (sem CRM/e-mail — follow-up).
 - `2026-10-22` — **auditoria sênior + correções**: privacidade/404/error no layout de marketing; `[Phone]` + msgs pt-BR no ContactRequest; aviso LGPD no formulário; saudação por hora BR no portal; h1 único no dossiê; busca sem acento (normalize NFD); paginação real em Documentos; `data-demo-action` + toast acessível em controles demonstrativos; Escape + scroll lock no menu mobile e sidebar; `aria-invalid`/`aria-describedby` em campos inválidos; `th scope="col"`; `aria-current="page"` nos navs; `robots.txt`; rate limit no formulário; whitelist de `Area` no controller; rota canônica `/privacidade` + `/termos`; header skip link no portal.
 
+## Auditoria sênior — rodada 2 (agentes + skills, 2026-10-23)
+
+Disparada com 3 agentes especialistas em paralelo (`security-reviewer`,
+`code-reviewer`, `a11y-architect`) + skills `browser-qa` e `click-path-audit`.
+Cada achado foi reproduzido antes de ser corrigido.
+
+| # | Sev | Achado | Correção |
+|---|---|---|---|
+| 1 | CRÍTICO | `X-Forwarded-For` aceito de qualquer origem (KnownProxies limpo): rate limit burlável com IP rotativo e `ContactLeads.SourceIp` forjável | `Trust:ProxyHeaders` **opt-in**, falha fechada por padrão + warning no boot |
+| 2 | CRÍTICO | `PortalController` só com `[Authorize]`: usuário `vendedor` via dossiê/valuation/IPs de outra organização | policy `PortalCliente` (Admin/Cliente); `RequireClaim("org")` documentado como próximo passo |
+| 3 | ALTO | `SaveChangesAsync` sem tratamento: banco fora ⇒ 500 e o visitante não sabe que a solicitação não foi gravada | `catch (DbUpdateException)` + `ModelState` + mensagem com telefone |
+| 4 | MÉDIO | Payloads XSS gravados crus em `ContactLeads` (`<script>`, `<img onerror>`) | `Sanitize()` na fronteira (tags + caracteres de controle) |
+| 5 | ALTO | Política de Privacidade prometia retenção de 24 meses sem nenhum job de purge | `ContactLeadRetentionService` (BackgroundService, `ExecuteDelete`, configurável) |
+| 6 | ALTO | Copy com alegações não sustentadas: "ISO 27001 Certified", "assinatura criptográfica", "livro-razão", "ICP-Brasil", "criptografia em repouso", "ponta a ponta" | reescrito para "práticas alinhadas"/"ambiente de demonstração" |
+| 7 | MÉDIO | CNPJ `14.823.901/0001-44` tem dígitos inválidos | `14.823.901/0001-98` (verificado) |
+| 8 | MÉDIO | Números de marketing divergentes (13/18/15 anos; 300+/320+/+180 empresas) e andar 12º×14º | unificado: 15 anos, 320+, 12º andar |
+| 9 | MÉDIO | Telefones divergentes na página de contato (`0800 591 0022` / `3456-7890`) | unificados ao rodapé |
+| 10 | MÉDIO | E-mail do DPO em domínio diferente (`@vertice.com.br`) | unificado para `@verticenegocios.com.br` |
+| 11 | MÉDIO | `og:url` refletia o header `Host` (OG spoofing) | só quando `App:PublicUrl` configurada |
+| 12 | MÉDIO | Role do usuário fixa ("Diretor Presidente" p/ não-admin) e org fixa | `ClaimTypes.Role` + fallback "Cliente" |
+| 13 | MÉDIO | Filtro comunicava estado só pela classe visual | `aria-pressed` sincronizado no handler |
+| 14 | MÉDIO | Sidebar fechada continuava focável no mobile | `visibility:hidden` + `transition` com atraso zero só na abertura |
+| 15 | MÉDIO | Cobertura zero do código novo (13 testes novos) | `MarketingSiteTests`: rotas, 301, OG, lead persistido, whitelist, antiforgery, telefone inválido, sanitização, portal, `robots.txt`, fontes próprias |
+| 16 | MÉDIO | 429 sem `Retry-After` e com texto genérico | `Retry-After` + caso 429 no `StatusCodeViewModel` |
+| 17 | MÉDIO | Métricas do portal duplicadas em 4 views | registrado como dívida (ver abaixo) |
+| 18 | BAIXO | `&` cru no valor do radio | `&amp;` |
+| 19 | BAIXO | Fuso fixo `AddHours(-3)` | `RelogioBrasil` (TimeZoneInfo + fallback) |
+| 20 | BAIXO | `<th scope="col"></th>` vazio | `<span class="visually-hidden">Ações</span>` |
+| 21 | BAIXO | SVGs decorativos sem `aria-hidden` | `aria-hidden="true" focusable="false"` |
+| 22 | BAIXO | 18 PNGs (5,9 MB) versionados em `tools/visual-gate/tools/visual-gate/out/` | `git rm --cached` + `.gitignore` |
+| 23 | BAIXO | Índice `ContactLead.CreatedAtUtc` sem nenhum leitor e no meio da config de outra entidade | removido + comentário |
+
+### Rodada 2 — acessibilidade (WCAG 2.2 AA, `a11y-architect`)
+
+| # | Critério | Achado | Correção |
+|---|---|---|---|
+| A1 | 1.4.10 Reflow | `/sobre` estourava 320px (badge `nowrap`); `/portal/consultoria` estourava (nome de arquivo longo) | `nowrap` removido; `min-width:0` + `overflow-wrap:anywhere` |
+| A2 | 4.1.3 Status | contadores e "vazio" não anunciados | `role="status" aria-live="polite"` em 4 spans |
+| A3 | 2.1.1 Keyboard | dropzones inoperáveis por teclado | `<label for>` + input `visually-hidden` (focável) |
+| A4 | 2.4.3 Focus Order | foco não entrava na sidebar aberta | foco no 1º link + correção do `transition` de `visibility` |
+| A5 | 1.3.1 | radios sem grupo | `fieldset` + `legend` |
+| A6 | 1.3.1 | tabelas sem nome | `<caption class="visually-hidden">` |
+| A7 | 2.4.11 | anel de foco com 1px em vários componentes | regra global `:focus-visible` com 3px + dupla cor |
+| A8 | 3.3.1 | erro não anunciado nem focado | `role="alert"` no sumário + `focus()` no 1º inválido (cliente e servidor) |
+| A9 | 4.1.2 | `aria-label` sem role no anel de progresso | `role="progressbar"` + `aria-valuenow/min/max` |
+| A10 | 1.3.1 | 18 saltos de hierarquia de headings | pendente (baixo, cosmético) |
+| A11 | 2.4.3 | menu mobile não recebia foco | foco no 1º link + fechamento por clique externo |
+| A12 | — | sem landmark `contentinfo` no portal; paginação sem affordance de disabled; links duplicados | `footer.pt-footer`; estilo `:disabled`; rodapé redistribuído |
+
+### Rodada 2 — qualidade/performance
+
+- **CLS**: 0,304 → **0,000** em `/portal` e `/portal/projetos` (reflow do swap de webfont).
+- **LCP**: ~300ms → **~150ms** (CSS render-blocking de terceiro removido).
+- **Fontes auto-hospedadas** (`/fonts`, `/css/fonts.css`) + preload: saem
+  `fonts.googleapis.com` e `fonts.gstatic.com` do CSP e de 6 views legadas.
+- **Cobertura**: 405 → **430 testes** (13 novos + 2 de regressão de infraestrutura).
+
+### Armadilha de infraestrutura encontrada e documentada
+
+`GetAuthenticatedClientAsync` devolve cliente **cacheado e compartilhado** pela
+coleção. Usar `using` sobre ele descarta o cache e derruba 137 testes seguintes
+com `ObjectDisposedException`. Corrigido nos testes novos, documentado no
+XMLDoc da fábrica e coberto por teste de regressão.
+
+### Dívida registrada (não corrigida)
+
+- Métricas do portal (19,4% / R$ 420k / 68% / 88-100) duplicadas em 4 views —
+  extrair para `PortalMetricsViewModel` quando o controller passar a servir dados.
+- Saltos de hierarquia de headings (h4 sob h2) — cosmético.
+- Multi-organização: sem claim de tenant; policy já nomeada para recebê-la.
+
 ## Auditoria sênior — achados e correções (2026-10-22)
 
 | # | Severidade | Área | Antes | Depois |

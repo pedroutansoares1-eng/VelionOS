@@ -72,6 +72,25 @@ O judge também confere, por tela:
 | Contato | POST → `ContactLeads` | linha persistida, `Area` sem duplo encode |
 | Bugs corrigidos | Auditoria sênior (script `audit.tmp.mjs`) | 14 achados, 14 corrigidos (ver TASKS.md) |
 
+## Verificação final — rodada 2 (2026-10-23)
+
+Disparada com 3 agentes especialistas + skills `browser-qa` e `click-path-audit`.
+
+| Gate | Comando | Resultado |
+|---|---|---|
+| G1 Build | `dotnet build -v q --nologo` | 0 erros, 0 avisos |
+| G2 Testes | `dotnet test --nologo -v q` | **430 aprovados**, 0 falhas |
+| G3 Render | `gate.mjs --route <rota>` | 12/12 rotas HTTP 200, 0 erro de console |
+| G6 A11y (axe) | `gate.mjs --axe` | 0 violação em 12 rotas |
+| A11y (além do axe) | scripts `a11ycheck`/`audit-*` | 17/17 verificações WCAG 2.2 AA PASS |
+| Reflow 1.4.10 | 320/360/375/390/768/1440px, teste real de `scrollX` | 0 violação em 12 rotas |
+| Core Web Vitals | LCP/CLS por rota | LCP ≤ 172ms, CLS ≤ 0,001 |
+| Click-path | `clickpath` (~100 touchpoints, 12 rotas) | 0 bug real (1 falso positivo idempotente) |
+| Segurança | XFF rotativo, CSRF, whitelist, sanitização | vetores fechados e testados |
+| Rate limiter | `login` 10/min | 10× 200 → 4× 429 com `Retry-After: 60` |
+| Regressão de fontes | `document.fonts.check` | Hanken Grotesk + Source Sans 3 carregadas do próprio host |
+| Purge LGPD | `ContactLeadRetentionService` | política e implementação alinhadas |
+
 ## Definition of Done (por lote)
 
 ```

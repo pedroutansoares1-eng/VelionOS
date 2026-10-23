@@ -39,10 +39,10 @@
                     <span>Sócio líder de Finanças &amp; M&amp;A</span>
                 </div>
             </div>
-            <p>Mais de 18 anos de experiência em reestruturação de dívida, fusões e valuations estratégicos em bens industriais.</p>
+            <p>Mais de 15 anos de experiência em reestruturação de dívida, fusões e valuations estratégicos em bens industriais.</p>
             <div class="contact">
                 <span><i class="fa-solid fa-phone"></i> Ramal direto: #4021</span>
-                <span><i class="fa-solid fa-envelope-open-text"></i> ealbuquerque@vertice.com.br</span>
+                <span><i class="fa-solid fa-envelope-open-text"></i> ealbuquerque@verticenegocios.com.br</span>
             </div>
         </div>
 
@@ -57,7 +57,7 @@
             <p>Especialista em governança Lean, reengenharia de cadeias produtivas e adequações de compliance setorial.</p>
             <div class="contact">
                 <span><i class="fa-solid fa-phone"></i> Ramal direto: #4018</span>
-                <span><i class="fa-solid fa-envelope-open-text"></i> bmenezes@vertice.com.br</span>
+                <span><i class="fa-solid fa-envelope-open-text"></i> bmenezes@verticenegocios.com.br</span>
             </div>
         </div>
     </div>
@@ -124,10 +124,10 @@
                 <span class="by"><i class="fa-regular fa-user me-1"></i>Beatriz Menezes • Finalizado com parecer técnico</span>
 
                 <div class="reply d-flex flex-wrap align-items-center justify-content-between gap-2">
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2" style="min-width:0">
                         <span class="pt-doc-icon pdf" style="width:30px;height:30px"><i class="fa-regular fa-file-pdf"></i></span>
                         <div>
-                            <strong style="display:block;font-size:.72rem">Parecer_Executivo_Apex_Politica_Comissoes_vFinal.pdf</strong>
+                            <strong style="display:block;font-size:.72rem;overflow-wrap:anywhere">Parecer_Executivo_Apex_Politica_Comissoes_vFinal.pdf</strong>
                             <span style="font-size:.62rem;color:var(--pt-muted)">2,4 MB • assinado digitalmente por Beatriz Menezes</span>
                         </div>
                     </div>
@@ -163,7 +163,7 @@
                 <div style="font-size:.7rem;color:var(--pt-muted)">
                     <i class="fa-solid fa-video me-1" style="color:var(--pt-primary)"></i>
                     <strong style="color:var(--pt-ink)">Transmissão híbrida criptografada</strong><br />
-                    Sala presencial Faria Lima (14º andar) + link executivo Google Meet
+                    Sala presencial Faria Lima (12º andar) + link executivo Google Meet
                 </div>
             </div>
             <div class="d-flex gap-2">
@@ -188,8 +188,8 @@
                     <span>14 de fevereiro • 1h 22m</span>
                 </div>
                 <div class="acts">
-                    <button class="pt-iconbtn" type="button" aria-label="Assistir gravação"><i class="fa-regular fa-circle-play"></i></button>
-                    <button class="pt-iconbtn" type="button" aria-label="Abrir ata"><i class="fa-regular fa-file-lines"></i></button>
+                    <button class="pt-iconbtn" type="button" aria-label="Assistir gravação" data-demo-action="Reprodução da gravação disponível na versão conectada."><i class="fa-regular fa-circle-play"></i></button>
+                    <button class="pt-iconbtn" type="button" aria-label="Abrir ata" data-demo-action="Ata disponível na versão conectada."><i class="fa-regular fa-file-lines"></i></button>
                 </div>
             </div>
 
@@ -200,8 +200,8 @@
                     <span>28 de janeiro • 58m</span>
                 </div>
                 <div class="acts">
-                    <button class="pt-iconbtn" type="button" aria-label="Assistir gravação"><i class="fa-regular fa-circle-play"></i></button>
-                    <button class="pt-iconbtn" type="button" aria-label="Abrir ata"><i class="fa-regular fa-file-lines"></i></button>
+                    <button class="pt-iconbtn" type="button" aria-label="Assistir gravação" data-demo-action="Reprodução da gravação disponível na versão conectada."><i class="fa-regular fa-circle-play"></i></button>
+                    <button class="pt-iconbtn" type="button" aria-label="Abrir ata" data-demo-action="Ata disponível na versão conectada."><i class="fa-regular fa-file-lines"></i></button>
                 </div>
             </div>
         </section>
@@ -267,16 +267,18 @@
                 </div>
                 <div>
                     <label class="form-label" style="font-size:.75rem;font-weight:700">Anexar documentos confidenciais</label>
-                    <div class="pt-dropzone">
+                    <label class="pt-dropzone" for="consultFile">
                         <i class="fa-solid fa-cloud-arrow-up"></i>
                         <strong>Arraste minutas, planilhas ou PDFs</strong>
-                        <span>Criptografia AES-256 no envio automático</span>
-                    </div>
+                        <span>Ambiente de demonstração: nada é enviado ou armazenado</span>
+                        <input type="file" class="visually-hidden" id="consultFile" aria-label="Anexar documentos confidenciais" />
+                    </label>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="pt-btn" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="pt-btn pt-btn-primary" data-bs-dismiss="modal">
+                <button type="button" class="pt-btn pt-btn-primary" data-bs-dismiss="modal"
+                        data-demo-action="Solicitação prioritária encaminhada no fluxo demonstrativo.">
                     <i class="fa-solid fa-paper-plane"></i> Abrir solicitação
                 </button>
             </div>
