@@ -28,6 +28,18 @@ namespace GestPro.Controllers
         private static readonly HashSet<string> AllowedTransactionCategories =
             new(StringComparer.Ordinal) { "Vendas", "Suprimentos", "Aluguel", "Salários", "Serviços", "Outros" };
 
+        // Mesma razão do paymentMethod: texto livre de AddPayment ia cru para a
+        // Description/Notes do lançamento, sem catálogo para filtrar a tela.
+        private static readonly HashSet<string> AllowedPaymentMethods =
+            new(StringComparer.Ordinal) { "Dinheiro", "Cartão", "Pix", "Boleto", "Transferência" };
+
+        // O <select> de Details envia valores longos ("Cartão de Crédito", "Boleto
+        // Bancário", "Transferência Bancária"): aceita tudo o que começa com o
+        // nome canônico e grava o canônico, para o catálogo ficar filtrável.
+        private static string? NormalizarMetodo(string? metodo) =>
+            AllowedPaymentMethods.FirstOrDefault(p =>
+                metodo == p || (metodo != null && metodo.StartsWith(p + ' ', StringComparison.Ordinal)));
+
         // Cash flow overview & transaction list
         public async Task<IActionResult> Index(string? period, string? type, DateTime? startDate, DateTime? endDate, int pagina = 1)
         {
@@ -153,18 +165,35 @@ namespace GestPro.Controllers
                 return RedirectToAction("Details", "Orders", new { id = orderId });
             }
 
+            // Mesma disciplina de Type/Category no CreateTransaction: o método de
+            // pagamento não pode vir como texto livre do formulário.
+            if (!AllowedPaymentMethods.Contains(paymentMethod))
+            {
+                TempData["ErrorMessage"] = "Método de pagamento inválido.";
+                return RedirectToAction("Details", "Orders", new { id = orderId });
+            }
+
+            // Mesma disciplina de Type/Category no CreateTransaction: o método de
+            // pagamento não pode vir como texto livre do formulário.
+            var metodoCanônico = NormalizarMetodo(paymentMethod);
+            if (metodoCanônico == null)
+            {
+                TempData["ErrorMessage"] = "Método de pagamento inválido.";
+                return RedirectToAction("Details", "Orders", new { id = orderId });
+            }
+
             var payment = new Payment
             {
                 OrderId = orderId,
                 Amount = amount,
                 Date = DateTime.UtcNow,
-                PaymentMethod = paymentMethod,
+                PaymentMethod = metodoCanônico,
                 Notes = notes
             };
 
             var transaction = new FinancialTransaction
             {
-                Description = $"Pagamento recebido - {order.OrderNumber} ({paymentMethod})",
+                Description = $"Pagamento recebido - {order.OrderNumber} ({metodoCanônico})",
                 Type = "Entrada",
                 Category = "Vendas",
                 Amount = amount,
