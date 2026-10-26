@@ -10,7 +10,7 @@
 
             <form asp-action="Create" method="post">
                 @Html.AntiForgeryToken()
-                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
 
                 <div class="mb-3">
                     <label asp-for="Username" class="form-label fw-semibold">Nome de Usuário (Login) *</label>

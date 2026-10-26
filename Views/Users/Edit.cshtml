@@ -12,7 +12,7 @@
                (e-mail em uso, rebaixar o último administrador, senha reprovada na
                política) eram descartados: a página voltava com os mesmos dados e
                nenhuma explicação de por que nada foi salvo. *@
-            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
 
             <form asp-action="Edit" method="post">
                 @Html.AntiForgeryToken()

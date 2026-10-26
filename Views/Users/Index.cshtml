@@ -16,13 +16,13 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>Usuário</th>
-                    <th>Nome Completo</th>
-                    <th>E-mail</th>
-                    <th>Nível de Acesso</th>
-                    <th>Data de Cadastro</th>
-                    <th>Pedidos Criados</th>
-                    <th class="text-end">Ações</th>
+                    <th scope="col">Usuário</th>
+                    <th scope="col">Nome Completo</th>
+                    <th scope="col">E-mail</th>
+                    <th scope="col">Nível de Acesso</th>
+                    <th scope="col">Data de Cadastro</th>
+                    <th scope="col">Pedidos Criados</th>
+                    <th scope="col" class="text-end">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -42,7 +42,7 @@
                         <td>@user.FullName</td>
                         <td>@user.Email</td>
                         <td>
-                            <span class="badge @(isAdmin ? "bg-primary" : "bg-info text-white")">
+                            <span class="badge @(isAdmin ? "bg-primary" : "bg-info-subtle text-info-emphasis")">
                                 <i class="fa-solid @(isAdmin ? "fa-shield-halved" : "fa-user-tag") me-1"></i>
                                 @(isAdmin ? "Administrador" : "Vendedor / Operador")
                             </span>
@@ -55,15 +55,15 @@
                                 {
                                     <form asp-action="Aprovar" asp-route-id="@user.Id" method="post" class="d-inline" data-confirm="Liberar o acesso de @user.Username?">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-outline-success" title="Liberar acesso"><i class="fa-solid fa-check"></i></button>
+                                        <button type="submit" class="btn btn-outline-success" title="Liberar acesso" aria-label="Liberar acesso do usuário @user.Username"><i class="fa-solid fa-check"></i></button>
                                     </form>
                                 }
-                                <a href="@Url.Action("Edit", new { id = user.Id })" class="btn btn-outline-warning" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                <a href="@Url.Action("Edit", new { id = user.Id })" class="btn btn-outline-warning" title="Editar" aria-label="Editar usuário @user.Username"><i class="fa-solid fa-pen"></i></a>
                                 @if (user.Username != User.Identity?.Name)
                                 {
                                     <form asp-action="Delete" asp-route-id="@user.Id" method="post" class="d-inline" data-confirm="Deseja realmente excluir este usuário?">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-outline-danger" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+                                        <button type="submit" class="btn btn-outline-danger" title="Excluir" aria-label="Excluir usuário @user.Username"><i class="fa-solid fa-trash"></i></button>
                                     </form>
                                 }
                             </div>

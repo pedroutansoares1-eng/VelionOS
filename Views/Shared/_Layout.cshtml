@@ -16,10 +16,11 @@
 
 </head>
 <body>
+    <a class="visually-hidden-focusable" href="#conteudo">Pular para o conteúdo</a>
 
     <!-- Top Navigation Bar -->
     <header class="topbar fixed-top d-flex align-items-center px-3 px-lg-4">
-        <button class="btn btn-icon d-lg-none me-2 text-secondary" type="button" id="sidebarToggle">
+        <button class="btn btn-icon d-lg-none me-2 text-secondary" type="button" id="sidebarToggle" aria-controls="sidebar" aria-expanded="false">
             <i class="fa-solid fa-bars fs-5"></i>
         </button>
 
@@ -40,7 +41,7 @@
 
         <div class="ms-auto d-flex align-items-center gap-2 gap-md-3">
             <!-- Theme Toggle Button -->
-            <button class="btn btn-sm btn-outline-secondary border-0 rounded-circle p-2" id="themeToggleBtn" title="Alternar Modo Claro/Escuro" style="width: 38px; height: 38px;">
+            <button class="btn btn-sm btn-outline-secondary border-0 rounded-circle p-2" id="themeToggleBtn" title="Alternar Modo Claro/Escuro" aria-label="Alternar tema" style="width: 38px; height: 38px;">
                 <i class="fa-solid fa-moon" id="themeIcon"></i>
             </button>
 
@@ -49,7 +50,7 @@
                 var notifications = ViewBag.Notifications as List<GestPro.Controllers.DashboardNotificationViewModel> ?? new List<GestPro.Controllers.DashboardNotificationViewModel>();
             }
             <div class="dropdown">
-                <button class="btn btn-sm btn-outline-secondary border-0 rounded-circle p-2 position-relative" type="button" data-bs-toggle="dropdown" style="width: 38px; height: 38px;">
+                <button class="btn btn-sm btn-outline-secondary border-0 rounded-circle p-2 position-relative" type="button" data-bs-toggle="dropdown" aria-label="Notificações" style="width: 38px; height: 38px;">
                     <i class="fa-solid fa-bell"></i>
                     @if (notifications.Any())
                     {
@@ -63,7 +64,7 @@
                         <span class="fw-bold small text-main">Notificações</span>
                         <span class="badge bg-primary-subtle text-primary rounded-pill small">@notifications.Count novas</span>
                     </div>
-                    <div class="max-h-64 overflow-y-auto">
+                    <div class="max-h-64 overflow-y-auto" tabindex="0" role="region" aria-label="Lista de notificações">
                         @if (notifications.Any())
                         {
                             foreach (var n in notifications)
@@ -95,7 +96,7 @@
                 var userInitial = userName.Length > 0 ? userName.Substring(0, 1).ToUpper() : "U";
 
                 <div class="dropdown">
-                    <button class="btn btn-link p-0 text-decoration-none d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                    <button class="btn btn-link p-0 text-decoration-none d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-label="Menu do usuário" aria-expanded="false">
                         <div class="avatar-initials">@userInitial</div>
                         <div class="d-none d-lg-block text-start lh-sm">
                             <div class="fw-bold small text-main">@userName</div>
@@ -165,8 +166,8 @@
         </div>
     </aside>
 
-    <!-- Main Wrapper -->
-    <div class="main-wrapper">
+        <!-- Main Wrapper -->
+    <div class="main-wrapper" id="conteudo">
         <!-- Breadcrumbs -->
         <nav aria-label="breadcrumb" class="mb-3">
             <ol class="breadcrumb mb-0 small">
@@ -179,7 +180,7 @@
         {
             <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm animate-fade-in mb-4" style="border-radius: 12px;" role="alert">
                 <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
             </div>
         }
 
@@ -187,7 +188,7 @@
         {
             <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm animate-fade-in mb-4" style="border-radius: 12px;" role="alert">
                 <i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["ErrorMessage"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
             </div>
         }
 
@@ -197,7 +198,7 @@
     </div>
 
     <!-- Floating Action Button (+ Novo Pedido) -->
-    <a href="@Url.Action("Create", "Orders")" class="fab-button" title="Novo Pedido">
+    <a href="@Url.Action("Create", "Orders")" class="fab-button" title="Novo Pedido" aria-label="Criar pedido">
         <i class="fa-solid fa-plus"></i>
     </a>
 

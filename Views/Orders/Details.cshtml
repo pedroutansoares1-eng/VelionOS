@@ -4,7 +4,7 @@
     var badgeClass = Model.Status switch
     {
         OrderStatus.Pendente => "bg-warning text-dark",
-        OrderStatus.EmProducao => "bg-info text-white",
+        OrderStatus.EmProducao => "bg-info-subtle text-info-emphasis",
         OrderStatus.Pronto => "bg-primary",
         OrderStatus.Concluido => "bg-success",
         OrderStatus.Entregue => "bg-success",
@@ -72,10 +72,10 @@
                 <table class="table table-bordered align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th>Descrição do Produto / Serviço</th>
-                            <th class="text-center" style="width: 100px;">Qtd</th>
-                            <th class="text-end" style="width: 140px;">Valor Unit.</th>
-                            <th class="text-end" style="width: 140px;">Valor Total</th>
+                            <th scope="col">Descrição do Produto / Serviço</th>
+                            <th scope="col" class="text-center" style="width: 100px;">Qtd</th>
+                            <th scope="col" class="text-end" style="width: 140px;">Valor Unit.</th>
+                            <th scope="col" class="text-end" style="width: 140px;">Valor Total</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -183,7 +183,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-sack-dollar text-success me-2"></i>Registrar Pagamento</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <form asp-controller="Financial" asp-action="AddPayment" method="post">
                 @Html.AntiForgeryToken()

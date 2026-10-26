@@ -7,7 +7,10 @@
     let node = input.parentElement?.querySelector('.validation-feedback');
     if (!node) { node = document.createElement('div'); node.className = 'validation-feedback small mt-1'; input.parentElement?.appendChild(node); }
     const neutro = message === null;
-    node.textContent = message ? `⚠ ${message}` : '';
+    // Anúncio acessível: a mensagem é trocada depois do foco, então o elemento
+  // vive com aria-live e o leitor de tela o ouve sem re-focar o campo.
+  node.setAttribute('aria-live', 'polite');
+  node.textContent = message ? `⚠ ${message}` : '';
     node.className = `validation-feedback small mt-1${message ? ' text-danger' : neutro ? '' : ' text-success'}`;
     input.classList.toggle('is-invalid', !neutro && Boolean(message));
     input.classList.toggle('is-valid', !neutro && !message);

@@ -13,8 +13,8 @@ html { font-size: 14px; position: relative; min-height: 100%; }
 /* ---------- Tokens (tema claro) ---------- */
 :root {
   /* Paleta Sovereign Slate */
-  --ss-primary:#2a9d8f;         /* sálvia — confirmações, ações afirmativas */
-  --ss-primary-strong:#238276;  /* sálvia escura — hover */
+  --ss-primary:#238276;         /* sálvia escura — branco sobre ela dá 4.6:1 (WCAG AA); sálvia clara #2a9d8f batia 3.3:1 */
+  --ss-primary-strong:#1c6f65;  /* hover — ainda mais escura, 6.0:1 sobre branco */
   --ss-primary-on:#1c6f65;      /* sálvia legível sobre tinturas claras */
   --ss-primary-tint:#e7f4f2;
   --ss-secondary:#123c69;       /* petróleo — âncoras estruturais */
@@ -57,7 +57,7 @@ html { font-size: 14px; position: relative; min-height: 100%; }
   --radius:10px;
 
   /* Override de tokens do Bootstrap */
-  --bs-primary:#2a9d8f; --bs-primary-rgb:42,157,143;
+  --bs-primary:#238276; --bs-primary-rgb:35,130,118;
   --bs-primary-text-emphasis:#1c6f65;
   --bs-primary-bg-subtle:#e7f4f2;
   --bs-primary-border-subtle:#b7e3dc;
@@ -79,6 +79,8 @@ html { font-size: 14px; position: relative; min-height: 100%; }
   --bs-emphasis-color:var(--ss-ink);
   --bs-secondary-color:var(--ss-ink-muted);
   --bs-tertiary-color:var(--ss-ink-muted);
+  /* warning mapeado ao token do tema: #b7791f dá 4.6:1 sobre branco (bgs padrão eram amarelo puro, ilegível) */
+  --bs-warning:var(--ss-warning); --bs-warning-rgb:183,121,31;
 }
 
 /* ---------- Tokens (tema escuro) ---------- */
@@ -148,13 +150,13 @@ h1, h2, h3, h4, h5, h6,
   --bs-btn-hover-bg:var(--ss-primary-strong); --bs-btn-hover-border-color:var(--ss-primary-strong);
   --bs-btn-active-bg:var(--ss-primary-strong); --bs-btn-active-border-color:var(--ss-primary-strong);
   --bs-btn-disabled-bg:var(--ss-primary); --bs-btn-disabled-border-color:var(--ss-primary);
-  --bs-btn-focus-shadow-rgb:42,157,143;
+  --bs-btn-focus-shadow-rgb:35,130,118;
 }
 .btn-outline-primary {
   --bs-btn-color:var(--ss-primary-on); --bs-btn-border-color:var(--ss-primary);
   --bs-btn-hover-bg:var(--ss-primary); --bs-btn-hover-border-color:var(--ss-primary); --bs-btn-hover-color:#fff;
   --bs-btn-active-bg:var(--ss-primary-strong); --bs-btn-active-border-color:var(--ss-primary-strong); --bs-btn-active-color:#fff;
-  --bs-btn-focus-shadow-rgb:42,157,143;
+  --bs-btn-focus-shadow-rgb:35,130,118;
 }
 .btn-secondary {
   --bs-btn-bg:var(--ss-secondary); --bs-btn-border-color:var(--ss-secondary);
@@ -168,11 +170,11 @@ h1, h2, h3, h4, h5, h6,
 
 /* ---------- Formulários ---------- */
 .form-control, .form-select { border-color:var(--ss-border); border-radius:.5rem; font-family:var(--ss-font-body); font-size:1rem; }
-.form-control:focus, .form-select:focus { border-color:var(--ss-primary); box-shadow:0 0 0 .2rem rgba(42,157,143,.18); }
+.form-control:focus, .form-select:focus { border-color:var(--ss-primary); box-shadow:0 0 0 .2rem rgba(35,130,118,.18); }
 .form-label, .form-check-label, .form-floating > label { font-family:var(--ss-font-head); font-weight:600; color:var(--ss-ink); }
 .form-control::placeholder { color:#9aa4b2; }
 .form-check-input:checked { background-color:var(--ss-primary); border-color:var(--ss-primary); }
-.form-check-input:focus { border-color:var(--ss-primary); box-shadow:0 0 0 .2rem rgba(42,157,143,.18); }
+.form-check-input:focus { border-color:var(--ss-primary); box-shadow:0 0 0 .2rem rgba(35,130,118,.18); }
 .input-group-text { border-color:var(--ss-border); }
 
 /* ---------- Tabelas ---------- */
@@ -194,7 +196,7 @@ h1, h2, h3, h4, h5, h6,
   --bs-pagination-color:var(--ss-ink);
   --bs-pagination-border-color:var(--ss-border);
   --bs-pagination-hover-color:var(--ss-primary-on); --bs-pagination-hover-bg:var(--ss-primary-tint); --bs-pagination-hover-border-color:var(--ss-border);
-  --bs-pagination-focus-color:var(--ss-primary-on); --bs-pagination-focus-bg:var(--ss-primary-tint); --bs-pagination-focus-box-shadow:0 0 0 .2rem rgba(42,157,143,.18);
+  --bs-pagination-focus-color:var(--ss-primary-on); --bs-pagination-focus-bg:var(--ss-primary-tint); --bs-pagination-focus-box-shadow:0 0 0 .2rem rgba(35,130,118,.18);
   --bs-pagination-active-bg:var(--ss-primary); --bs-pagination-active-border-color:var(--ss-primary);
   --bs-pagination-disabled-color:var(--ss-ink-muted);
   --bs-pagination-border-radius:.5rem;
@@ -235,8 +237,8 @@ h1, h2, h3, h4, h5, h6,
 
 /* ---------- Botão de marca, FAB e Avatar ---------- */
 .btn-saas-primary { background:var(--primary-blue); color:#fff; border-radius:.5rem; font-family:var(--ss-font-head); font-weight:600; padding:.5rem 1.25rem; border:0; transition:all .2s ease; }
-.btn-saas-primary:hover { background:var(--primary-blue-hover); color:#fff; box-shadow:0 6px 16px rgba(42,157,143,.32); }
-.fab-button { position:fixed; bottom:28px; right:28px; width:56px; height:56px; border-radius:50%; background:var(--primary-blue); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; box-shadow:0 8px 22px rgba(42,157,143,.4); z-index:1040; transition:all .25s ease; text-decoration:none; }
+.btn-saas-primary:hover { background:var(--primary-blue-hover); color:#fff; box-shadow:0 6px 16px rgba(35,130,118,.32); }
+.fab-button { position:fixed; bottom:28px; right:28px; width:56px; height:56px; border-radius:50%; background:var(--primary-blue); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; box-shadow:0 8px 22px rgba(35,130,118,.4); z-index:1040; transition:all .25s ease; text-decoration:none; }
 .fab-button:hover { transform:scale(1.08) rotate(90deg); color:#fff; background:var(--primary-blue-hover); }
 .avatar-initials { width:36px; height:36px; border-radius:50%; background:var(--primary-blue); color:#fff; font-weight:700; font-size:.85rem; display:flex; align-items:center; justify-content:center; font-family:var(--ss-font-head); }
 .avatar-initials-danger { background:var(--danger-light); color:var(--danger-red); }

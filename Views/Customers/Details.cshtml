@@ -68,11 +68,11 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Número</th>
-                            <th>Data</th>
-                            <th>Status</th>
-                            <th class="text-end">Valor Total</th>
-                            <th class="text-end">Saldo Devedor</th>
+                            <th scope="col">Número</th>
+                            <th scope="col">Data</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Valor Total</th>
+                            <th scope="col" class="text-end">Saldo Devedor</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -83,7 +83,7 @@
                                 var badgeClass = order.Status switch
                                 {
                                     OrderStatus.Pendente => "bg-warning text-dark",
-                                    OrderStatus.EmProducao => "bg-info text-white",
+                                    OrderStatus.EmProducao => "bg-info-subtle text-info-emphasis",
                                     OrderStatus.Pronto => "bg-primary",
                                     OrderStatus.Concluido => "bg-success",
                                     OrderStatus.Entregue => "bg-success",

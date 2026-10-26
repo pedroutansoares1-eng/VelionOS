@@ -84,15 +84,15 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>Data</th>
-                    <th>Descrição</th>
-                    <th>Tipo</th>
-                    <th>Categoria</th>
-                    <th>Cliente / Pedido</th>
-                    <th class="text-end">Valor</th>
+                    <th scope="col">Data</th>
+                    <th scope="col">Descrição</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Categoria</th>
+                    <th scope="col">Cliente / Pedido</th>
+                    <th scope="col" class="text-end">Valor</th>
                     @if (User.IsInRole("Admin"))
                     {
-                        <th class="text-end">Ação</th>
+                        <th scope="col" class="text-end">Ação</th>
                     }
                 </tr>
             </thead>
@@ -129,7 +129,7 @@
                                 <td class="text-end">
                                     <form asp-action="DeleteTransaction" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Deseja excluir este lançamento?">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir" aria-label="Excluir lançamento de R$ @item.Amount.ToString("N2")"><i class="fa-solid fa-trash"></i></button>
                                     </form>
                                 </td>
                             }

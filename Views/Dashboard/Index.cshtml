@@ -139,7 +139,7 @@
                 <div class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1.5 small fw-semibold">Geral</div>
             </div>
             <div style="height: 280px;" class="position-relative">
-                <canvas id="receitaDespesaChart"></canvas>
+                <canvas id="receitaDespesaChart" role="img" aria-label="Gráfico de linha com o comparativo mensal de receitas e despesas dos últimos 6 meses"></canvas>
             </div>
         </div>
     </div>
@@ -152,7 +152,7 @@
                 <a href="@Url.Action("Index", "Orders")" class="small text-primary text-decoration-none">Ver Todos</a>
             </div>
             <div style="height: 220px;" class="position-relative">
-                <canvas id="statusDonutChart"></canvas>
+                <canvas id="statusDonutChart" role="img" aria-label="Gráfico de rosca com a quantidade de pedidos por status"></canvas>
             </div>
         </div>
     </div>
@@ -182,7 +182,7 @@
                                 <span class="fw-bold small text-primary">R$ @(((decimal)client.TotalSpent).ToString("N2"))</span>
                             </div>
                             <div class="progress" style="height: 6px; border-radius: 4px; background-color: var(--border-color);">
-                                <div class="progress-bar bg-primary" role="progressbar" style="width: @client.Percentage%; border-radius: 4px;"></div>
+                                <div class="progress-bar bg-primary" role="progressbar" aria-valuenow="@Math.Round(client.Percentage)" aria-valuemin="0" aria-valuemax="100" style="width: @client.Percentage%; border-radius: 4px;"></div>
                             </div>
                         </div>
                     }
@@ -215,11 +215,11 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr class="extra-small text-uppercase">
-                            <th>Cliente</th>
-                            <th>Saldo Devedor</th>
-                            <th>Progresso Pago</th>
-                            <th>Atraso</th>
-                            <th class="text-end">Ação</th>
+                            <th scope="col">Cliente</th>
+                            <th scope="col">Saldo Devedor</th>
+                            <th scope="col">Progresso Pago</th>
+                            <th scope="col">Atraso</th>
+                            <th scope="col" class="text-end">Ação</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -243,7 +243,7 @@
                                     <td style="min-width: 120px;">
                                         <div class="d-flex align-items-center gap-2">
                                             <div class="progress flex-grow-1" style="height: 6px; border-radius: 4px; background-color: var(--border-color);">
-                                                <div class="progress-bar @(d.PctPaid > 50 ? "bg-success" : "bg-warning")" style="width: @d.PctPaid%;"></div>
+                                                <div class="progress-bar @(d.PctPaid > 50 ? "bg-success" : "bg-warning")" role="progressbar" aria-valuenow="@Math.Round(d.PctPaid)" aria-valuemin="0" aria-valuemax="100" style="width: @d.PctPaid%;"></div>
                                             </div>
                                             <span class="extra-small fw-semibold text-muted">@d.PctPaid%</span>
                                         </div>
@@ -291,13 +291,13 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr class="extra-small text-uppercase">
-                    <th>Pedido</th>
-                    <th>Cliente</th>
-                    <th>Vendedor</th>
-                    <th>Data</th>
-                    <th>Status</th>
-                    <th class="text-end">Valor Total</th>
-                    <th class="text-end">Ações</th>
+                    <th scope="col">Pedido</th>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Vendedor</th>
+                    <th scope="col">Data</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Valor Total</th>
+                    <th scope="col" class="text-end">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -327,10 +327,10 @@
                             <td><span class="badge @badgeClass rounded-pill px-2.5 py-1">@o.Status</span></td>
                             <td class="text-end fw-bold text-main">R$ @o.TotalAmount.ToString("N2")</td>
                             <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-info rounded-2 me-1 btn-preview-order" data-id="@o.Id" title="Espiar Pedido">
+                                <button type="button" class="btn btn-sm btn-outline-info rounded-2 me-1 btn-preview-order" data-id="@o.Id" title="Espiar Pedido" aria-label="Pré-visualizar pedido @o.OrderNumber">
                                     <i class="fa-solid fa-eye"></i>
                                 </button>
-                                <a href="@Url.Action("Details", "Orders", new { id = o.Id })" class="btn btn-sm btn-outline-secondary rounded-2" title="Ir para Detalhes">
+                                <a href="@Url.Action("Details", "Orders", new { id = o.Id })" class="btn btn-sm btn-outline-secondary rounded-2" title="Ir para Detalhes" aria-label="Detalhes do pedido @o.OrderNumber">
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </a>
                             </td>
@@ -352,16 +352,16 @@
 </div>
 
 <!-- Modal Quick Order Preview -->
-<div class="modal fade" id="orderPreviewModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="orderPreviewModal" tabindex="-1" aria-labelledby="modalOrderTitle" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content card-saas border-0 shadow-lg">
             <div class="modal-header border-bottom">
                 <h5 class="modal-title fw-bold text-main" id="modalOrderTitle"><i class="fa-solid fa-receipt text-primary me-2"></i>Pedido</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <div class="modal-body p-4" id="modalOrderBody">
                 <div class="text-center py-5">
-                    <div class="spinner-border text-primary" role="status"></div>
+                    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Carregando…</span></div>
                     <div class="mt-2 text-muted small">Carregando dados...</div>
                 </div>
             </div>
@@ -374,12 +374,12 @@
 </div>
 
 <!-- Modal Quick Payment -->
-<div class="modal fade" id="quickPayModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="quickPayModal" tabindex="-1" aria-labelledby="quickPayModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content card-saas border-0 shadow-lg">
             <div class="modal-header border-bottom">
-                <h5 class="modal-title fw-bold text-main"><i class="fa-solid fa-hand-holding-dollar text-success me-2"></i>Registrar Pagamento</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title fw-bold text-main" id="quickPayModalTitle"><i class="fa-solid fa-hand-holding-dollar text-success me-2"></i>Registrar Pagamento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <form asp-controller="Financial" asp-action="CreateTransaction" method="post">
                 @Html.AntiForgeryToken()
@@ -546,7 +546,7 @@
                     const orderId = this.getAttribute('data-id');
                     document.getElementById('modalOrderBody').innerHTML = `
                         <div class="text-center py-5">
-                            <div class="spinner-border text-primary" role="status"></div>
+                            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Carregando…</span></div>
                             <div class="mt-2 text-muted small">Carregando detalhes do pedido...</div>
                         </div>
                     `;
@@ -585,10 +585,10 @@
                                     <table class="table table-sm table-bordered align-middle">
                                         <thead class="table-light extra-small text-uppercase">
                                             <tr>
-                                                <th>Item</th>
-                                                <th class="text-center">Qtd</th>
-                                                <th class="text-end">Unit.</th>
-                                                <th class="text-end">Subtotal</th>
+                                                <th scope="col">Item</th>
+                                                <th scope="col" class="text-center">Qtd</th>
+                                                <th scope="col" class="text-end">Unit.</th>
+                                                <th scope="col" class="text-end">Subtotal</th>
                                             </tr>
                                         </thead>
                                         <tbody class="small">
