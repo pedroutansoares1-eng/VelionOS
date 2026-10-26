@@ -68,8 +68,6 @@ namespace GestPro.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAtUtc");
-
                     b.ToTable("ContactLeads");
                 });
 
