@@ -17,6 +17,12 @@ namespace GestPro.Controllers
         private readonly AppDbContext _context;
         private readonly IUserContext _userContext;
 
+        // Uma instância por app: JsonSerializerOptions é caro de recriar por request.
+        private static readonly System.Text.Json.JsonSerializerOptions StatusJsonOptions = new()
+        {
+            Encoder = JavaScriptEncoder.Default
+        };
+
         public DashboardController(AppDbContext context, IUserContext userContext)
         {
             _context = context;
@@ -232,12 +238,9 @@ namespace GestPro.Controllers
                 Percentage = Math.Round((double)(c.TotalSpent / maxTopSpent * 100), 1)
             }).ToList();
 
-            var jsonOptions = new JsonSerializerOptions
-            {
-                Encoder = JavaScriptEncoder.Default
-            };
-            ViewBag.StatusSeriesJson = JsonSerializer.Serialize(statusSeries, jsonOptions);
-            ViewBag.MonthlyFinancialJson = JsonSerializer.Serialize(monthlyFinancialList, jsonOptions);
+            // Options compartilhadas: criação por request acarretava custo real na god method.
+            ViewBag.StatusSeriesJson = JsonSerializer.Serialize(statusSeries, StatusJsonOptions);
+            ViewBag.MonthlyFinancialJson = JsonSerializer.Serialize(monthlyFinancialList, StatusJsonOptions);
             ViewBag.Notifications = notifications;
 
             return View();
