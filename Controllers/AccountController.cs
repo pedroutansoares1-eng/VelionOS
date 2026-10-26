@@ -122,6 +122,9 @@ namespace GestPro.Controllers
             // Leitura única em Services/SessaoConfig; com "lembrar", vale 14 dias.
             var sessionHours = SessaoConfig.LerHoras(_configuration);
 
+            // Cache de validação do stamp vence antes do SignInAsync emitir o novo.
+            SecurityStampCache.Invalidar(user.Id);
+
             var authProperties = new AuthenticationProperties
             {
                 IsPersistent = model.RememberMe,
@@ -440,6 +443,7 @@ namespace GestPro.Controllers
             // Rotaciona o security stamp: qualquer sessão aberta com a senha
             // antiga é derrubada na próxima requisição pelo OnValidatePrincipal.
             user.SecurityStamp = Guid.NewGuid().ToString("N");
+            SecurityStampCache.Invalidar(user.Id);
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Senha redefinida para o usuário {UserId} de {Ip}. Security stamp rotacionado.",
@@ -490,6 +494,7 @@ namespace GestPro.Controllers
             // próxima requisição. A sessão atual recebe um cookie novo com o
             // stamp atualizado, senão o próprio usuário seria deslogado.
             user.SecurityStamp = Guid.NewGuid().ToString("N");
+            SecurityStampCache.Invalidar(user.Id);
             await _context.SaveChangesAsync();
 
             var claims = new List<Claim>

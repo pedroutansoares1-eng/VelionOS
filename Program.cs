@@ -278,6 +278,10 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         // com o valor atual no banco. Quando a senha muda (reset ou edição pelo
         // admin), o stamp é rotacionado e TODAS as sessões abertas são derrubadas
         // imediatamente, em vez de esperar o cookie expirar.
+        //
+        // Consulta ao Users em janela de 30s por usuário (SecurityStampCache);
+        // quem rotaciona o stamp invalida a chave, então a troca de senha
+        // continua rejeitando as demais sessões na hora.
         options.Events = new CookieAuthenticationEvents
         {
             OnValidatePrincipal = async context =>
@@ -297,9 +301,12 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
                     context.RejectPrincipal();
                     return;
                 }
+                if (SecurityStampCache.Valido(userId, stampClaim)) return;
+
                 var user = await db.Users.FindAsync(userId);
                 if (user == null || !string.Equals(user.SecurityStamp, stampClaim, StringComparison.Ordinal))
                 {
+                    SecurityStampCache.Invalidar(userId);
                     context.RejectPrincipal();
                 }
             }

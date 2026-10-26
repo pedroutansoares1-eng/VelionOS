@@ -184,8 +184,10 @@ namespace GestPro.Controllers
                 }
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
 
-                // Derruba as sessões abertas do usuário editado.
+                // Derruba as sessões abertas do usuário editado (o cache de 30s
+                // do stamp também precisa ver o valor novo).
                 user.SecurityStamp = Guid.NewGuid().ToString("N");
+                SecurityStampCache.Invalidar(user.Id);
             }
 
             try
