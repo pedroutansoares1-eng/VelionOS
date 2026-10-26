@@ -473,6 +473,45 @@
 .mk-map .pin i { color: var(--mk-primary); font-size: 1.6rem; filter: drop-shadow(0 6px 10px rgba(14, 111, 101, .3)); }
 .mk-map .pin span { display: block; font-size: .7rem; font-weight: 700; color: var(--mk-ink); margin-top: .2rem; }
 
+/* ---------- Tema escuro (html[data-bs-theme="dark"], persistido em velionos_theme — ver _Layout) ----------
+   Contraste dos pares principais (WCAG): ink 14,9:1 página / 14,0:1 card; muted 7,1:1 / 6,7:1; soft 5,5:1;
+   primary-on #57c7b4 8,2:1 (texto/link) e 7,0:1 com texto #0b2f2a quando pelos usos como fundo. */
+html[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --mk-surface: #111721;
+  --mk-surface-2: #171d29;
+  --mk-surface-3: #1e2533;
+  --mk-border: #2a3143;
+  --mk-ink: #e8eaf0;
+  --mk-muted: #9aa4b4;
+  --mk-primary: #57c7b4;
+  --mk-primary-strong: #7adcc9;
+  --mk-primary-soft: rgba(87, 199, 180, .16);
+  --mk-primary-line: rgba(87, 199, 180, .45);
+  --mk-shadow: 0 18px 40px -26px rgba(0, 0, 0, .6);
+  --mk-shadow-soft: 0 10px 26px -20px rgba(0, 0, 0, .55);
+}
+html[data-bs-theme="dark"] .mk-header { background: rgba(17, 23, 33, .93); }
+/* Cards com fundo #fff literal no claro: todos viram a superfície 2. */
+html[data-bs-theme="dark"] :is(.mk-menu-btn, .mk-mobile-menu, .mk-metrics-grid, .mk-service-card, .mk-compare-col, .mk-quote, .mk-stat-float, .mk-eyebrow, .mk-stat-box, .mk-specialty, .mk-mini, .mk-step, .mk-faq details, .mk-team-card, .mk-case-card, .mk-evo-row, .mk-contact-card, .mk-form-card, .mk-filter button, .mk-badges span, .mk-map, .btn-mk-ghost, .btn-mk-light) {
+  background: var(--mk-surface-2);
+  color: var(--mk-ink);
+}
+html[data-bs-theme="dark"] :is(.mk-form-card .form-control, .mk-form-card .form-select) { color: var(--mk-ink); }
+html[data-bs-theme="dark"] :is(.mk-compare-col.muted, .mk-compare-col.highlight, .mk-section-alt) { background: var(--mk-surface-3); }
+/* O primary vira verde claro no escuro (aí é texto/link) e o que o usa de fundo recebe tinta escura. */
+html[data-bs-theme="dark"] :is(.mk-brand-mark, .btn-mk-primary, .btn-mk-primary:hover, .mk-mobile-menu .btn-mk-primary, .mk-mobile-menu .btn-mk-primary:hover, .mk-filter button.active) { color: #0b2f2a; }
+html[data-bs-theme="dark"] :is(.mk-hero, .mk-page-hero) {
+  background:
+    radial-gradient(900px 420px at 8% -12%, rgba(87, 199, 180, .09) 0%, transparent 62%),
+    radial-gradient(760px 420px at 98% -5%, rgba(125, 167, 221, .07) 0%, transparent 58%),
+    var(--mk-surface);
+}
+html[data-bs-theme="dark"] .mk-evo-bar .before { background: #26304a; }
+html[data-bs-theme="dark"] .mk-crumbs span.sep { color: #4a5468; }
+html[data-bs-theme="dark"] .mk-compare-col.muted h3, html[data-bs-theme="dark"] .mk-compare-col.muted .mk-compare-list li { color: #a7b0bf; }
+html[data-bs-theme="dark"] .mk-compare-col.muted .mk-compare-list i { color: #59637a; }
+
 /* ---------- Responsivo ---------- */
 @media (max-width: 1199.98px) {
   .mk-nav { gap: 1.1rem; }

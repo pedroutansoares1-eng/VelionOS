@@ -32,7 +32,12 @@
     <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/portal.css" rel="stylesheet" asp-append-version="true" />
 </head>
+@* Tema do app (localStorage velionos_theme, ver _Layout) e tokens dark do portal.css: a escolha
+   do usuário é herdada na carga; sem botão de tema no portal. *@
 <body class="pt-body">
+    <script nonce="@Context.Items["CspNonce"]">
+        document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("velionos_theme") || "light");
+    </script>
     <a class="visually-hidden-focusable" href="#ptContent">Pular para o conteúdo</a>
 
     <div class="pt-sidebar" id="ptSidebar">

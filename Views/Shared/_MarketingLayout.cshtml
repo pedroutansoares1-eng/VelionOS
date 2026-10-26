@@ -31,7 +31,12 @@
     <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/marketing.css" rel="stylesheet" asp-append-version="true" />
 </head>
+@* Tema do app (localStorage velionos_theme, ver _Layout): respeitado na carga, sem botão
+   próprio — o site institucional apenas herda a escolha do usuário. *@
 <body class="mk-body">
+    <script nonce="@Context.Items["CspNonce"]">
+        document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("velionos_theme") || "light");
+    </script>
     <a class="visually-hidden-focusable" href="#conteudo">Pular para o conteúdo</a>
 
     <header class="mk-header">

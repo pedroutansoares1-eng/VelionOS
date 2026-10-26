@@ -541,6 +541,46 @@
   text-align: center;
   box-shadow: 0 18px 40px -18px rgba(15, 41, 66, .6);
 }
+/* ---------- Tema escuro (html[data-bs-theme="dark"], persistido em velionos_theme — ver _Layout) ----------
+   Contraste dos pares principais (WCAG): ink 14,9:1 página / 14,0:1 card; muted 7,1:1 / 6,7:1; soft 5,5:1;
+   primary-on #57c7b4 8,4:1; navy #7da7dd 6,8:1; danger 7,3:1, amber 6,7:1 e success 8,5:1 sobre seus fundos suaves. */
+html[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --pt-surface: #111721;
+  --pt-card: #171d29;
+  --pt-panel: #1e2533;
+  --pt-border: #2a3143;
+  --pt-ink: #e8eaf0;
+  --pt-muted: #9aa4b2;
+  --pt-soft: #8a94a6;
+  --pt-primary: #57c7b4;
+  --pt-primary-strong: #7adcc9;
+  --pt-primary-soft: rgba(87, 199, 180, .16);
+  --pt-primary-line: rgba(87, 199, 180, .45);
+  --pt-navy: #7da7dd;
+  --pt-navy-soft: rgba(125, 167, 221, .16);
+  --pt-amber: #e0a34e;
+  --pt-amber-soft: rgba(224, 163, 78, .16);
+  --pt-danger: #ff8f87;
+  --pt-danger-soft: rgba(255, 143, 135, .16);
+  --pt-success: #5ccc9c;
+  --pt-success-soft: rgba(92, 204, 156, .16);
+  --pt-shadow: 0 14px 34px -28px rgba(0, 0, 0, .55);
+}
+html[data-bs-theme="dark"] .pt-topbar { background: rgba(17, 23, 33, .95); }
+/* Painéis internos com fundo #fff/#f?f? literal no claro: viram --pt-panel. */
+html[data-bs-theme="dark"] :is(.pt-org, .pt-consultant, .pt-nav a:hover, .pt-iconbtn:hover, .pt-subcard, .pt-progress, .pt-insight, .pt-milestone, .pt-reply, .pt-date, .pt-search input, .pt-compose input, .pt-doc-icon, .pt-action-card, .pt-doc-card, .pt-dir, .pt-dropzone, .pt-team-card, .pt-ticket, .pt-ticket .reply, .pt-msg.them, .pt-msg.me, .pt-session .ic, .pt-badge.gray, .pt-btn, .pt-alert.red, .pt-alert.amber, .pt-sheet, .pt-sheet-meta, .pt-dossier-kpis > div, .pt-dossier .note, .pt-dossier th) {
+  background: var(--pt-panel);
+}
+html[data-bs-theme="dark"] :is(.pt-search input, .pt-compose input, .pt-dossier p, .pt-dossier li) { color: var(--pt-ink); }
+html[data-bs-theme="dark"] .pt-tabs button.active { background: var(--pt-primary); color: #0b2f2a; }
+html[data-bs-theme="dark"] .pt-avatar { color: #0b2f2a; }
+html[data-bs-theme="dark"] :is(.pt-alert.red, .pt-alert.amber) { border-color: rgba(255, 255, 255, .14); }
+html[data-bs-theme="dark"] .pt-dropzone { border-color: var(--pt-border); }
+html[data-bs-theme="dark"] :is(.pt-table td, .pt-audit-item, .pt-session) { border-bottom-color: #242c3b; }
+html[data-bs-theme="dark"] .pt-avatars .pt-avatar { border-color: var(--pt-card); }
+html[data-bs-theme="dark"] .pt-body .pt-btn-soft:hover { color: var(--pt-primary-strong); }
+
 @media (prefers-reduced-motion: reduce) {
   .pt-sidebar, .pt-main, .pt-nav a, .pt-btn { transition: none; }
 }
