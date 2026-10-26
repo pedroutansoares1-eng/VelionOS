@@ -32,7 +32,9 @@
     <link href="~/css/marketing.css" rel="stylesheet" asp-append-version="true" />
 </head>
 @* Tema do app (localStorage velionos_theme, ver _Layout): respeitado na carga, sem botão
-   próprio — o site institucional apenas herda a escolha do usuário. *@
+   próprio — o site institucional apenas herda a escolha do usuário. O script nonce'd inline
+   em <body> é o padrão do repo: roda antes da 1ª pintura para evitar o flash de tema
+   errado (FOUC), e o nonce o mantém permitido sob a CSP. *@
 <body class="mk-body">
     <script nonce="@Context.Items["CspNonce"]">
         document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("velionos_theme") || "light");

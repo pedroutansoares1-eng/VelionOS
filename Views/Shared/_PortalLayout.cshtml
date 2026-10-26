@@ -33,7 +33,9 @@
     <link href="~/css/portal.css" rel="stylesheet" asp-append-version="true" />
 </head>
 @* Tema do app (localStorage velionos_theme, ver _Layout) e tokens dark do portal.css: a escolha
-   do usuário é herdada na carga; sem botão de tema no portal. *@
+   do usuário é herdada na carga; sem botão de tema no portal. O script nonce'd inline
+   em <body> é o padrão do repo: roda antes da 1ª pintura para evitar o flash de tema
+   errado (FOUC), e o nonce o mantém permitido sob a CSP. *@
 <body class="pt-body">
     <script nonce="@Context.Items["CspNonce"]">
         document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("velionos_theme") || "light");

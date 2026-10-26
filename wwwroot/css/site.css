@@ -296,17 +296,25 @@ h1, h2, h3, h4, h5, h6,
 }
 @keyframes fadeInSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
 
-/* ---------- Tabelas de listagem empilhadas em <576px (.table-stack: Orders, Users, Customers) ---
+/* ---------- Tabelas de listagem empilhadas em <576px (.table-stack-*) ---
    No mobile cada linha vira um card e cada td um par rótulo/valor via data-label; no desktop
    nada muda. O thead não some: fica visualmente oculto para preservar a semântica da tabela
-   em leitores de tela, que continuam associando os cabeçalhos às células. */
+   em leitores de tela, que continuam associando os cabeçalhos às células.
+
+   Trade-off consciente: os rótulos mobile via td::before + attr(data-label) são
+   conteúdo gerado — leitores de tela modernos o anunciam, mas não é markup real;
+   a alternativa semanticamente pura seria reescrever cada linha como <dl>,
+   rejeitada por escopo (duplicaria a marcação das 3 telas listadas).
+
+   Para estender, adicione a classe em cada regra do bloco abaixo em vez de
+   reabrir um .table-stack genérico — evita empilhar tabelas novas por acidente. */
 @media (max-width: 575.98px) {
-  .table-stack thead th { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .table-stack tbody tr { display: flex; flex-direction: column; border: 1px solid var(--border-color); border-radius: .75rem; background: var(--card-bg); padding: .5rem 1rem; margin-bottom: 1rem; }
-  .table-stack tbody td { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 0; padding: .45rem 0; text-align: right; }
-  .table-stack tbody td[data-label]::before { content: attr(data-label); font-weight: 600; color: var(--text-muted); text-align: left; }
+  .table-stack-orders thead th, .table-stack-users thead th, .table-stack-customers thead th { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .table-stack-orders tbody tr, .table-stack-users tbody tr, .table-stack-customers tbody tr { display: flex; flex-direction: column; border: 1px solid var(--border-color); border-radius: .75rem; background: var(--card-bg); padding: .5rem 1rem; margin-bottom: 1rem; }
+  .table-stack-orders tbody td, .table-stack-users tbody td, .table-stack-customers tbody td { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 0; padding: .45rem 0; text-align: right; }
+  .table-stack-orders tbody td[data-label]::before, .table-stack-users tbody td[data-label]::before, .table-stack-customers tbody td[data-label]::before { content: attr(data-label); font-weight: 600; color: var(--text-muted); text-align: left; }
   /* Ações (último td, sem data-label) viram o rodapé do card, à direita. */
-  .table-stack tbody td:last-child { border-top: 1px solid var(--border-color); margin-top: .5rem; padding-top: .6rem; justify-content: flex-end; }
-  .table-stack tbody td[colspan] { border-top: 0; margin-top: 0; padding: 1rem 0; justify-content: center; text-align: center; }
-  .table-stack .btn-group { flex-wrap: wrap; row-gap: .25rem; }
+  .table-stack-orders tbody td:last-child, .table-stack-users tbody td:last-child, .table-stack-customers tbody td:last-child { border-top: 1px solid var(--border-color); margin-top: .5rem; padding-top: .6rem; justify-content: flex-end; }
+  .table-stack-orders tbody td[colspan], .table-stack-users tbody td[colspan], .table-stack-customers tbody td[colspan] { border-top: 0; margin-top: 0; padding: 1rem 0; justify-content: center; text-align: center; }
+  .table-stack-orders .btn-group, .table-stack-users .btn-group, .table-stack-customers .btn-group { flex-wrap: wrap; row-gap: .25rem; }
 }

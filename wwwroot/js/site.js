@@ -96,25 +96,43 @@
         input.setAttribute('aria-invalid', invalid ? 'true' : 'false');
       });
     };
+    const invalidoNativo = input => !input.checkValidity() || input.matches(':invalid');
     // Foco no 1º erro: server-render (classe já no DOM na carga), client-side revalidado pelo
-    // jquery validate (marcando input-validation-error) — só no resumo quando o campo
-    // inválido não está no DOM (ex.: erro de nível de modelo).
+    // jquery validate (marcando input-validation-error) e validação nativa (span irmão
+    // field-validation-error, aria-invalid="true" ou artefato checkValidity/:invalid).
+    // Só cai no resumo quando o campo inválido não está no DOM (ex.: erro de nível de modelo).
+    const primeiroInvalido = form =>
+      [...form.querySelectorAll('input, select, textarea')].find(input =>
+        input.classList.contains('input-validation-error') ||
+        input.matches('[aria-invalid="true"]') ||
+        invalidoNativo(input));
     const focusFirstError = form => {
-      const invalid = form.querySelector('.input-validation-error');
+      const invalid = primeiroInvalido(form);
       if (invalid) { invalid.focus(); return; }
       const resumo = form.querySelector('.validation-summary-errors');
       if (resumo) { resumo.setAttribute('tabindex', '-1'); resumo.focus(); }
     };
+    // Delegação no document (em vez de listener por form): formulários inseridos
+    // dinamicamente são cobertos sem re-registro, e não há listener a limpar quando
+    // um form é removido do DOM.
+    document.addEventListener('submit', event => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      if (!form.checkValidity()) event.preventDefault(); // antes: só scrollIntoView no :invalid
+      requestAnimationFrame(() => { syncValidationAria(form); focusFirstError(form); });
+    });
+    // Handler 'invalid' (nativo, dispara por campo na submissão): marca aria-invalid
+    // em campos que falharam a validação nativa — sem sobrescrever o que o jquery
+    // validate/unobtrusive já setou via field-validation-error/input-validation-error.
+    document.addEventListener('invalid', event => {
+      const input = event.target;
+      if (input.name && [...event.target.form?.querySelectorAll(`[data-valmsg-for="${input.name}"]`) ?? []].every(span => !span.classList.contains('field-validation-error')) && !input.classList.contains('input-validation-error'))
+        input.setAttribute('aria-invalid', 'true');
+    }, true);
+    // Falha de POST re-renderizada na carga: o foco cai direto no erro já presente.
     document.querySelectorAll('form').forEach(form => {
-      const focar = () => requestAnimationFrame(() => { syncValidationAria(form); focusFirstError(form); });
       syncValidationAria(form);
-      // Falha de POST re-renderizada na carga: o foco cai direto no erro já presente.
-      if (form.querySelector('.input-validation-error')) focusFirstError(form);
-      form.addEventListener('submit', event => {
-        if (!form.checkValidity()) event.preventDefault(); // antes: só scrollIntoView no :invalid
-        focar();
-      });
-      if (window.jQuery) window.jQuery(form).on('invalid-form.validate', focar);
+      if (primeiroInvalido(form)) focusFirstError(form);
     });
 
     // Substitui os antigos onsubmit="return confirm(...)" inline: o CSP com
