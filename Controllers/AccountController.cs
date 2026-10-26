@@ -107,17 +107,7 @@ namespace GestPro.Controllers
                 await _context.SaveChangesAsync();
             }
 
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, user!.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.Username),
-                new Claim(ClaimTypes.GivenName, user.FullName),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role),
-                new Claim("SecurityStamp", user.SecurityStamp)
-            };
-
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var claimsIdentity = CriarIdentidade(user!);
 
             // Leitura única em Services/SessaoConfig; com "lembrar", vale 14 dias.
             var sessionHours = SessaoConfig.LerHoras(_configuration);
@@ -338,6 +328,17 @@ namespace GestPro.Controllers
             return $"{local}{RandomNumberGenerator.GetInt32(10, 99)}";
         }
 
+        // Claims do cookie de sessão, compartilhados por Login e ChangePassword.
+        private static ClaimsIdentity CriarIdentidade(User user) => new(
+        [
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.Username),
+            new Claim(ClaimTypes.GivenName, user.FullName),
+            new Claim(ClaimTypes.Email, user.Email),
+            new Claim(ClaimTypes.Role, user.Role),
+            new Claim("SecurityStamp", user.SecurityStamp)
+        ], CookieAuthenticationDefaults.AuthenticationScheme);
+
         [HttpGet]
         [EnableRateLimiting("availability")]
         public async Task<IActionResult> CheckAvailability(string? username, string? email)
@@ -504,19 +505,9 @@ namespace GestPro.Controllers
             SecurityStampCache.Invalidar(user.Id);
             await _context.SaveChangesAsync();
 
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.Username),
-                new Claim(ClaimTypes.GivenName, user.FullName),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role),
-                new Claim("SecurityStamp", user.SecurityStamp)
-            };
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(identity),
+                new ClaimsPrincipal(CriarIdentidade(user)),
                 // ExpiresUtc da fonte única (SessaoConfig); lido em tempo de
                 // request porque o ExpireTimeSpan do boot ignora overrides
                 // posteriores de configuração.
