@@ -58,8 +58,7 @@
 }
 .pt-brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; padding: .1rem .35rem 1.1rem; }
 .pt-brand-mark {
-  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-  background: linear-gradient(140deg, #0f3a40, #2a9d8f); color: #fff; font-size: .95rem;
+  width: 38px; height: 38px; border-radius: 11px; flex: none;
 }
 .pt-brand-text strong { display: block; font-family: var(--pt-font-head); font-size: 1.12rem; line-height: 1; letter-spacing: -.02em; }
 .pt-brand-text small { display: block; margin-top: .25rem; font-size: .53rem; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; color: var(--pt-muted); }

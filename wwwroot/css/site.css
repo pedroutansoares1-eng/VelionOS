@@ -266,7 +266,8 @@ h1, h2, h3, h4, h5, h6,
 .auth-shell { width:100%; max-width:1080px; display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:1.25rem; align-items:start; }
 .auth-card { max-width:none; }
 .auth-brand { display:flex; align-items:center; gap:.625rem; }
-.auth-brand-mark { width:42px; height:42px; border-radius:.5rem; background:var(--ss-primary-tint); color:var(--ss-primary-strong); display:grid; place-items:center; font-size:1.05rem; }
+.auth-brand-mark { width:42px; height:42px; border-radius:.5rem; flex:none; }
+html[data-bs-theme="dark"] .auth-brand-mark { border:1px solid var(--ss-border); }
 .auth-badge { display:inline-flex; align-items:center; gap:.375rem; font:600 .74rem/1 var(--ss-font-head); color:var(--ss-secondary); background:var(--ss-primary-tint); border-radius:9999px; padding:.4rem .65rem; }
 .auth-aside-card { background:#fff; border:1px solid var(--ss-border); border-radius:.75rem; box-shadow:0 2px 8px -2px rgba(18,60,105,.08); padding:1.25rem; }
 .auth-aside-title { font:600 .72rem/1.5 var(--ss-font-head); letter-spacing:.06em; text-transform:uppercase; color:var(--ss-ink-muted); margin-bottom:.5rem; }
