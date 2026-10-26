@@ -22,14 +22,9 @@ namespace GestPro.Controllers
         private readonly IConfiguration _configuration;
         private readonly IHostEnvironment _environment;
         private readonly IUserContext _userContext;
+        private readonly ISignInService _signInService;
 
-        // Hash bcrypt dummy: sempre verificado quando o usuário não existe, para
-        // que o tempo de resposta do login não revele se o username está
-        // cadastrado (enumeração por timing).
-        private static readonly string DummyPasswordHash =
-            BCrypt.Net.BCrypt.HashPassword("dummy-timing-equalizer", workFactor: 11);
-
-        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration, IHostEnvironment environment, IUserContext userContext)
+        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration, IHostEnvironment environment, IUserContext userContext, ISignInService signInService)
         {
             _context = context;
             _logger = logger;
@@ -37,6 +32,7 @@ namespace GestPro.Controllers
             _configuration = configuration;
             _environment = environment;
             _userContext = userContext;
+            _signInService = signInService;
         }
 
         [HttpGet]
@@ -63,51 +59,30 @@ namespace GestPro.Controllers
                 return View(model);
             }
 
-            var usernameKey = Normalization.Key(model.Username);
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.UsernameNormalized == usernameKey);
-            if (user?.LockoutEnabled == true && user.LockoutEnd > DateTime.UtcNow)
+            var resultado = await _signInService.TentarAutenticarAsync(model.Username, model.Password);
+            switch (resultado.Resultado)
             {
-                var minutes = Math.Max(1, (int)Math.Ceiling((user.LockoutEnd.Value - DateTime.UtcNow).TotalMinutes));
-                ModelState.AddModelError(string.Empty, $"Conta bloqueada temporariamente. Tente novamente em {minutes} minuto(s).");
-                return View(model);
+                case ResultadoLogin.Bloqueado:
+                    var bloqueado = resultado.Usuario!;
+                    var minutes = Math.Max(1, (int)Math.Ceiling((bloqueado.LockoutEnd!.Value - DateTime.UtcNow).TotalMinutes));
+                    ModelState.AddModelError(string.Empty, $"Conta bloqueada temporariamente. Tente novamente em {minutes} minuto(s).");
+                    return View(model);
+
+                case ResultadoLogin.Pendente:
+                    // O texto depende do modo de cadastro: com confirmação por e-mail o
+                    // usuário tem o que fazer (reenviar o link); com aprovação do admin,
+                    // quem libera é outra pessoa.
+                    ModelState.AddModelError(string.Empty, PoliticaDeCadastro.MensagemDePendencia(ModoDeCadastroAtual()));
+                    return View(model);
+
+                case ResultadoLogin.SenhaInvalida:
+                    _logger.LogWarning("Tentativa de login inválida para usuário {Username}", model.Username);
+                    ModelState.AddModelError(string.Empty, resultado.Usuario?.LockoutEnd > DateTime.UtcNow ? "Muitas tentativas inválidas. Login bloqueado por 5 minutos." : "Usuário ou senha incorretos.");
+                    return View(model);
             }
 
-            // BCrypt roda mesmo quando o usuário não existe (hash dummy), para
-            // igualar o tempo de resposta e evitar enumeração de usernames.
-            var validPassword = BCrypt.Net.BCrypt.Verify(model.Password, user?.PasswordHash ?? DummyPasswordHash)
-                && user != null;
-            if (validPassword && !user!.EmailConfirmado)
-            {
-                // O texto depende do modo de cadastro: com confirmação por e-mail o
-                // usuário tem o que fazer (reenviar o link); com aprovação do admin,
-                // quem libera é outra pessoa.
-                ModelState.AddModelError(string.Empty, PoliticaDeCadastro.MensagemDePendencia(ModoDeCadastroAtual()));
-                return View(model);
-            }
-            if (!validPassword)
-            {
-                if (user != null && user.LockoutEnabled)
-                {
-                    user.AccessFailedCount++;
-                    if (user.AccessFailedCount >= 5)
-                    {
-                        user.LockoutEnd = DateTime.UtcNow.AddMinutes(5);
-                        user.AccessFailedCount = 0;
-                    }
-                    await _context.SaveChangesAsync();
-                }
-                _logger.LogWarning("Tentativa de login inválida para usuário {Username}", model.Username);
-                ModelState.AddModelError(string.Empty, user?.LockoutEnd > DateTime.UtcNow ? "Muitas tentativas inválidas. Login bloqueado por 5 minutos." : "Usuário ou senha incorretos.");
-                return View(model);
-            }
-            if (user!.AccessFailedCount != 0 || user.LockoutEnd != null)
-            {
-                user.AccessFailedCount = 0;
-                user.LockoutEnd = null;
-                await _context.SaveChangesAsync();
-            }
-
-            var claimsIdentity = CriarIdentidade(user!);
+            var user = resultado.Usuario!;
+            var claimsIdentity = CriarIdentidade(user);
 
             // Leitura única em Services/SessaoConfig; com "lembrar", vale 14 dias.
             var sessionHours = SessaoConfig.LerHoras(_configuration);

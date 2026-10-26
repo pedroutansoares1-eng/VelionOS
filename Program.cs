@@ -212,6 +212,7 @@ builder.Services.AddScoped<IEmailSender>(sp =>
         ? sp.GetRequiredService<BrevoEmailSender>()
         : sp.GetRequiredService<SmtpEmailSender>());
 builder.Services.AddScoped<INotaFiscalEmissorService, NotaFiscalEmissorService>();
+builder.Services.AddScoped<ISignInService, SignInService>();
 
 // Health check: /health responde 200 quando o banco está acessível, 503 caso
 // contrário. É o que o readiness probe do provedor consulta para decidir se o
