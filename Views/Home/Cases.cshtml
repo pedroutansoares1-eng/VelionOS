@@ -19,129 +19,180 @@
             portes e segmentos por meio de metodologia analítica e execução rigorosa.
         </p>
 
-        <div class="mk-stat-strip">
-            <div class="mk-stat-box"><strong>+35%</strong><span>Lucratividade média — ganho líquido medido</span></div>
-            <div class="mk-stat-box"><strong>-28%</strong><span>Despesas operacionais, sem cortar capacidade</span></div>
-            <div class="mk-stat-box"><strong>100%</strong><span>Projetos no alvo, com SLA de acompanhamento</span></div>
-            <div class="mk-stat-box"><strong>120+</strong><span>Diagnósticos contábeis e fiscais auditados</span></div>
+        <div class="mk-bento">
+            <div class="mk-bento-card">
+                <div class="top"><span>Lucratividade média</span><i class="fa-solid fa-arrow-trend-up"></i></div>
+                <div class="val">+35%<small>ganho líquido medido</small></div>
+                <div class="mk-bento-bar"><span style="width:85%"></span></div>
+                <p>Média consolidada em mais de 120 diagnósticos contábeis e fiscais auditados.</p>
+            </div>
+            <div class="mk-bento-card acc-b">
+                <div class="top"><span>Eficiência de custo</span><i class="fa-solid fa-scale-balanced"></i></div>
+                <div class="val">-28%<small>despesas operacionais, sem cortar capacidade</small></div>
+                <div class="mk-bento-bar"><span style="width:70%"></span></div>
+                <p>Cortes inteligentes sem impacto nas tarefas essenciais do negócio.</p>
+            </div>
+            <div class="mk-bento-card acc-i">
+                <div class="top"><span>Taxa de sucesso</span><i class="fa-solid fa-circle-check"></i></div>
+                <div class="val">100%<small>projetos no alvo</small></div>
+                <div class="mk-bento-bar"><span style="width:100%"></span></div>
+                <p>SLA de acompanhamento contínuo durante todo o ciclo.</p>
+            </div>
         </div>
     </div>
 </section>
 
 <section class="mk-section">
     <div class="mk-container">
-        <div class="mk-section-head">
-            <span class="mk-kicker">Histórico por setor econômico</span>
-            <h2>Operações reais, resultados auditados</h2>
-            <p class="lead">Filtre as operações reais e examine a arquitetura das soluções implementadas.</p>
+        <div class="mk-section-head-row">
+            <div>
+                <span class="mk-kicker">Histórico por setor econômico</span>
+                <h2>Operações reais, resultados auditados</h2>
+                <p class="lead">Filtre as operações reais e examine a arquitetura das soluções implementadas.</p>
+            </div>
+            <div class="mk-filter" role="group" aria-label="Filtrar casos por setor">
+                <button type="button" class="active" data-filter="all" aria-pressed="true">Todos os casos</button>
+                <button type="button" data-filter="industria" aria-pressed="false">Indústria &amp; Manufatura</button>
+                <button type="button" data-filter="varejo" aria-pressed="false">Varejo &amp; Comércio</button>
+                <button type="button" data-filter="saude" aria-pressed="false">Saúde &amp; Clínicas</button>
+                <button type="button" data-filter="servicos" aria-pressed="false">Serviços &amp; Logística</button>
+            </div>
         </div>
 
-        <div class="mk-filter" role="group" aria-label="Filtrar casos por setor">
-            <button type="button" class="active" data-filter="all" aria-pressed="true">Todos os casos</button>
-            <button type="button" data-filter="industria" aria-pressed="false">Indústria &amp; Manufatura</button>
-            <button type="button" data-filter="varejo" aria-pressed="false">Varejo &amp; Comércio</button>
-            <button type="button" data-filter="saude" aria-pressed="false">Saúde &amp; Clínicas</button>
-            <button type="button" data-filter="servicos" aria-pressed="false">Serviços &amp; Logística</button>
-        </div>
-
-        <div class="mk-case-grid" id="caseGrid">
-            <article class="mk-case-card" data-cat="industria">
-                <div class="mk-case-head">
-                    <span class="cat"><i class="fa-solid fa-industry"></i> Indústria &amp; Manufatura • Ciclo: 9 meses</span>
+        <div class="mk-case-list" id="caseGrid">
+            <article class="mk-case-card mk-case-h" data-cat="industria">
+                <div class="mk-case-side">
+                    <div class="tags"><span class="pill">Indústria &amp; Manufatura</span><span>Ciclo: 9 meses</span></div>
                     <h3>Metalúrgica Progresso</h3>
                     <p>Empresa de médio porte especializada em estamparia pesada e usinagem para o setor automobilístico.</p>
+                    <div class="mk-quote-box">
+                        <blockquote class="mk-case-quote">“A Vértice não trouxe teorias; eles sentaram na sala de produção, refizeram nossa composição de custos item por item e devolveram a rentabilidade ao nosso balanço.”</blockquote>
+                        <div class="mk-case-person">
+                            <span class="av">RS</span>
+                            <div><strong>Roberto Siqueira</strong><span>Diretor Industrial &amp; Acionista</span></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="mk-case-body">
-                    <p class="mk-case-quote">“A Vértice não trouxe teorias; eles sentaram na sala de produção, refizeram nossa composição de custos item por item e devolveram a rentabilidade ao nosso balanço.”</p>
-                    <div class="mk-case-person">
-                        <span class="av">RS</span>
-                        <div><strong>Roberto Siqueira</strong><span>Diretor Industrial &amp; Acionista</span></div>
+                <div class="mk-case-main">
+                    <div class="mk-case-box warn">
+                        <span class="lbl"><i class="fa-solid fa-triangle-exclamation"></i> Cenário inicial</span>
+                        <p>Margens estranguladas e 38% de horas extras não faturáveis.</p>
                     </div>
-                    <div class="mk-case-metrics">
-                        <div><strong>+42%</strong><span>Lucro líquido anual</span></div>
-                        <div><strong>-18 dias</strong><span>Ciclo operacional</span></div>
-                        <div><strong>2.000</strong><span>Itens reprecificados</span></div>
+                    <div class="mk-case-box fix">
+                        <span class="lbl"><i class="fa-solid fa-screwdriver-wrench"></i> Ação estratégica Vértice</span>
+                        <p>Reprecificação de 2.000 SKUs e renegociação de insumos.</p>
                     </div>
-                    <div class="mk-case-meta">
-                        <span><i class="fa-solid fa-triangle-exclamation"></i> Margens estranguladas e 38% de horas extras não faturáveis</span>
-                        <span><i class="fa-solid fa-screwdriver-wrench"></i> Reprecificação de 2.000 SKUs e renegociação de insumos</span>
+                    <div class="mk-case-results">
+                        <div class="a"><strong>+42%</strong><span>Lucro líquido anual</span></div>
+                        <div class="b"><strong>-18 dias</strong><span>Ciclo operacional</span></div>
+                        <div class="c"><strong>2.000</strong><span>Itens reprecificados</span></div>
                     </div>
-                    <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
+                    <div class="mk-case-foot">
+                        <span><i class="fa-solid fa-shield-halved"></i> Caso auditado</span>
+                        <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
                 </div>
             </article>
 
-            <article class="mk-case-card" data-cat="varejo">
-                <div class="mk-case-head">
-                    <span class="cat"><i class="fa-solid fa-store"></i> Varejo &amp; Multilojas • Ciclo: 12 meses</span>
+            <article class="mk-case-card mk-case-h acc-b" data-cat="varejo">
+                <div class="mk-case-side">
+                    <div class="tags"><span class="pill">Varejo &amp; Multilojas</span><span>Ciclo: 12 meses</span></div>
                     <h3>Rede Santa Helena</h3>
                     <p>Grupo farmacêutico em rápida expansão regional, com 14 filiais e centro de distribuição próprio.</p>
+                    <div class="mk-quote-box">
+                        <blockquote class="mk-case-quote">“Crescer sem método quase comprometeu toda a nossa história. A intervenção da Vértice estabilizou o nosso fluxo financeiro e nos deu tranquilidade.”</blockquote>
+                        <div class="mk-case-person">
+                            <span class="av">HV</span>
+                            <div><strong>Helena Vasconcelos</strong><span>Sócia-fundadora &amp; CEO</span></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="mk-case-body">
-                    <p class="mk-case-quote">“Crescer sem método quase comprometeu toda a nossa história. A intervenção da Vértice estabilizou o nosso fluxo financeiro e nos deu tranquilidade.”</p>
-                    <div class="mk-case-person">
-                        <span class="av">HV</span>
-                        <div><strong>Helena Vasconcelos</strong><span>Sócia-fundadora &amp; CEO</span></div>
+                <div class="mk-case-main">
+                    <div class="mk-case-box warn">
+                        <span class="lbl"><i class="fa-solid fa-triangle-exclamation"></i> Cenário inicial</span>
+                        <p>Queima de caixa e estoques encalhados.</p>
                     </div>
-                    <div class="mk-case-metrics">
-                        <div><strong>R$ 3,4M</strong><span>Caixa preservado</span></div>
-                        <div><strong>14 lojas</strong><span>Padronização plena</span></div>
-                        <div><strong>-64%</strong><span>Ruptura &amp; validade</span></div>
+                    <div class="mk-case-box fix">
+                        <span class="lbl"><i class="fa-solid fa-screwdriver-wrench"></i> Ação estratégica Vértice</span>
+                        <p>Torre de controle financeiro e Kanban de estoques.</p>
                     </div>
-                    <div class="mk-case-meta">
-                        <span><i class="fa-solid fa-triangle-exclamation"></i> Queima de caixa e estoques encalhados</span>
-                        <span><i class="fa-solid fa-screwdriver-wrench"></i> Torre de controle financeiro e Kanban de estoques</span>
+                    <div class="mk-case-results">
+                        <div class="a"><strong>R$ 3,4M</strong><span>Caixa preservado</span></div>
+                        <div class="b"><strong>14 lojas</strong><span>Padronização plena</span></div>
+                        <div class="c"><strong>-64%</strong><span>Ruptura &amp; validade</span></div>
                     </div>
-                    <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
+                    <div class="mk-case-foot">
+                        <span><i class="fa-solid fa-shield-halved"></i> Caso auditado</span>
+                        <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
                 </div>
             </article>
 
-            <article class="mk-case-card" data-cat="saude">
-                <div class="mk-case-head">
-                    <span class="cat"><i class="fa-solid fa-hospital"></i> Saúde &amp; Clínicas • Ciclo: 7 meses</span>
+            <article class="mk-case-card mk-case-h acc-t" data-cat="saude">
+                <div class="mk-case-side">
+                    <div class="tags"><span class="pill">Saúde &amp; Clínicas</span><span>Ciclo: 7 meses</span></div>
                     <h3>Hospital Aliança</h3>
                     <p>Complexo médico-hospitalar privado com 85 leitos, centro cirúrgico e pronto atendimento 24h.</p>
+                    <div class="mk-quote-box">
+                        <blockquote class="mk-case-quote">“A reorganização do faturamento hospitalar garantiu a sustentabilidade de longo prazo para expansão da nossa nova ala de exames de imagem.”</blockquote>
+                        <div class="mk-case-person">
+                            <span class="av">CM</span>
+                            <div><strong>Dr. Carlos Eduardo Meirelles</strong><span>Diretor Clínico</span></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="mk-case-body">
-                    <p class="mk-case-quote">“A reorganização do faturamento hospitalar garantiu a sustentabilidade de longo prazo para expansão da nossa nova ala de exames de imagem.”</p>
-                    <div class="mk-case-person">
-                        <span class="av">CM</span>
-                        <div><strong>Dr. Carlos Eduardo Meirelles</strong><span>Diretor Clínico</span></div>
+                <div class="mk-case-main">
+                    <div class="mk-case-box warn">
+                        <span class="lbl"><i class="fa-solid fa-triangle-exclamation"></i> Cenário inicial</span>
+                        <p>Glosas contratuais e filas no pronto-socorro.</p>
                     </div>
-                    <div class="mk-case-metrics">
-                        <div><strong>-78%</strong><span>Redução em glosas</span></div>
-                        <div><strong>96%</strong><span>Aprovação de pacientes</span></div>
-                        <div><strong>-45 min</strong><span>Tempo de espera</span></div>
+                    <div class="mk-case-box fix">
+                        <span class="lbl"><i class="fa-solid fa-screwdriver-wrench"></i> Ação estratégica Vértice</span>
+                        <p>Triagem de Manchester e pré-faturamento automatizado.</p>
                     </div>
-                    <div class="mk-case-meta">
-                        <span><i class="fa-solid fa-triangle-exclamation"></i> Glosas contratuais e filas no pronto-socorro</span>
-                        <span><i class="fa-solid fa-screwdriver-wrench"></i> Triagem de Manchester e pré-faturamento automatizado</span>
+                    <div class="mk-case-results">
+                        <div class="a"><strong>-78%</strong><span>Redução em glosas</span></div>
+                        <div class="b"><strong>96%</strong><span>Aprovação de pacientes</span></div>
+                        <div class="c"><strong>-45 min</strong><span>Tempo de espera</span></div>
                     </div>
-                    <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
+                    <div class="mk-case-foot">
+                        <span><i class="fa-solid fa-shield-halved"></i> Caso auditado</span>
+                        <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
                 </div>
             </article>
 
-            <article class="mk-case-card" data-cat="servicos">
-                <div class="mk-case-head">
-                    <span class="cat"><i class="fa-solid fa-truck-fast"></i> Serviços &amp; Logística • Ciclo: 6 meses</span>
+            <article class="mk-case-card mk-case-h" data-cat="servicos">
+                <div class="mk-case-side">
+                    <div class="tags"><span class="pill">Serviços &amp; Logística</span><span>Ciclo: 6 meses</span></div>
                     <h3>LogiExpress Transportes</h3>
                     <p>Operador rodoviário de cargas fracionadas atuante nas regiões Sul e Sudeste com mais de 220 veículos.</p>
+                    <div class="mk-quote-box">
+                        <blockquote class="mk-case-quote">“A análise de rotas e a renegociação da apólice de frotas trouxeram um fôlego financeiro que nos permitiu renovar 30 caminhões.”</blockquote>
+                        <div class="mk-case-person">
+                            <span class="av">MP</span>
+                            <div><strong>Marcos Vinícius Prado</strong><span>Diretor de Operações</span></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="mk-case-body">
-                    <p class="mk-case-quote">“A análise de rotas e a renegociação da apólice de frotas trouxeram um fôlego financeiro que nos permitiu renovar 30 caminhões.”</p>
-                    <div class="mk-case-person">
-                        <span class="av">MP</span>
-                        <div><strong>Marcos Vinícius Prado</strong><span>Diretor de Operações</span></div>
+                <div class="mk-case-main">
+                    <div class="mk-case-box warn">
+                        <span class="lbl"><i class="fa-solid fa-triangle-exclamation"></i> Cenário inicial</span>
+                        <p>Backhaul vazio e sinistralidade elevada.</p>
                     </div>
-                    <div class="mk-case-metrics">
-                        <div><strong>R$ 1,8M</strong><span>Economia no ano 1</span></div>
-                        <div><strong>+29%</strong><span>Ocupação de frota</span></div>
-                        <div><strong>-41%</strong><span>Paradas não programadas</span></div>
+                    <div class="mk-case-box fix">
+                        <span class="lbl"><i class="fa-solid fa-screwdriver-wrench"></i> Ação estratégica Vértice</span>
+                        <p>Rotas otimizadas, telemetria e concorrência de seguros.</p>
                     </div>
-                    <div class="mk-case-meta">
-                        <span><i class="fa-solid fa-triangle-exclamation"></i> Backhaul vazio e sinistralidade elevada</span>
-                        <span><i class="fa-solid fa-screwdriver-wrench"></i> Rotas otimizadas, telemetria e concorrência de seguros</span>
+                    <div class="mk-case-results">
+                        <div class="a"><strong>R$ 1,8M</strong><span>Economia no ano 1</span></div>
+                        <div class="b"><strong>+29%</strong><span>Ocupação de frota</span></div>
+                        <div class="c"><strong>-41%</strong><span>Paradas não programadas</span></div>
                     </div>
-                    <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
+                    <div class="mk-case-foot">
+                        <span><i class="fa-solid fa-shield-halved"></i> Caso auditado</span>
+                        <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
                 </div>
             </article>
         </div>
@@ -151,11 +202,17 @@
 
 <section class="mk-section mk-section-alt">
     <div class="mk-container">
-        <div class="mk-section-head">
-            <span class="mk-kicker">Painel comparativo simplificado</span>
-            <h2>Evolução média das margens antes vs depois Vértice</h2>
+        <div class="mk-section-head-row">
+            <div>
+                <span class="mk-kicker">Painel comparativo simplificado</span>
+                <h2>Evolução média das margens antes vs depois Vértice</h2>
+            </div>
+            <div class="mk-evo-legend">
+                <span><span class="sw sw-b"></span> Antes da consultoria</span>
+                <span><span class="sw sw-a"></span> Após intervenção Vértice</span>
+            </div>
         </div>
-        <div class="mk-evolution">
+        <div class="mk-evo-panel">
             <div class="mk-evo-row">
                 <div>
                     <h4>Indústria &amp; Transformação <span style="font-weight:400;color:var(--mk-muted)">(margem operacional líquida)</span></h4>
@@ -201,31 +258,28 @@
                 </div>
             </div>
         </div>
-    </div>
-</section>
 
-<section class="mk-cta-wrap" style="padding-top:5rem">
-    <div class="mk-container">
-        <div class="mk-cta">
-            <span class="mk-eyebrow" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff">
-                <i class="fa-solid fa-lock"></i> Próximo passo estratégico
-            </span>
-            <h2 class="mt-3">Sua empresa também pode alcançar esses resultados.</h2>
-            <p>
-                Solicite uma análise prévia e descubra onde estão as principais oportunidades de ganho
-                no fluxo financeiro e nos processos operacionais do seu negócio.
-            </p>
+        <div class="mk-cta sm-light sm-split" style="margin-top:4rem">
+            <div>
+                <span class="mk-eyebrow">
+                    <i class="fa-solid fa-lock"></i> Próximo passo estratégico
+                </span>
+                <h2 class="mt-3">Sua empresa também pode alcançar esses resultados.</h2>
+                <p>
+                    Solicite uma análise prévia e descubra onde estão as principais oportunidades de ganho
+                    no fluxo financeiro e nos processos operacionais do seu negócio.
+                </p>
+                <div class="mk-hero-checks" style="margin-top:0">
+                    <span><i class="fa-solid fa-lock"></i> Acordo de Confidencialidade (NDA) imediato</span>
+                    <span><i class="fa-regular fa-clock"></i> Retorno inicial em até 48 horas úteis</span>
+                </div>
+            </div>
             <div class="mk-cta-actions">
-                <a class="btn-mk-light" asp-controller="Home" asp-action="Contact">Solicitar Análise de Oportunidades <i class="fa-solid fa-arrow-right"></i></a>
-                <a class="btn-mk-ghost" style="background:transparent;border-color:rgba(255,255,255,.3);color:#fff" href="https://wa.me/5511988224000" target="_blank" rel="noopener">
+                <a class="btn-mk-primary" asp-controller="Home" asp-action="Contact">Solicitar Análise de Oportunidades <i class="fa-solid fa-arrow-right"></i></a>
+                <a class="btn-mk-ghost" href="https://wa.me/5511988224000" target="_blank" rel="noopener">
                     <i class="fa-brands fa-whatsapp"></i> Falar pelo WhatsApp
                 </a>
             </div>
-            <p class="mt-3 mb-0" style="font-size:.72rem;color:rgba(255,255,255,.6)">
-                <i class="fa-solid fa-lock me-1"></i> Acordo de Confidencialidade (NDA) imediato
-                <span class="mx-2">•</span>
-                <i class="fa-regular fa-clock me-1"></i> Retorno inicial em até 48 horas úteis
-            </p>
         </div>
     </div>
 </section>
