@@ -99,11 +99,39 @@ static RateLimitPartition<string> FixedPerClient(HttpContext context, int permit
     });
 }
 
+// Login: partição por (IP + username, normalizado). Só IP é frágil atrás de
+// proxy sem KnownProxies — todos os clientes compartilham o RemoteIpAddress do
+// proxy e um único atacante trava o login de todos. Com o nome na chave cada
+// cada (IP, usuário) tem a própria partição. Se o corpo ainda não puder ser
+// lido (buffering indisponível), cai para IP-only: o 429 precisa continuar
+// respondendo com o Retry-After do OnRejected abaixo.
+static string LoginPartitionKey(HttpContext context)
+{
+    var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    string? username = null;
+    try
+    {
+        if (context.Request.HasFormContentType)
+            username = context.Request.Form["Username"].FirstOrDefault();
+    }
+    catch
+    {
+        // corpo indisponível: partição fica só no IP, sem derrubar o request.
+    }
+    return $"{ip}|{Normalization.Key(username ?? string.Empty)}";
+}
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-    options.AddPolicy("login", ctx => FixedPerClient(ctx, 10, TimeSpan.FromMinutes(1)));
+    options.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        LoginPartitionKey(ctx), _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
     options.AddPolicy("document-validation", ctx => FixedPerClient(ctx, 30, TimeSpan.FromMinutes(1)));
     options.AddPolicy("register", ctx => FixedPerClient(ctx, 5, TimeSpan.FromMinutes(1)));
     options.AddPolicy("resend-confirmation", ctx => FixedPerClient(ctx, 1, TimeSpan.FromMinutes(2)));
