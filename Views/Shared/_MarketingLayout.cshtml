@@ -1,7 +1,9 @@
 @{
+    // Port fiel 1:1 da marcação Stich "Sovereign Slate" — Tailwind compilado (src/tw.css).
     var active = ViewData["ActiveNav"] as string ?? "";
-    string NavClass(string key) => active == key ? "active" : "";
-    string? NavCurrent(string key) => active == key ? "page" : null;
+    string NavClass(string key) => active == key
+        ? "text-primary font-bold bg-surface-container-low rounded-xl px-space-md py-space-xs"
+        : "text-on-surface-variant hover:text-on-surface transition-colors py-space-xs px-space-sm";
 }
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -10,199 +12,115 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] — Vértice Negócios</title>
     <meta name="description" content="@(ViewData["Description"] ?? "Consultoria estratégica e gestão de negócios para pequenas e médias empresas: finanças, processos, governança e crescimento sustentável.")" />
+    <meta name="theme-color" content="#faf8ff" />
     <meta property="og:title" content="@ViewData["Title"] — Vértice Negócios" />
     <meta property="og:description" content="@(ViewData["Description"] ?? "Estratégia clara e resultados sustentáveis para o crescimento da sua empresa.")" />
     <meta property="og:type" content="website" />
     @* og:url nunca vem do header Host: um cliente pode apontá-lo para o próprio
        domínio (Open Graph spoofing / cache poisoning). Quando App:PublicUrl está
-       configurada ele manda; sem ela a tag é omitida em vez de ecoar o request. *@
+       configurada ele manda; sem ela o og:url não é emitido. *@
+    @* og:url nunca vem do header Host (spoofing): só o middleware define OgUrl. *@
     <meta property="og:url" content="@(Context.Items["OgUrl"] as string ?? string.Empty)" />
+    <link rel="preload" href="~/fonts/hkg-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/ss3-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tw.css" asp-append-version="true" />
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
-
-    <!-- Fontes auto-hospedadas: elimina o CSS render-blocking de terceiro e o
-         CLS causado pelo swap do webfont (ver fonts.css). -->
-    <link href="~/css/fonts.css" rel="stylesheet" asp-append-version="true" />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/hkg-700-latin.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/hkg-800-latin.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/ss3-400-latin.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/ss3-600-latin.woff2" crossorigin />
-    <link href="~/lib/fontawesome/css/all.min.css" rel="stylesheet" asp-append-version="true" />
-    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
-    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
-    <link href="~/css/marketing.css" rel="stylesheet" asp-append-version="true" />
+    <script type="application/ld+json" nonce="@Context.Items["CspNonce"]">
+    {"@@context":"https://schema.org","@@type":"ProfessionalService","name":"Vértice Negócios","slogan":"Estratégia clara e resultados sustentáveis para o crescimento da sua empresa"}
+    </script>
 </head>
-@* Tema do app (localStorage velionos_theme, ver _Layout): respeitado na carga, sem botão
-   próprio — o site institucional apenas herda a escolha do usuário. O script nonce'd inline
-   em <body> é o padrão do repo: roda antes da 1ª pintura para evitar o flash de tema
-   errado (FOUC), e o nonce o mantém permitido sob a CSP. *@
-<body class="mk-body">
-    <script nonce="@Context.Items["CspNonce"]">
-        document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("velionos_theme") || "light");
-    </script>
-    <a class="visually-hidden-focusable" href="#conteudo">Pular para o conteúdo</a>
-
-    <header class="mk-header">
-        <div class="mk-container">
-            <div class="mk-header-inner">
-                <a class="mk-brand" asp-controller="Home" asp-action="Index" aria-label="Vértice Negócios — início">
-                    <img class="mk-brand-mark" src="~/logo-vertice.svg" alt="" width="40" height="40" />
-                    <span class="mk-brand-text">
-                        <strong>Vértice</strong>
-                        <small>Negócios</small>
-                    </span>
-                </a>
-
-                <nav class="mk-nav" aria-label="Navegação principal">
-                    <a class="@NavClass("home")" aria-current="@NavCurrent("home")" asp-controller="Home" asp-action="Index">Início</a>
-                    <a class="@NavClass("services")" aria-current="@NavCurrent("services")" asp-controller="Home" asp-action="Services">Serviços &amp; Soluções</a>
-                    <a class="@NavClass("about")" aria-current="@NavCurrent("about")" asp-controller="Home" asp-action="About">Sobre Nós</a>
-                    <a class="@NavClass("cases")" aria-current="@NavCurrent("cases")" asp-controller="Home" asp-action="Cases">Casos de Sucesso</a>
-                    <a class="@NavClass("contact")" aria-current="@NavCurrent("contact")" asp-controller="Home" asp-action="Contact">Contato</a>
+<body class="bg-background font-body-md text-on-surface antialiased">
+<header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-20 max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop flex items-center justify-between gap-gutter">
+        <div class="flex items-center gap-space-md">
+            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-space-sm" aria-label="Vértice Negócios — início">
+                <img alt="Logotipo Vértice Negócios" class="h-8 w-auto object-contain" src="~/logo-vertice.svg" />
+                <span class="font-title-md text-title-md text-primary tracking-tight">Vértice Negócios</span>
+            </a>
+        </div>
+        <nav class="hidden lg:flex items-center gap-gutter" aria-label="Navegação principal">
+            <a class="font-label-lg text-label-lg @NavClass("home")" asp-controller="Home" asp-action="Index">Início</a>
+            <a class="font-label-lg text-label-lg @NavClass("services")" href="/servicos">Serviços &amp; Soluções</a>
+            <a class="font-label-lg text-label-lg @NavClass("about")" href="/sobre">Sobre Nós</a>
+            <a class="font-label-lg text-label-lg @NavClass("cases")" href="/casos">Casos de Sucesso</a>
+            <a class="font-label-lg text-label-lg @NavClass("contact")" href="/contato">Contato</a>
+        </nav>
+        <div class="flex items-center gap-gutter-sm">
+            <div class="hidden xl:flex flex-col text-right">
+                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Canal Executivo</span>
+                <a href="tel:08007204000" class="font-headline-sm text-headline-sm text-on-surface font-semibold">0800 720 4000</a>
+            </div>
+            <a class="hidden sm:inline-flex items-center justify-center min-h-[44px] px-space-lg rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container transition-colors" href="/contato">Fale com um Especialista</a>
+            <a href="/Account/Login" class="flex items-center pl-space-xs" aria-label="Acessar o Portal do Cliente"
+               title="Portal do Cliente">
+                <img alt="" class="w-8 h-8 rounded-full object-cover ring-1 ring-surface-variant" src="~/img/profile.jpg" />
+            </a>
+            <details class="lg:hidden relative">
+                <summary class="list-none cursor-pointer p-2 rounded-lg hover:bg-surface-container-low" aria-label="Abrir menu">
+                    <span class="material-symbols-outlined text-[24px] text-on-surface">menu</span>
+                </summary>
+                <nav class="absolute right-0 top-12 w-64 rounded-xl bg-surface-container-lowest shadow-lg border border-surface-container-high p-space-md flex flex-col gap-1" aria-label="Menu mobile">
+                    <a class="font-label-lg text-label-lg @NavClass("home")" asp-controller="Home" asp-action="Index">Início</a>
+                    <a class="font-label-lg text-label-lg @NavClass("services")" href="/servicos">Serviços &amp; Soluções</a>
+                    <a class="font-label-lg text-label-lg @NavClass("about")" href="/sobre">Sobre Nós</a>
+                    <a class="font-label-lg text-label-lg @NavClass("cases")" href="/casos">Casos de Sucesso</a>
+                    <a class="font-label-lg text-label-lg @NavClass("contact")" href="/contato">Contato</a>
+                    <hr class="border-surface-container-high my-1" />
+                    <a class="font-label-lg text-label-lg text-primary px-space-sm py-space-xs" href="/Account/Login">Portal do Cliente</a>
                 </nav>
-
-                <div class="mk-header-actions">
-                    <div class="mk-exec">
-                        <span>Canal Executivo</span>
-                        <strong><a href="tel:08007204000" class="text-decoration-none text-reset">0800 720 4000</a></strong>
-                    </div>
-                    <a class="btn-mk-primary btn-mk-sm" asp-controller="Home" asp-action="Contact">
-                        Fale com um Especialista <i class="fa-solid fa-arrow-right"></i>
-                    </a>
+            </details>
+        </div>
+    </div>
+</header>
+<main class="w-full pt-20 bg-background min-h-screen">
+    @RenderBody()
+</main>
+<footer class="w-full bg-surface-container-low pt-space-xl pb-space-lg">
+    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg pb-space-xl">
+            <div class="flex flex-col gap-space-md">
+                <div class="flex items-center gap-space-sm">
+                    <img src="~/logo-vertice.svg" alt="" class="h-8 w-auto" />
+                    <span class="font-headline-sm text-headline-sm text-primary font-bold">Vértice Negócios</span>
                 </div>
-
-                <button class="mk-menu-btn" type="button" id="mkMenuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mkMobileMenu">
-                    <i class="fa-solid fa-bars"></i>
-                </button>
+                <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">Consultoria de alto escalão especializada em gestão corporativa, finanças estruturadas e transformação estratégica sustentável para líderes e conselhos de administração.</p>
+                <div class="flex items-center gap-space-md pt-space-xs text-on-surface-variant">
+                    <span class="font-label-sm text-label-sm bg-surface-container px-space-sm py-space-xs rounded">Governança &amp; Risco</span>
+                    <span class="font-label-sm text-label-sm bg-surface-container px-space-sm py-space-xs rounded">Gestão</span>
+                </div>
+            </div>
+            <div class="flex flex-col gap-space-sm">
+                <h4 class="font-title-md text-title-md text-on-surface mb-space-xs">Soluções</h4>
+                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Gestão Estratégica</a>
+                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Finanças &amp; Lucratividade</a>
+                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Processos &amp; Produtividade</a>
+                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Estratégia de Crescimento</a>
+            </div>
+            <div class="flex flex-col gap-space-sm">
+                <h4 class="font-title-md text-title-md text-on-surface mb-space-xs">Institucional</h4>
+                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/sobre">Sobre a Vértice</a>
+                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/casos">Casos de Sucesso</a>
+                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/contato">Contato &amp; Diagnóstico</a>
+                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/termos">Termos de Uso</a>
+            </div>
+            <div class="flex flex-col gap-space-sm">
+                <h4 class="font-title-md text-title-md text-on-surface mb-space-xs">Atendimento &amp; Localização</h4>
+                <p class="font-body-md text-body-md text-on-surface-variant">Av. Brigadeiro Faria Lima, 3477 - Itaim Bibi, São Paulo - SP</p>
+                <p class="font-body-md text-body-md text-on-surface font-semibold">(11) 3040-8800 | <a href="tel:08007204000" class="hover:text-primary">0800 720 4000</a></p>
+                <p class="font-body-md text-body-md text-primary font-semibold">WhatsApp Corporativo: <a href="https://wa.me/5511988224000" target="_blank" rel="noopener" class="hover:text-primary">11 98822-4000</a></p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Segunda a Sexta, das 08h às 18h</p>
             </div>
         </div>
-
-        <div class="mk-mobile-menu" id="mkMobileMenu">
-            <div class="mk-container">
-                <a asp-controller="Home" asp-action="Index">Início</a>
-                <a asp-controller="Home" asp-action="Services">Serviços &amp; Soluções</a>
-                <a asp-controller="Home" asp-action="About">Sobre Nós</a>
-                <a asp-controller="Home" asp-action="Cases">Casos de Sucesso</a>
-                <a asp-controller="Home" asp-action="Contact">Contato</a>
-                <a asp-controller="Portal" asp-action="Index">Portal do Cliente</a>
-                <a class="btn-mk-primary" asp-controller="Home" asp-action="Contact">Solicitar Diagnóstico Gratuito</a>
+        <div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
+            <p>© @DateTime.Now.Year Vértice Negócios Consultoria Estratégica. Todos os direitos reservados.</p>
+            <div class="flex items-center gap-space-lg">
+                <a class="hover:text-primary transition-colors" href="/privacidade">Política de Privacidade</a>
+                <a class="hover:text-primary transition-colors" href="/Account/Login">Acessar Portal</a>
             </div>
         </div>
-    </header>
-
-    <main id="conteudo" tabindex="-1">
-        @RenderBody()
-    </main>
-
-    <footer class="mk-footer">
-        <div class="mk-container">
-            <div class="mk-footer-grid">
-                <div>
-                    <a class="mk-brand" asp-controller="Home" asp-action="Index">
-                        <img class="mk-brand-mark" src="~/logo-vertice.svg" alt="" width="40" height="40" />
-                        <span class="mk-brand-text">
-                            <strong>Vértice</strong>
-                            <small>Negócios</small>
-                        </span>
-                    </a>
-                    <p class="mt-3">Consultoria de alto escalão especializada em gestão corporativa, finanças estruturadas e transformação estratégica sustentável para líderes e conselhos de administração.</p>
-                    <div class="mk-footer-badges">
-                        <span>Governança &amp; Risco</span>
-                        <span>M&amp;A</span>
-                    </div>
-                </div>
-
-                <div>
-                    <h4>Soluções</h4>
-                    <ul class="mk-footer-links">
-                        <li><a asp-controller="Home" asp-action="Services">Gestão Estratégica &amp; OKRs</a></li>
-                        <li><a asp-controller="Home" asp-action="Services">Finanças Corporativas &amp; Valuation</a></li>
-                        <li><a asp-controller="Home" asp-action="Services">Transformação Digital &amp; Processos</a></li>
-                        <li><a asp-controller="Home" asp-action="Services">Reestruturação &amp; Turnaround</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4>Institucional</h4>
-                    <ul class="mk-footer-links">
-                        <li><a asp-controller="Portal" asp-action="Index"><i class="fa-solid fa-arrow-right-to-bracket me-1"></i>Portal do Cliente</a></li>
-                        <li><a asp-controller="Home" asp-action="About">Sobre a Vértice</a></li>
-                        <li><a asp-controller="Home" asp-action="Cases">Casos de Sucesso</a></li>
-                        <li><a asp-controller="Home" asp-action="About">Ética &amp; Governança</a></li>
-                        <li><a asp-controller="Home" asp-action="Contact">Carreiras &amp; Parcerias</a></li>
-                        <li><a asp-controller="Home" asp-action="Terms">Termos de Uso</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4>Atendimento &amp; Localização</h4>
-                    <p class="mb-2">Av. Brigadeiro Faria Lima, 3477 — Itaim Bibi<br />São Paulo — SP</p>
-                    <p class="mb-2">(11) 3040-8800 | 0800 720 4000<br />WhatsApp Corporativo: (11) 98822-4000</p>
-                    <p class="mb-0">Segunda a Sexta, das 08h às 18h</p>
-                </div>
-            </div>
-
-            <div class="mk-footer-bottom">
-                <span>© @DateTime.UtcNow.Year Vértice Negócios Consultoria Estratégica. Todos os direitos reservados. CNPJ: 14.823.901/0001-98</span>
-                <span>
-                    <a asp-controller="Home" asp-action="Privacy">Política de Privacidade</a>
-                    <a asp-controller="Home" asp-action="Terms">Termos de Uso</a>
-                    <a asp-controller="Home" asp-action="About">Ética &amp; Governança</a>
-                </span>
-            </div>
-        </div>
-    </footer>
-
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
-    <script nonce="@Context.Items["CspNonce"]">
-        (function () {
-            var btn = document.getElementById('mkMenuBtn');
-            var menu = document.getElementById('mkMobileMenu');
-            if (!btn || !menu) return;
-
-            function setOpen(open) {
-                menu.classList.toggle('open', open);
-                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                btn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
-                btn.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
-                document.body.style.overflow = open ? 'hidden' : '';
-                // O menu é overlay (body.overflow:hidden): o foco deve entrar no
-                // painel, não ficar preso no botão atrás dele.
-                if (open) {
-                    var first = menu.querySelector('a');
-                    if (first) first.focus();
-                }
-            }
-
-            btn.addEventListener('click', function () {
-                setOpen(!menu.classList.contains('open'));
-            });
-
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && menu.classList.contains('open')) {
-                    setOpen(false);
-                    btn.focus();
-                }
-            });
-
-            window.addEventListener('resize', function () {
-                if (window.innerWidth > 991.98 && menu.classList.contains('open')) setOpen(false);
-            });
-
-            // Clique fora fecha (mesmo comportamento do sidebar do portal).
-            // ATENÇÃO ao usar contains(): setOpen reescreve btn.innerHTML, o que
-            // DESTACA o <i> que é o e.target do clique em curso. contains() de um
-            // nó fora da árvore devolve false e o menu fechava sozinho no clique
-            // de abrir. composedPath() é capturado no dispatch e sobrevive à
-            // remoção — por isso ele, e não contains.
-            document.addEventListener('click', function (e) {
-                if (window.innerWidth > 991.98) return;
-                var caminho = e.composedPath();
-                if (menu.classList.contains('open') && !caminho.includes(menu) && !caminho.includes(btn)) {
-                    setOpen(false);
-                }
-            });
-        })();
-    </script>
-    @await RenderSectionAsync("Scripts", required: false)
+    </div>
+</footer>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

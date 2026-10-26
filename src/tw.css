@@ -1,0 +1,174 @@
+/* Tailwind v4 — tokens do design system "Sovereign Slate" (mocks Stich).
+   Build: node_modules/.bin/tailwindcss -i src/tw.css -o wwwroot/css/tw.css */
+@import "tailwindcss";
+
+/* Dark mode do app vive em data-bs-theme (não class). */
+@custom-variant dark (&:where([data-bs-theme="dark"], [data-bs-theme="dark"] *));
+
+@theme {
+  /* cores — cópia do tailwind.config dos mocks */
+  --color-on-primary: #ffffff;
+  --color-inverse-surface: #2b303e;
+  --color-secondary-fixed: #d4e3ff;
+  --color-primary-fixed-dim: #6fd8c8;
+  --color-on-secondary-fixed-variant: #214875;
+  --color-primary-fixed: #8cf5e4;
+  --color-tertiary: #465e79;
+  --color-secondary: #3c608f;
+  --color-secondary-fixed-dim: #a5c8fe;
+  --color-on-error: #ffffff;
+  --color-on-tertiary-container: #fdfcff;
+  --color-on-surface: #161b28;
+  --color-tertiary-fixed: #d1e4ff;
+  --color-secondary-container: #a5c8fe;
+  --color-on-secondary-container: #2f5482;
+  --color-surface-variant: #dee2f4;
+  --color-tertiary-container: #5f7693;
+  --color-primary: #00685d;
+  --color-outline-variant: #bcc9c6;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-dim: #d5d9eb;
+  --color-on-secondary-fixed: #001c39;
+  --color-outline: #6d7a77;
+  --color-surface: #faf8ff;
+  --color-tertiary-fixed-dim: #b0c9e8;
+  --color-on-primary-container: #f4fffb;
+  --color-on-secondary: #ffffff;
+  --color-surface-bright: #faf8ff;
+  --color-on-tertiary-fixed-variant: #314863;
+  --color-surface-container-low: #f2f3ff;
+  --color-on-primary-fixed-variant: #005048;
+  --color-on-primary-fixed: #00201c;
+  --color-surface-container: #e9edff;
+  --color-inverse-on-surface: #eef0ff;
+  --color-inverse-primary: #6fd8c8;
+  --color-error: #ba1a1a;
+  --color-tertiary-container: #5f7693;
+  --color-primary-container: #008376;
+  --color-surface-tint: #006a60;
+  --color-error-container: #ffdad6;
+  --color-on-tertiary-fixed: #011d35;
+  --color-background: #faf8ff;
+  --color-on-background: #161b28;
+  --color-on-surface-variant: #3d4947;
+  --color-surface-container-high: #e3e7fa;
+  --color-on-tertiary: #ffffff;
+  --color-surface-container-highest: #dee2f4;
+  --color-on-error-container: #93000a;
+
+  /* raios do mock (sobrescrevem defaults do v4) */
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+  --radius-full: 0.75rem;
+
+  /* espaçamentos nomeados dos mocks */
+  --spacing-margin: 1.5rem;
+  --spacing-margin-desktop: 2.5rem;
+  --spacing-margin-mobile: 1rem;
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-xl: 2rem;
+  --spacing-gutter: 1.5rem;
+  --spacing-gutter-sm: 1rem;
+  --spacing-gutter-lg: 2rem;
+
+  /* famílias */
+  --font-display: "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --font-title-md: "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --font-headline-lg: "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --font-headline-md: "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --font-headline-sm: "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --font-label-lg: "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --font-label-md: "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --font-label-sm: "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --font-body-lg: "Source Sans 3", ui-sans-serif, sans-serif;
+  --font-body-md: "Source Sans 3", ui-sans-serif, sans-serif;
+  --font-body-sm: "Source Sans 3", ui-sans-serif, sans-serif;
+
+  /* escalas tipográficas nomeadas do mock */
+  --text-display: 48px;
+  --text-display--line-height: 56px;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+  --text-display-mobile: 36px;
+  --text-display-mobile--line-height: 44px;
+  --text-display-mobile--letter-spacing: -0.02em;
+  --text-display-mobile--font-weight: 700;
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 40px;
+  --text-headline-lg--letter-spacing: -0.015em;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.01em;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 600;
+  --text-title-md: 18px;
+  --text-title-md--line-height: 26px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 26px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 22px;
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 24px;
+  --text-label-lg--letter-spacing: 0.01em;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 14px;
+  --text-label-md--line-height: 20px;
+  --text-label-md--letter-spacing: 0.01em;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.04em;
+  --text-label-sm--font-weight: 600;
+}
+
+/* Ícone font Material Symbols (auto-hospedado, sem CDN). */
+@layer components {
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: "FILL" 0;
+  }
+  .icon-fill { font-variation-settings: "FILL" 1; }
+}
+
+@font-face {
+  font-family: "Material Symbols Outlined";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(../fonts/ms-outlined.woff2) format("woff2");
+}
+
+/* Animações CSS-only; 2.3.3 desliga com prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes tw-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  .anim-float { animation: tw-float 6s ease-in-out infinite; }
+  @keyframes tw-fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-fade-up { animation: tw-fade-up .6s ease-out both; }
+}
