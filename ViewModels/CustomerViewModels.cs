@@ -4,12 +4,9 @@ using GestPro.Validation;
 
 namespace GestPro.ViewModels
 {
-    /// <summary>
-    /// Campos do formulário de criação de cliente. Antes o POST recebia a
-    /// entidade <c>Customer</c> diretamente e o binder gravava Id (e
-    /// CreatedAt) do formulário no banco — mass assignment. Os atributos são
-    /// os mesmos da entidade (e do fluxo de Edit, que mapeia campo a campo).
-    /// </summary>
+    /// <summary>Campos do formulário de criação de cliente. Binding de
+    /// entidade permitia gravar o Id/CreatedAt do form (mass assignment);
+    /// atributos espelham os da entidade e do fluxo Edit.</summary>
     public class CreateCustomerViewModel
     {
         [Required(ErrorMessage = "Nome é obrigatório")]

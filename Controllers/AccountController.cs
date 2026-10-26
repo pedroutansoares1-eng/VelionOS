@@ -118,9 +118,7 @@ namespace GestPro.Controllers
 
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
-            // Mesmo timeout de sessão configurável do Program.cs (leitura única
-            // em Services/SessaoConfig): sem "lembrar", expira após Session:Hours;
-            // com "lembrar", vale 14 dias.
+            // Leitura única em Services/SessaoConfig; com "lembrar", vale 14 dias.
             var sessionHours = SessaoConfig.LerHoras(_configuration);
 
             var authProperties = new AuthenticationProperties
@@ -507,11 +505,9 @@ namespace GestPro.Controllers
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(identity),
-                // ExpiresUtc derivado da fonte única (Services/SessaoConfig),
-                // a mesma do Login — antes o valor era 8h gravado na mão. Não
-                // confiar no ExpireTimeSpan herdado: a opção é lida no boot,
-                // antes de overrides posteriores de configuração entrarem,
-                // enquanto o Login lê em tempo de request e os reflete.
+                // ExpiresUtc da fonte única (SessaoConfig); lido em tempo de
+                // request porque o ExpireTimeSpan do boot ignora overrides
+                // posteriores de configuração.
                 new AuthenticationProperties
                 {
                     IsPersistent = false,

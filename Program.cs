@@ -244,11 +244,9 @@ builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
 
 // Authentication
 
-// Timeout de sessão configurável por ambiente (horas). Padrão 8h. Valor é
-// validado: fora de 1..720 (30 dias) cai para o padrão, evitando que um valor
-// inválido no painel do provedor derrube ou estique a sessão sem controle.
-// Leitura centralizada em Services/SessaoConfig — Login e ChangePassword
-// consomem o MESMO valor (antes o ChangePassword regravava 8h na mão).
+// Timeout de sessão configurável por ambiente (horas). Padrão 8h; fora de
+// 1..720 cai para o padrão. Fonte única: Services/SessaoConfig (Login e
+// ChangePassword consomem o mesmo valor).
 var sessionExpiry = TimeSpan.FromHours(SessaoConfig.LerHoras(builder.Configuration));
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -279,9 +277,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
                 }
 
                 var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
-                // Parse seguro: um cookie sem o claim NameIdentifier (forjado ou
-                // de outro período) não pode derrubar a requisição com
-                // FormatException (500). Cookie rejeitado = sessão anônima.
+                // Parse seguro: cookie sem NameIdentifier válido (forjado ou
+                // legado) é rejeitado como anônimo, não explode em 500.
                 if (!int.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
                 {
                     context.RejectPrincipal();

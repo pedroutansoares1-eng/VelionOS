@@ -2,14 +2,9 @@ using Microsoft.Extensions.Configuration;
 
 namespace GestPro.Services
 {
-    /// <summary>
-    /// Fonte única da duração da sessão (<c>Session:Hours</c> ou
-    /// <c>GESTPRO_SESSION_HOURS</c>). O valor é validado na faixa 1..720
-    /// (30 dias): fora dela cai para o padrão, evitando que um valor inválido
-    /// no painel do provedor derrube ou estique a sessão sem controle.
-    /// Antes a mesma fórmula (e o mesmo teto 8h gravado no código) estava
-    /// duplicada entre Program.cs, Login e ChangePassword.
-    /// </summary>
+    /// <summary>Fonte única da duração da sessão (Session:Hours ou
+    /// GESTPRO_SESSION_HOURS), validada na faixa 1..720; fora da faixa cai
+    /// para o padrão. Consumida por Program.cs, Login e ChangePassword.</summary>
     public static class SessaoConfig
     {
         public const int HorasPadrao = 8;

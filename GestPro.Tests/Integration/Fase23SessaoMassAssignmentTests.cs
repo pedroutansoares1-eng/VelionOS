@@ -14,11 +14,8 @@ using Microsoft.Extensions.Options;
 namespace GestPro.Tests.Integration;
 
 /// <summary>
-/// Regressão das correções de segurança de sessão e de cadastro: cookie sem o
-/// claim NameIdentifier não pode derrubar a requisição com 500, o POST em
-/// Customers/Create não pode gravar o Id fornecido no formulário (mass
-/// assignment) e a troca de senha tem que respeitar Session:Hours na duração
-/// do ticket, em vez das 8h gravadas no código.
+/// Regressão Dia 1: cookie sem NameIdentifier → anônimo (não 500); POST em
+/// Customers/Create não grava o Id do form; ChangePassword respeita Session:Hours.
 /// </summary>
 [Collection(nameof(IntegrationCollection))]
 public class Fase23SessaoMassAssignmentTests
@@ -50,11 +47,7 @@ public class Fase23SessaoMassAssignmentTests
 
     // ---------- cookie autenticado sem o claim NameIdentifier ----------
 
-    /// <summary>
-    /// Forja um cookie com o SecurityStamp válido, mas SEM NameIdentifier: o
-    /// parse do claim não pode estourar (500) — o principal deve ser rejeitado
-    /// e a requisição tratada como anônima.
-    /// </summary>
+    /// <summary>Rejeição é anônima: redirect ao login, nunca 500.</summary>
     [Fact]
     public async Task CookieSemNameIdentifier_ÉRejeitadoSem500()
     {
@@ -96,12 +89,7 @@ public class Fase23SessaoMassAssignmentTests
 
     // ---------- mass assignment em Customers/Create ----------
 
-    /// <summary>
-    /// POST com Id no formulário: antes a entidade Customer era ligada direto
-    /// do corpo e o Id (e CreatedAt) enviado era gravado. O mapeamento campo a
-    /// campo ignora essas colunas — um Id inexistente não é usado (nem como
-    /// chave explícita de INSERT).
-    /// </summary>
+    /// <summary>Id=999 no form não pode ser gravado como chave.</summary>
     [Fact]
     public async Task CustomersCreate_ComIdNoForm_NãoGravaOIdFornecido()
     {
@@ -134,7 +122,8 @@ public class Fase23SessaoMassAssignmentTests
 
     // ---------- ChangePassword respeitando Session:Hours ----------
 
-    /// <summary>Dura 2h em vez do padrão 8h, para observarmos o Session:Hours no ticket.</summary>
+    /// <summary>Dura 2h (Session:Hours=2) em vez do padrão 8h; a prova
+    /// descriptografa o Set-Cookie e comparar Issued → Expires.</summary>
     private class FactorySessao2h : GestProWebAppFactory
     {
         protected override string EnvironmentName => "Development";
@@ -148,12 +137,8 @@ public class Fase23SessaoMassAssignmentTests
         }
     }
 
-    /// <summary>
-    /// A troca de senha re-emitia o ticket com 8h gravadas na mão. Agora, sem
-    /// ExpiresUtc explícito, o ticket herda o ExpireTimeSpan do cookie — que é
-    /// o Session:Hours centralizado. A prova é descriptografar o ticket do
-    /// Set-Cookie e comparar Issued → Expires com a janela configurada.
-    /// </summary>
+    /// <summary>Set-Cookie de troca de senha não é persistente; quem manda na
+    /// duração é o ExpireTimeSpan (Session:Hours=2).</summary>
     [Fact]
     public async Task ChangePassword_UsaSessionHoursNoTicket()
     {
