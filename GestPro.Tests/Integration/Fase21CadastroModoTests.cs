@@ -159,6 +159,7 @@ public class Fase21CadastroModoTests
         var negado = await EntrarAsync(entrada, criado.Username, Senha);
         var html = WebUtility.HtmlDecode(await negado.Content.ReadAsStringAsync());
         Assert.Contains("Confirme seu email", html);
-        Assert.Contains("Reenviar email de confirmação", html);
+        Assert.Contains("Não recebeu a confirmação?", html);
+        Assert.Contains("Reenviar", html);
     }
 }

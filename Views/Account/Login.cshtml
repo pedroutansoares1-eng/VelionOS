@@ -16,30 +16,86 @@
     <link href="~/css/site.css" asp-append-version="true" rel="stylesheet" />
 </head>
 <body class="login-page">
-    <div class="container p-3">
-        <div class="login-card mx-auto p-4 p-md-5">
-            <div class="text-center mb-4"><div class="display-6 fw-bold text-primary mb-1"><i class="fa-solid fa-chart-line me-2"></i>Vélion OS</div><p class="text-muted small">Sistema Completo de Gestão Comercial</p></div>
+    <div class="auth-shell p-3 mx-auto">
+        <div class="auth-card login-card p-4 p-md-5">
+            <div class="auth-brand mb-2">
+                <span class="auth-brand-mark"><i class="fa-solid fa-chart-line"></i></span>
+                <div>
+                    <div class="fw-bold" style="font-family:var(--ss-font-head);font-size:1.15rem;color:var(--ss-ink)">Vélion OS</div>
+                    <div class="extra-small text-muted">Gestão Comercial · Clientes, Financeiro &amp; Notas</div>
+                </div>
+            </div>
+            <span class="auth-badge mb-4"><i class="fa-solid fa-shield-halved"></i> Conexão criptografada · Dados sob a LGPD</span>
+
             @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success small mb-3">@TempData["SuccessMessage"]</div> }
             <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
                 @Html.AntiForgeryToken()
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
-                <div class="form-floating mb-3"><input asp-for="Username" class="form-control" placeholder="Usuário" required autofocus /><label asp-for="Username"><i class="fa-solid fa-user me-2"></i>Usuário</label><span asp-validation-for="Username" class="text-danger small"></span></div>
-                <div class="form-floating mb-3"><input asp-for="Password" class="form-control" placeholder="Senha" required /><label asp-for="Password"><i class="fa-solid fa-lock me-2"></i>Senha</label><span asp-validation-for="Password" class="text-danger small"></span></div>
-                <div class="d-flex justify-content-between align-items-center mb-3"><div class="form-check"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label small">Lembrar de mim</label></div><a href="@Url.Action("ForgotPassword", "Account")" class="small text-decoration-none">Esqueceu a senha?</a></div>
-                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3"><i class="fa-solid fa-right-to-bracket me-2"></i>Entrar no Sistema</button>
+                <div class="mb-1"><label asp-for="Username" class="fw-semibold small" style="font-family:var(--ss-font-head)">Usuário</label></div>
+                <div class="input-group mb-1">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-user text-muted"></i></span>
+                    <input asp-for="Username" class="form-control" placeholder="Seu usuário" required autofocus />
+                </div>
+                <span asp-validation-for="Username" class="text-danger small"></span>
+
+                <div class="d-flex justify-content-between align-items-center mt-3 mb-1">
+                    <label asp-for="Password" class="fw-semibold small mb-0" style="font-family:var(--ss-font-head)">Senha</label>
+                    <a href="@Url.Action("ForgotPassword", "Account")" class="extra-small text-decoration-none">Esqueceu a senha?</a>
+                </div>
+                <div class="input-group mb-1">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-lock text-muted"></i></span>
+                    <input asp-for="Password" class="form-control" placeholder="Sua senha" required />
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+
+                <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+                    <div class="form-check mb-0"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label small">Lembrar de mim</label></div>
+                    <span class="extra-small text-muted"><i class="fa-solid fa-shield-halved me-1" style="color:var(--ss-primary-strong)"></i>Login protegido</span>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3">Acessar o Sistema <i class="fa-solid fa-arrow-right ms-1"></i></button>
             </form>
+
             @* Só faz sentido no modo de confirmação por e-mail: nos outros o acesso
                é liberado por aprovação do administrador, sem link para reenviar. *@
             @if (modoDeCadastro == ModoDeCadastro.ConfirmacaoEmail)
             {
-                <form asp-action="ResendConfirmation" method="post" class="mt-3">
+                <form asp-action="ResendConfirmation" method="post" class="mt-3 pt-3 border-top">
                     @Html.AntiForgeryToken()
-                    <input name="Email" type="email" class="form-control form-control-sm mb-2" placeholder="E-mail para reenviar confirmação" required />
-                    <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Reenviar email de confirmação</button>
+                    <label class="extra-small text-muted d-block mb-1">Não recebeu a confirmação?</label>
+                    <div class="input-group input-group-sm">
+                        <input name="Email" type="email" class="form-control" placeholder="E-mail de cadastro" required />
+                        <button type="submit" class="btn btn-outline-secondary">Reenviar</button>
+                    </div>
                 </form>
             }
-            <div class="text-center mt-3"><a asp-action="Register" class="small">Criar uma conta</a></div>
+            <div class="text-muted extra-small mt-3 mb-0">
+                Funcionário novo? A conta é criada por você mesmo ou pelo administrador —
+                <a asp-action="Register" class="text-decoration-none fw-semibold">criar uma conta</a>.
+            </div>
+            <div class="border-top pt-2 mt-3 extra-small text-muted mb-0">
+                <i class="fa-solid fa-lock me-1"></i> Cookies de sessão cifrados em repouso com certificado dedicado.
+                Tentativas repetidas de login são bloqueadas automaticamente.
+            </div>
         </div>
+
+        <aside class="auth-aside d-grid gap-3" aria-label="Sobre o Vélion OS">
+            <div class="auth-aside-card">
+                <div class="auth-aside-title">Uma suíte, um fluxo</div>
+                <ul class="auth-aside-list">
+                    <li><i class="fa-solid fa-circle-check"></i><span>Clientes, pedidos, financeiro e notas fiscais no mesmo lugar — sem planilhas paralelas.</span></li>
+                    <li><i class="fa-solid fa-circle-check"></i><span>Painel executivo com cobranças, vencidos e desempenho por vendedor.</span></li>
+                    <li><i class="fa-solid fa-circle-check"></i><span>Permissões por papel: admin e vendedor enxergam o que lhes cabe.</span></li>
+                </ul>
+            </div>
+            <div class="auth-aside-card">
+                <div class="auth-aside-title">Segurança de acesso</div>
+                <ul class="auth-aside-list">
+                    <li><i class="fa-solid fa-key"></i><span>Sessões assinadas com criptografia por certificado dedicado à aplicação.</span></li>
+                    <li><i class="fa-solid fa-user-shield"></i><span>Bloqueio temporário de login após tentativas repetidas.</span></li>
+                    <li><i class="fa-solid fa-database"></i><span>Chaves de proteção persistidas no banco, nunca em disco compartilhado.</span></li>
+                </ul>
+            </div>
+        </aside>
     </div>
 </body>
 </html>
