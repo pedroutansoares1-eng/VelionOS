@@ -34,11 +34,12 @@ namespace GestPro.Controllers
         }
 
         // Export Orders to Excel (.xlsx)
-        public async Task<IActionResult> ExportOrdersExcel(string? status, DateTime? startDate, DateTime? endDate)
+        public async Task<IActionResult> ExportOrdersExcel(string? status, DateTime? startDate, DateTime? endDate, CancellationToken cancellationToken)
         {
             var query = _context.Orders
                 .Include(o => o.Customer)
                 .Include(o => o.User)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (_userContext.EhVendedor)
@@ -53,25 +54,13 @@ namespace GestPro.Controllers
             if (endDate.HasValue)
                 query = query.Where(o => o.OrderDate.Date <= endDate.Value.Date);
 
-            var orders = await query.OrderByDescending(o => o.OrderDate).Take(MaxExportRows).ToListAsync();
+            var orders = await query.OrderByDescending(o => o.OrderDate).Take(MaxExportRows).ToListAsync(cancellationToken);
 
             using var workbook = new XLWorkbook();
             var worksheet = workbook.Worksheets.Add("Pedidos");
 
-            // Headers
-            worksheet.Cell(1, 1).Value = "Número";
-            worksheet.Cell(1, 2).Value = "Cliente";
-            worksheet.Cell(1, 3).Value = "Vendedor";
-            worksheet.Cell(1, 4).Value = "Data";
-            worksheet.Cell(1, 5).Value = "Status";
-            worksheet.Cell(1, 6).Value = "Valor Total (R$)";
-            worksheet.Cell(1, 7).Value = "Valor Pago (R$)";
-            worksheet.Cell(1, 8).Value = "Saldo Devedor (R$)";
-
-            var headerRange = worksheet.Range(1, 1, 1, 8);
-            headerRange.Style.Font.Bold = true;
-            headerRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#0D6EFD");
-            headerRange.Style.Font.FontColor = XLColor.White;
+            PlanilhaReportHelper.Cabecalho(worksheet,
+                "Número", "Cliente", "Vendedor", "Data", "Status", "Valor Total (R$)", "Valor Pago (R$)", "Saldo Devedor (R$)");
 
             int row = 2;
             foreach (var o in orders)
@@ -92,21 +81,17 @@ namespace GestPro.Controllers
                 row++;
             }
 
-            worksheet.Columns().AdjustToContents();
-
-            using var stream = new MemoryStream();
-            workbook.SaveAs(stream);
-            var content = stream.ToArray();
-
-            return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"GestPro_Pedidos_{DateTime.UtcNow:yyyyMMdd}.xlsx");
+            return File(PlanilhaReportHelper.Salvar(workbook), PlanilhaReportHelper.TipoXlsx,
+                $"GestPro_Pedidos_{DateTime.UtcNow:yyyyMMdd}.xlsx");
         }
 
         // Export Financial Transactions to Excel (.xlsx)
-        public async Task<IActionResult> ExportFinancialExcel(string? type, DateTime? startDate, DateTime? endDate)
+        public async Task<IActionResult> ExportFinancialExcel(string? type, DateTime? startDate, DateTime? endDate, CancellationToken cancellationToken)
         {
             var query = _context.FinancialTransactions
                 .Include(t => t.Customer)
                 .Include(t => t.Order)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(type))
@@ -118,24 +103,13 @@ namespace GestPro.Controllers
             if (endDate.HasValue)
                 query = query.Where(t => t.Date.Date <= endDate.Value.Date);
 
-            var transactions = await query.OrderByDescending(t => t.Date).Take(MaxExportRows).ToListAsync();
+            var transactions = await query.OrderByDescending(t => t.Date).Take(MaxExportRows).ToListAsync(cancellationToken);
 
             using var workbook = new XLWorkbook();
             var worksheet = workbook.Worksheets.Add("Fluxo de Caixa");
 
-            worksheet.Cell(1, 1).Value = "ID";
-            worksheet.Cell(1, 2).Value = "Data";
-            worksheet.Cell(1, 3).Value = "Descrição";
-            worksheet.Cell(1, 4).Value = "Tipo";
-            worksheet.Cell(1, 5).Value = "Categoria";
-            worksheet.Cell(1, 6).Value = "Cliente";
-            worksheet.Cell(1, 7).Value = "Pedido";
-            worksheet.Cell(1, 8).Value = "Valor (R$)";
-
-            var headerRange = worksheet.Range(1, 1, 1, 8);
-            headerRange.Style.Font.Bold = true;
-            headerRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#0D6EFD");
-            headerRange.Style.Font.FontColor = XLColor.White;
+            PlanilhaReportHelper.Cabecalho(worksheet,
+                "ID", "Data", "Descrição", "Tipo", "Categoria", "Cliente", "Pedido", "Valor (R$)");
 
             int row = 2;
             foreach (var t in transactions)
@@ -159,24 +133,46 @@ namespace GestPro.Controllers
                 row++;
             }
 
-            worksheet.Columns().AdjustToContents();
+            return File(PlanilhaReportHelper.Salvar(workbook), PlanilhaReportHelper.TipoXlsx,
+                $"GestPro_Financeiro_{DateTime.UtcNow:yyyyMMdd}.xlsx");
+        }
 
-            using var stream = new MemoryStream();
-            workbook.SaveAs(stream);
-            var content = stream.ToArray();
+        // Scaffold Excel compartilhado pelos exports: cabeçalho com estilo e
+        // gravação da planilha em bytes.
+        private static class PlanilhaReportHelper
+        {
+            public const string TipoXlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-            return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"GestPro_Financeiro_{DateTime.UtcNow:yyyyMMdd}.xlsx");
+            public static void Cabecalho(IXLWorksheet worksheet, params string[] headers)
+            {
+                for (var i = 0; i < headers.Length; i++)
+                    worksheet.Cell(1, i + 1).Value = headers[i];
+
+                var headerRange = worksheet.Range(1, 1, 1, headers.Length);
+                headerRange.Style.Font.Bold = true;
+                headerRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#0D6EFD");
+                headerRange.Style.Font.FontColor = XLColor.White;
+            }
+
+            public static byte[] Salvar(XLWorkbook workbook)
+            {
+                workbook.Worksheets.Single().Columns().AdjustToContents();
+                using var stream = new MemoryStream();
+                workbook.SaveAs(stream);
+                return stream.ToArray();
+            }
         }
 
         // Export Order to PDF
-        public async Task<IActionResult> ExportOrderPdf(int id)
+        public async Task<IActionResult> ExportOrderPdf(int id, CancellationToken cancellationToken)
         {
             var order = await _context.Orders
                 .Include(o => o.Customer)
                 .Include(o => o.User)
                 .Include(o => o.Items)
                 .Include(o => o.Payments)
-                .FirstOrDefaultAsync(o => o.Id == id);
+                .AsNoTracking()
+                .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
 
             if (order == null) return NotFound();
 
@@ -320,7 +316,7 @@ namespace GestPro.Controllers
         }
 
         // Export Debtors Report to PDF
-        public async Task<IActionResult> ExportDebtorsPdf()
+        public async Task<IActionResult> ExportDebtorsPdf(CancellationToken cancellationToken)
         {
             // Agregação no banco. O Take agora limita os DEVEDORES (ordenados do
             // maior saldo), não os clientes: antes o corte acontecia antes da soma,
@@ -337,7 +333,7 @@ namespace GestPro.Controllers
                     d.TotalPaid,
                     d.BalanceDue
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var pdfStream = Document.Create(container =>
             {
