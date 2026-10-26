@@ -54,19 +54,20 @@ public class Fase12ConsultasTests
 
     private static DashboardController DashboardFor(AppDbContext db, string role, int userId)
     {
-        var identity = new ClaimsIdentity(
-        [
-            new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
-            new Claim(ClaimTypes.Name, "tester"),
-            new Claim(ClaimTypes.Role, role)
-        ], "Teste");
-
-        return new DashboardController(db)
+        var httpContext = new DefaultHttpContext
         {
-            ControllerContext = new ControllerContext
-            {
-                HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(identity) }
-            }
+            User = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+                new Claim(ClaimTypes.Name, "tester"),
+                new Claim(ClaimTypes.Role, role)
+            ], "Teste"))
+        };
+
+        return new DashboardController(db, new HttpUserContext(
+            new HttpContextAccessor { HttpContext = httpContext }))
+        {
+            ControllerContext = new ControllerContext { HttpContext = httpContext }
         };
     }
 

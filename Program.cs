@@ -142,6 +142,10 @@ var dataProtection = builder.Services.AddDataProtection()
     .SetApplicationName("GestPro")
     .PersistKeysToDbContext<AppDbContext>();
 
+// IHttpContextAccessor: base do IUserContext transversal dos controllers.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IUserContext, HttpUserContext>();
+
 // Chaves no banco são criptografadas em repouso quando um certificado é
 // fornecido (.NET 10 removeu ProtectKeysWithPassphrase; restou a via
 // X509). Sem o cert correspondente, um vazamento do banco não permite

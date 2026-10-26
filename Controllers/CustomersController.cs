@@ -2,9 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using GestPro.Data;
-using GestPro.Extensions;
 using GestPro.Models;
 using GestPro.Services;
 using GestPro.ViewModels;
@@ -17,12 +15,14 @@ namespace GestPro.Controllers
         private readonly AppDbContext _context;
         private readonly IReceitaService _receita;
         private readonly ILogger<CustomersController> _logger;
+        private readonly IUserContext _userContext;
 
-        public CustomersController(AppDbContext context, IReceitaService receita, ILogger<CustomersController> logger)
+        public CustomersController(AppDbContext context, IReceitaService receita, ILogger<CustomersController> logger, IUserContext userContext)
         {
             _context = context;
             _receita = receita;
             _logger = logger;
+            _userContext = userContext;
         }
 
         public async Task<IActionResult> Index(string? search, int pagina = 1)
@@ -76,13 +76,10 @@ namespace GestPro.Controllers
             // garante que pedidos de outros vendedores (e os totais derivados deles)
             // não vazem — sem isso, o isolamento por dono do OrdersController era
             // anulado aqui.
-            var isVendedor = User.IsInRole("Vendedor");
-            var currentUserId = User.GetUserId();
-            if (currentUserId is null) return RedirectToAction("Login", "Account");
             var customer = await _context.Customers
-                .Include(c => c.Orders.Where(o => !isVendedor || o.UserId == currentUserId))
+                .Include(c => c.Orders.Where(o => !_userContext.EhVendedor || o.UserId == _userContext.UserId))
                     .ThenInclude(o => o.Items)
-                .Include(c => c.Orders.Where(o => !isVendedor || o.UserId == currentUserId))
+                .Include(c => c.Orders.Where(o => !_userContext.EhVendedor || o.UserId == _userContext.UserId))
                     .ThenInclude(o => o.User)
                 .Include(c => c.FinancialTransactions)
                 .FirstOrDefaultAsync(c => c.Id == id);

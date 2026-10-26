@@ -2,13 +2,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
-using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using GestPro.Data;
-using GestPro.Extensions;
 using GestPro.Models;
 using GestPro.Services;
+using GestPro.ViewModels;
 
 namespace GestPro.Controllers
 {
@@ -16,10 +15,12 @@ namespace GestPro.Controllers
     public class DashboardController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly IUserContext _userContext;
 
-        public DashboardController(AppDbContext context)
+        public DashboardController(AppDbContext context, IUserContext userContext)
         {
             _context = context;
+            _userContext = userContext;
         }
 
         public async Task<IActionResult> Index()
@@ -31,10 +32,6 @@ namespace GestPro.Controllers
             var startOfLastMonth = startOfThisMonth.AddMonths(-1);
             var endOfLastMonth = startOfThisMonth.AddTicks(-1);
 
-            var currentUserId = User.GetUserId();
-            if (currentUserId is null) return RedirectToAction("Login", "Account");
-            var isVendedor = User.IsInRole("Vendedor");
-
             // Consulta base sem Include: as KPIs e os gráficos agregam no banco e
             // não usam as navegações. Sem isso, cada KPI carregava cliente,
             // vendedor e itens de todos os pedidos para depois jogar tudo fora na
@@ -42,9 +39,9 @@ namespace GestPro.Controllers
             // linhas (pedidos recentes).
             var ordersQuery = _context.Orders.AsNoTracking().AsQueryable();
 
-            if (isVendedor)
+            if (_userContext.EhVendedor)
             {
-                ordersQuery = ordersQuery.Where(o => o.UserId == currentUserId);
+                ordersQuery = ordersQuery.Where(o => o.UserId == _userContext.UserId);
             }
 
             // Donut Chart: contagem por status em uma única agregação (antes eram
@@ -259,9 +256,7 @@ namespace GestPro.Controllers
             if (order == null) return NotFound();
 
             // Mesma regra de posse aplicada em OrdersController.Details/Edit/Delete.
-            var currentUserId = User.GetUserId();
-            if (currentUserId is null) return RedirectToAction("Login", "Account");
-            if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
+            if (_userContext.EhVendedor && order.UserId != _userContext.UserId)
             {
                 return Forbid();
             }

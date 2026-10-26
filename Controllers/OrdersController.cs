@@ -1,9 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using GestPro.Data;
-using GestPro.Extensions;
 using GestPro.Services;
 using GestPro.Models;
 using GestPro.Validation;
@@ -15,10 +13,12 @@ namespace GestPro.Controllers
     public class OrdersController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly IUserContext _userContext;
 
-        public OrdersController(AppDbContext context)
+        public OrdersController(AppDbContext context, IUserContext userContext)
         {
             _context = context;
+            _userContext = userContext;
         }
 
         public async Task<IActionResult> Index(int? customerId, string? status, DateTime? startDate, DateTime? endDate, string? search, int pagina = 1)
@@ -33,13 +33,9 @@ namespace GestPro.Controllers
                 .AsQueryable();
 
             // Role filter: Vendedor only views their own orders unless Admin
-            var currentUserId = User.GetUserId();
-            if (currentUserId is null) return RedirectToAction("Login", "Account");
-            var isVendedor = User.IsInRole("Vendedor");
-
-            if (isVendedor)
+            if (_userContext.EhVendedor)
             {
-                query = query.Where(o => o.UserId == currentUserId);
+                query = query.Where(o => o.UserId == _userContext.UserId);
             }
 
             if (customerId.HasValue && customerId > 0)
@@ -101,9 +97,7 @@ namespace GestPro.Controllers
             if (order == null) return NotFound();
 
             // Authorization check
-            var currentUserId = User.GetUserId();
-            if (currentUserId is null) return RedirectToAction("Login", "Account");
-            if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
+            if (_userContext.EhVendedor && order.UserId != _userContext.UserId)
             {
                 return Forbid();
             }
@@ -161,9 +155,6 @@ namespace GestPro.Controllers
 
             if (ModelState.IsValid)
             {
-                var currentUserId = User.GetUserId();
-                if (currentUserId is null) return RedirectToAction("Login", "Account");
-
                 // A numeração sugerida no GET (maior sufixo + 1) é só uma sugestão:
                 // sob concorrência dois pedidos disputam o mesmo número. O índice
                 // único em Orders.OrderNumber detecta a colisão no INSERT e aqui
@@ -180,7 +171,7 @@ namespace GestPro.Controllers
                     {
                         OrderNumber = attempt == 1 ? requestedNumber : $"{requestedNumber}-{attempt}",
                         CustomerId = model.CustomerId,
-                        UserId = currentUserId.Value,
+                        UserId = _userContext.UserId,
                         OrderDate = model.OrderDate,
                         Status = model.Status,
                         Observations = model.Observations,
@@ -226,9 +217,7 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
-            var currentUserId = User.GetUserId();
-            if (currentUserId is null) return RedirectToAction("Login", "Account");
-            if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
+            if (_userContext.EhVendedor && order.UserId != _userContext.UserId)
             {
                 return Forbid();
             }
@@ -268,9 +257,7 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
-            var currentUserId = User.GetUserId();
-            if (currentUserId is null) return RedirectToAction("Login", "Account");
-            if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
+            if (_userContext.EhVendedor && order.UserId != _userContext.UserId)
             {
                 return Forbid();
             }
@@ -343,9 +330,7 @@ namespace GestPro.Controllers
             var order = await _context.Orders.FindAsync(id);
             if (order == null) return NotFound();
 
-            var currentUserId = User.GetUserId();
-            if (currentUserId is null) return RedirectToAction("Login", "Account");
-            if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
+            if (_userContext.EhVendedor && order.UserId != _userContext.UserId)
             {
                 return Forbid();
             }
@@ -373,9 +358,7 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
-            var currentUserId = User.GetUserId();
-            if (currentUserId is null) return RedirectToAction("Login", "Account");
-            if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
+            if (_userContext.EhVendedor && order.UserId != _userContext.UserId)
             {
                 return Forbid();
             }

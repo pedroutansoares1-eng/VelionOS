@@ -8,7 +8,6 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using GestPro.Data;
-using GestPro.Extensions;
 using GestPro.Services;
 using GestPro.Models;
 using GestPro.ViewModels;
@@ -22,6 +21,7 @@ namespace GestPro.Controllers
         private readonly IEmailSender _emailSender;
         private readonly IConfiguration _configuration;
         private readonly IHostEnvironment _environment;
+        private readonly IUserContext _userContext;
 
         // Hash bcrypt dummy: sempre verificado quando o usuário não existe, para
         // que o tempo de resposta do login não revele se o username está
@@ -29,13 +29,14 @@ namespace GestPro.Controllers
         private static readonly string DummyPasswordHash =
             BCrypt.Net.BCrypt.HashPassword("dummy-timing-equalizer", workFactor: 11);
 
-        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration, IHostEnvironment environment)
+        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration, IHostEnvironment environment, IUserContext userContext)
         {
             _context = context;
             _logger = logger;
             _emailSender = emailSender;
             _configuration = configuration;
             _environment = environment;
+            _userContext = userContext;
         }
 
         [HttpGet]
@@ -466,8 +467,7 @@ namespace GestPro.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            var userId = User.GetUserId();
-            if (userId is null) return RedirectToAction(nameof(Login));
+            var userId = _userContext.UserId;
             var user = await _context.Users.FindAsync(userId);
             if (user == null)
                 return RedirectToAction(nameof(Login));

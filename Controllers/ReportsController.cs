@@ -6,9 +6,7 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using GestPro.Data;
-using GestPro.Extensions;
 using GestPro.Services;
-using System.Security.Claims;
 
 namespace GestPro.Controllers
 {
@@ -22,33 +20,29 @@ namespace GestPro.Controllers
         private const int MaxExportRows = 50_000;
 
         private readonly AppDbContext _context;
+        private readonly IUserContext _userContext;
 
         static ReportsController()
         {
             QuestPDF.Settings.License = LicenseType.Community;
         }
 
-        public ReportsController(AppDbContext context)
+        public ReportsController(AppDbContext context, IUserContext userContext)
         {
             _context = context;
+            _userContext = userContext;
         }
-
-        private int? CurrentUserId => User.GetUserId();
-
-        // Vendedor enxerga apenas os proprios pedidos, igual ao OrdersController.Index.
-        private bool IsVendedor => User.IsInRole("Vendedor");
 
         // Export Orders to Excel (.xlsx)
         public async Task<IActionResult> ExportOrdersExcel(string? status, DateTime? startDate, DateTime? endDate)
         {
-            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var query = _context.Orders
                 .Include(o => o.Customer)
                 .Include(o => o.User)
                 .AsQueryable();
 
-            if (IsVendedor)
-                query = query.Where(o => o.UserId == CurrentUserId);
+            if (_userContext.EhVendedor)
+                query = query.Where(o => o.UserId == _userContext.UserId);
 
             if (!string.IsNullOrWhiteSpace(status))
                 query = query.Where(o => o.Status == status);
@@ -186,8 +180,7 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
-            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
-            if (IsVendedor && order.UserId != CurrentUserId)
+            if (_userContext.EhVendedor && order.UserId != _userContext.UserId)
             {
                 return Forbid();
             }
@@ -332,8 +325,8 @@ namespace GestPro.Controllers
             // Agregação no banco. O Take agora limita os DEVEDORES (ordenados do
             // maior saldo), não os clientes: antes o corte acontecia antes da soma,
             // então uma base grande podia omitir devedores do relatório e do total.
-            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
-            var debtorsList = await DebtorQueries.Debtors(_context, IsVendedor ? CurrentUserId : null)
+            var debtorsList = await DebtorQueries.Debtors(
+                _context, _userContext.EhVendedor ? _userContext.UserId : null)
                 .Take(MaxExportRows)
                 .Select(d => new
                 {

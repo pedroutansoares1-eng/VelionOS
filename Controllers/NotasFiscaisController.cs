@@ -4,9 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using System.Security.Claims;
 using GestPro.Data;
-using GestPro.Extensions;
 using GestPro.Models;
 using GestPro.Services;
 
@@ -18,11 +16,9 @@ namespace GestPro.Controllers
         private readonly AppDbContext _context;
         private readonly INotaFiscalEmissorService _emissor;
         private readonly ILogger<NotasFiscaisController> _logger;
-        public NotasFiscaisController(AppDbContext context, INotaFiscalEmissorService emissor, ILogger<NotasFiscaisController> logger)
-        { _context = context; _emissor = emissor; _logger = logger; }
-
-        private int? CurrentUserId => User.GetUserId();
-        private bool IsVendedor => User.IsInRole("Vendedor");
+        private readonly IUserContext _userContext;
+        public NotasFiscaisController(AppDbContext context, INotaFiscalEmissorService emissor, ILogger<NotasFiscaisController> logger, IUserContext userContext)
+        { _context = context; _emissor = emissor; _logger = logger; _userContext = userContext; }
 
         /// <summary>
         /// Vendedor só enxerga notas emitidas a partir dos próprios pedidos.
@@ -31,17 +27,15 @@ namespace GestPro.Controllers
         private IQueryable<NotaFiscal> ScopedNotas()
         {
             var query = _context.NotasFiscais.AsQueryable();
-            if (IsVendedor)
+            if (_userContext.EhVendedor)
             {
-                var userId = CurrentUserId;
-                query = query.Where(n => n.Pedido != null && n.Pedido.UserId == userId);
+                query = query.Where(n => n.Pedido != null && n.Pedido.UserId == _userContext.UserId);
             }
             return query;
         }
 
         public async Task<IActionResult> Index(string? numero, string? cliente, DateTime? inicio, DateTime? fim, string? status, int pagina = 1)
         {
-            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var query = ScopedNotas().Include(n => n.Cliente).AsQueryable();
             if (int.TryParse(numero, out var n)) query = query.Where(x => x.Numero == n);
             if (!string.IsNullOrWhiteSpace(cliente)) query = query.Where(x => x.Cliente.Name.Contains(cliente));
@@ -57,7 +51,6 @@ namespace GestPro.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
-            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var nf = await ScopedNotas()
                 .Include(n => n.Cliente)
                 .Include(n => n.Pedido).ThenInclude(o => o!.Items)
@@ -72,10 +65,9 @@ namespace GestPro.Controllers
             try
             {
                 // Um vendedor não pode faturar pedido de outro vendedor.
-                if (CurrentUserId is null) return RedirectToAction("Login", "Account");
-                if (IsVendedor)
+                if (_userContext.EhVendedor)
                 {
-                    var owned = await _context.Orders.AnyAsync(o => o.Id == pedidoId && o.UserId == CurrentUserId);
+                    var owned = await _context.Orders.AnyAsync(o => o.Id == pedidoId && o.UserId == _userContext.UserId);
                     if (!owned)
                     {
                         TempData["ErrorMessage"] = "Você não tem permissão para emitir nota fiscal deste pedido.";
@@ -84,7 +76,7 @@ namespace GestPro.Controllers
                 }
 
                 await _emissor.EmitirAsync(pedidoId);
-                _logger.LogInformation("Nota fiscal emitida para o pedido {PedidoId} por {UserId}", pedidoId, CurrentUserId);
+                _logger.LogInformation("Nota fiscal emitida para o pedido {PedidoId} por {UserId}", pedidoId, _userContext.UserId);
                 TempData["SuccessMessage"] = "Nota fiscal emitida com sucesso.";
             }
             catch (InvalidOperationException ex)
@@ -104,19 +96,17 @@ namespace GestPro.Controllers
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
         public async Task<IActionResult> Cancelar(int id, string justificativa)
         {
-            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var nf = await _context.NotasFiscais.FindAsync(id);
             if (nf == null) return NotFound();
             if (nf.Status == "Cancelada") { TempData["ErrorMessage"] = "A nota já está cancelada."; return RedirectToAction(nameof(Details), new { id }); }
             if (string.IsNullOrWhiteSpace(justificativa) || justificativa.Length < 10) { TempData["ErrorMessage"] = "Informe uma justificativa com pelo menos 10 caracteres."; return RedirectToAction(nameof(Details), new { id }); }
-            nf.Status = "Cancelada"; nf.DataCancelamento = DateTime.UtcNow; nf.CanceladoPorId = CurrentUserId; nf.JustificativaCancelamento = justificativa;
-            _logger.LogInformation("Nota fiscal {NFId} cancelada por {UserId}. Justificativa: {Justificativa}", id, CurrentUserId, justificativa);
+            nf.Status = "Cancelada"; nf.DataCancelamento = DateTime.UtcNow; nf.CanceladoPorId = _userContext.UserId; nf.JustificativaCancelamento = justificativa;
+            _logger.LogInformation("Nota fiscal {NFId} cancelada por {UserId}. Justificativa: {Justificativa}", id, _userContext.UserId, justificativa);
             await _context.SaveChangesAsync(); return RedirectToAction(nameof(Details), new { id });
         }
 
         public async Task<IActionResult> Danfe(int id)
         {
-            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var nf = await ScopedNotas()
                 .Include(n => n.Cliente)
                 .Include(n => n.Pedido).ThenInclude(o => o!.Items)

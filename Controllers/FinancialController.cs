@@ -1,9 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using GestPro.Data;
-using GestPro.Extensions;
 using GestPro.Models;
 using GestPro.Services;
 
@@ -13,10 +11,12 @@ namespace GestPro.Controllers
     public class FinancialController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly IUserContext _userContext;
 
-        public FinancialController(AppDbContext context)
+        public FinancialController(AppDbContext context, IUserContext userContext)
         {
             _context = context;
+            _userContext = userContext;
         }
 
         // Whitelist dos valores aceitos no formulário de lançamento manual: sem
@@ -136,9 +136,7 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
-            var currentUserId = User.GetUserId();
-            if (currentUserId is null) return RedirectToAction("Login", "Account");
-            if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
+            if (_userContext.EhVendedor && order.UserId != _userContext.UserId)
             {
                 return Forbid();
             }
