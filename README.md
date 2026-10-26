@@ -134,6 +134,22 @@ Variáveis lidas pelo app (todas por ambiente — nada de segredo em arquivo):
 | `Brevo__ApiKey`, `Brevo__From`, `Brevo__FromName` | não | Envio pela API HTTP do Brevo (HTTPS 443) — funciona onde SMTP de saída é bloqueado. `Brevo__From` cai em `Smtp__From` quando ausente. |
 | `Cadastro__Modo` | não | Como o cadastro público libera acesso: `confirmacaoemail` (padrão), `aprovacaoadmin` ou `aberto`. Ver [Cadastro de usuários](#cadastro-de-usuários). |
 
+### Proxy e IP real do cliente
+
+O app descobre o IP real do cliente pelos headers `X-Forwarded-For/Proto/Host`
+(para rate limiting por IP, log de auditoria e redirect HTTPS). Esse IP só vale
+se vindo de um proxy confiável:
+
+- **Padrão**: só o loopback é aceito. Se seu proxy tem IPs fixos, adicione-os a
+  `KnownProxies`/`KnownNetworks` no `ForwardedHeadersOptions` (procure
+  `UseForwardedHeaders` no `Program.cs`).
+- **`Trust__ProxyHeaders=true`**: aceita `X-Forwarded-For` de qualquer origem;
+  use apenas em PaaS com proxy de IPs dinâmicos (Render, Heroku). **Nunca** deixe o cliente alcançar o app direto nesse modo: ele falsificaria o
+  IP e furaria rate limits e logs.
+
+Sem confiança nem proxy conhecido, todas as requisições parecem vir do próprio
+proxy e todos os usuários compartilham as mesmas partições de rate limiter.
+
 ### Cadastro de usuários
 
 `Cadastro__Modo` decide como uma conta criada na tela de registro passa a ter

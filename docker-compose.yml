@@ -57,6 +57,12 @@ services:
       Smtp__User: "${SMTP_USER:-}"
       Smtp__Password: "${SMTP_PASSWORD:-}"
       Smtp__From: "${SMTP_FROM:-}"
+      # Proxy: o app lê o IP real do cliente dos headers X-Forwarded-*, aceitos
+      # por padrão só do loopback. TRUST_PROXY_HEADERS=true aceita de qualquer
+      # origem — ligue SÓ quando o proxy do provedor não tem IPs listáveis e o
+      # cliente não alcança o app direto. Com IPs fixos, o ideal é KnownProxies
+      # (veja o comentário do ForwardedHeaders no Program.cs).
+      Trust__ProxyHeaders: "${TRUST_PROXY_HEADERS:-false}"
     ports:
       - "${APP_PORT:-8080}:8080"
     healthcheck:
