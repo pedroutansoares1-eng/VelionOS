@@ -220,6 +220,9 @@ namespace GestPro.Controllers
         }
 
         [HttpGet]
+        // GET anônimo que consome token de confirmação: reutiliza a política
+        // "availability" (30 req/min por IP) para impedir força bruta de tokens.
+        [EnableRateLimiting("availability")]
         public async Task<IActionResult> ConfirmEmail(int userId, string token)
         {
             var hash = HashToken(token);
@@ -404,6 +407,10 @@ namespace GestPro.Controllers
         }
 
         [HttpGet]
+        // Tela de redefinição a partir do link do e-mail: mesmo limite de
+        // confirmação, contra enumeração de tokens (o POST já usa
+        // "password-recovery").
+        [EnableRateLimiting("availability")]
         public IActionResult ResetPassword(string token, string email)
         {
             var model = new ResetPasswordViewModel
