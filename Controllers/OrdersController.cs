@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using GestPro.Data;
+using GestPro.Extensions;
 using GestPro.Services;
 using GestPro.Models;
 using GestPro.Validation;
@@ -32,7 +33,8 @@ namespace GestPro.Controllers
                 .AsQueryable();
 
             // Role filter: Vendedor only views their own orders unless Admin
-            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             var isVendedor = User.IsInRole("Vendedor");
 
             if (isVendedor)
@@ -99,7 +101,8 @@ namespace GestPro.Controllers
             if (order == null) return NotFound();
 
             // Authorization check
-            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
             {
                 return Forbid();
@@ -158,7 +161,8 @@ namespace GestPro.Controllers
 
             if (ModelState.IsValid)
             {
-                var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var currentUserId = User.GetUserId();
+                if (currentUserId is null) return RedirectToAction("Login", "Account");
 
                 // A numeração sugerida no GET (maior sufixo + 1) é só uma sugestão:
                 // sob concorrência dois pedidos disputam o mesmo número. O índice
@@ -176,7 +180,7 @@ namespace GestPro.Controllers
                     {
                         OrderNumber = attempt == 1 ? requestedNumber : $"{requestedNumber}-{attempt}",
                         CustomerId = model.CustomerId,
-                        UserId = currentUserId,
+                        UserId = currentUserId.Value,
                         OrderDate = model.OrderDate,
                         Status = model.Status,
                         Observations = model.Observations,
@@ -222,7 +226,8 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
-            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
             {
                 return Forbid();
@@ -263,7 +268,8 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
-            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
             {
                 return Forbid();
@@ -337,7 +343,8 @@ namespace GestPro.Controllers
             var order = await _context.Orders.FindAsync(id);
             if (order == null) return NotFound();
 
-            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
             {
                 return Forbid();
@@ -366,7 +373,8 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
-            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
             {
                 return Forbid();

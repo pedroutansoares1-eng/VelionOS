@@ -6,6 +6,7 @@ using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using System.Security.Claims;
 using GestPro.Data;
+using GestPro.Extensions;
 using GestPro.Models;
 using GestPro.Services;
 
@@ -20,7 +21,7 @@ namespace GestPro.Controllers
         public NotasFiscaisController(AppDbContext context, INotaFiscalEmissorService emissor, ILogger<NotasFiscaisController> logger)
         { _context = context; _emissor = emissor; _logger = logger; }
 
-        private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        private int? CurrentUserId => User.GetUserId();
         private bool IsVendedor => User.IsInRole("Vendedor");
 
         /// <summary>
@@ -40,6 +41,7 @@ namespace GestPro.Controllers
 
         public async Task<IActionResult> Index(string? numero, string? cliente, DateTime? inicio, DateTime? fim, string? status, int pagina = 1)
         {
+            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var query = ScopedNotas().Include(n => n.Cliente).AsQueryable();
             if (int.TryParse(numero, out var n)) query = query.Where(x => x.Numero == n);
             if (!string.IsNullOrWhiteSpace(cliente)) query = query.Where(x => x.Cliente.Name.Contains(cliente));
@@ -55,6 +57,7 @@ namespace GestPro.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
+            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var nf = await ScopedNotas()
                 .Include(n => n.Cliente)
                 .Include(n => n.Pedido).ThenInclude(o => o!.Items)
@@ -69,6 +72,7 @@ namespace GestPro.Controllers
             try
             {
                 // Um vendedor não pode faturar pedido de outro vendedor.
+                if (CurrentUserId is null) return RedirectToAction("Login", "Account");
                 if (IsVendedor)
                 {
                     var owned = await _context.Orders.AnyAsync(o => o.Id == pedidoId && o.UserId == CurrentUserId);
@@ -100,6 +104,7 @@ namespace GestPro.Controllers
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
         public async Task<IActionResult> Cancelar(int id, string justificativa)
         {
+            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var nf = await _context.NotasFiscais.FindAsync(id);
             if (nf == null) return NotFound();
             if (nf.Status == "Cancelada") { TempData["ErrorMessage"] = "A nota já está cancelada."; return RedirectToAction(nameof(Details), new { id }); }
@@ -111,6 +116,7 @@ namespace GestPro.Controllers
 
         public async Task<IActionResult> Danfe(int id)
         {
+            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var nf = await ScopedNotas()
                 .Include(n => n.Cliente)
                 .Include(n => n.Pedido).ThenInclude(o => o!.Items)

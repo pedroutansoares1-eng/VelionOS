@@ -6,6 +6,7 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using GestPro.Data;
+using GestPro.Extensions;
 using GestPro.Services;
 using System.Security.Claims;
 
@@ -32,7 +33,7 @@ namespace GestPro.Controllers
             _context = context;
         }
 
-        private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        private int? CurrentUserId => User.GetUserId();
 
         // Vendedor enxerga apenas os proprios pedidos, igual ao OrdersController.Index.
         private bool IsVendedor => User.IsInRole("Vendedor");
@@ -40,6 +41,7 @@ namespace GestPro.Controllers
         // Export Orders to Excel (.xlsx)
         public async Task<IActionResult> ExportOrdersExcel(string? status, DateTime? startDate, DateTime? endDate)
         {
+            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var query = _context.Orders
                 .Include(o => o.Customer)
                 .Include(o => o.User)
@@ -184,6 +186,7 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
+            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             if (IsVendedor && order.UserId != CurrentUserId)
             {
                 return Forbid();
@@ -329,6 +332,7 @@ namespace GestPro.Controllers
             // Agregação no banco. O Take agora limita os DEVEDORES (ordenados do
             // maior saldo), não os clientes: antes o corte acontecia antes da soma,
             // então uma base grande podia omitir devedores do relatório e do total.
+            if (CurrentUserId is null) return RedirectToAction("Login", "Account");
             var debtorsList = await DebtorQueries.Debtors(_context, IsVendedor ? CurrentUserId : null)
                 .Take(MaxExportRows)
                 .Select(d => new

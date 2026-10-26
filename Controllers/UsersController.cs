@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GestPro.Data;
+using GestPro.Extensions;
 using GestPro.Models;
 using GestPro.ViewModels;
 
@@ -105,7 +106,7 @@ namespace GestPro.Controllers
             }
 
             _logger.LogInformation("Usuário {Username} (ID {UserId}) criado pelo admin {AdminId}",
-                user.Username, user.Id, int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value));
+                user.Username, user.Id, User.GetUserId());
 
             TempData["SuccessMessage"] = $"Usuário '{user.Username}' criado com sucesso!";
             return RedirectToAction(nameof(Index));
@@ -196,7 +197,7 @@ namespace GestPro.Controllers
             }
 
             _logger.LogInformation("Usuário {UserId} editado pelo admin {AdminId} (senha alterada: {PasswordChanged})",
-                id, int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value), !string.IsNullOrWhiteSpace(newPassword));
+                id, User.GetUserId(), !string.IsNullOrWhiteSpace(newPassword));
 
             TempData["SuccessMessage"] = "Usuário atualizado com sucesso!";
             return RedirectToAction(nameof(Index));
@@ -236,7 +237,7 @@ namespace GestPro.Controllers
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Acesso de {Username} (ID {UserId}) liberado pelo admin {AdminId}",
-                user.Username, user.Id, int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value));
+                user.Username, user.Id, User.GetUserId());
 
             TempData["SuccessMessage"] = $"Acesso de '{user.Username}' liberado.";
             return RedirectToAction(nameof(Index));
@@ -252,7 +253,8 @@ namespace GestPro.Controllers
             var user = await _context.Users.Include(u => u.Orders).FirstOrDefaultAsync(u => u.Id == id);
             if (user == null) return NotFound();
 
-            var currentUserId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             if (user.Id == currentUserId)
             {
                 TempData["ErrorMessage"] = "Você não pode excluir a própria conta.";

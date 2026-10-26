@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using GestPro.Data;
+using GestPro.Extensions;
 using GestPro.Models;
 using GestPro.Services;
 
@@ -135,7 +136,8 @@ namespace GestPro.Controllers
 
             if (order == null) return NotFound();
 
-            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
             {
                 return Forbid();

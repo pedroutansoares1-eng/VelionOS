@@ -6,6 +6,7 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using GestPro.Data;
+using GestPro.Extensions;
 using GestPro.Models;
 using GestPro.Services;
 
@@ -30,7 +31,8 @@ namespace GestPro.Controllers
             var startOfLastMonth = startOfThisMonth.AddMonths(-1);
             var endOfLastMonth = startOfThisMonth.AddTicks(-1);
 
-            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             var isVendedor = User.IsInRole("Vendedor");
 
             // Consulta base sem Include: as KPIs e os gráficos agregam no banco e
@@ -257,7 +259,8 @@ namespace GestPro.Controllers
             if (order == null) return NotFound();
 
             // Mesma regra de posse aplicada em OrdersController.Details/Edit/Delete.
-            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             if (User.IsInRole("Vendedor") && order.UserId != currentUserId)
             {
                 return Forbid();

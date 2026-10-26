@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using GestPro.Data;
+using GestPro.Extensions;
 using GestPro.Models;
 using GestPro.Services;
 using GestPro.ViewModels;
@@ -76,7 +77,8 @@ namespace GestPro.Controllers
             // não vazem — sem isso, o isolamento por dono do OrdersController era
             // anulado aqui.
             var isVendedor = User.IsInRole("Vendedor");
-            var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = User.GetUserId();
+            if (currentUserId is null) return RedirectToAction("Login", "Account");
             var customer = await _context.Customers
                 .Include(c => c.Orders.Where(o => !isVendedor || o.UserId == currentUserId))
                     .ThenInclude(o => o.Items)
@@ -138,7 +140,7 @@ namespace GestPro.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Customer customer)
+        public async Task<IActionResult> Create(CreateCustomerViewModel customer)
         {
             customer.Name = NormalizarNome(customer.Name);
             if (!string.IsNullOrWhiteSpace(customer.CpfCnpj)) customer.CpfCnpj = GestPro.Validation.ValidationRules.Digits(customer.CpfCnpj);
@@ -158,8 +160,21 @@ namespace GestPro.Controllers
             if (emailKey != null && await _context.Customers.AnyAsync(c => c.EmailNormalized == emailKey)) ModelState.AddModelError(nameof(customer.Email), "Este e-mail já está cadastrado.");
             if (ModelState.IsValid)
             {
-                customer.CreatedAt = DateTime.UtcNow;
-                _context.Add(customer);
+                // Mapeamento campo a campo em vez de _context.Add(entidade): o
+                // Create recebia a entidade Customer direto do formulário e o
+                // binder gravava Id (e CreatedAt) vindos do POST — mass
+                // assignment. Caminho espelha o Edit.
+                var entity = new Customer
+                {
+                    Name = customer.Name,
+                    Phone = customer.Phone,
+                    Email = customer.Email,
+                    Address = customer.Address,
+                    CpfCnpj = customer.CpfCnpj,
+                    Notes = customer.Notes,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.Add(entity);
                 try
                 {
                     await _context.SaveChangesAsync();

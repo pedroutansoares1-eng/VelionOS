@@ -8,6 +8,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using GestPro.Data;
+using GestPro.Extensions;
 using GestPro.Services;
 using GestPro.Models;
 using GestPro.ViewModels;
@@ -117,11 +118,10 @@ namespace GestPro.Controllers
 
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
-            // Mesmo timeout de sessão configurável do Program.cs: sem "lembrar",
-            // expira após Session:Hours; com "lembrar", vale 14 dias.
-            var sessionHoursText = _configuration["Session:Hours"]
-                ?? Environment.GetEnvironmentVariable("GESTPRO_SESSION_HOURS");
-            var sessionHours = int.TryParse(sessionHoursText, out var h) && h is >= 1 and <= 720 ? h : 8;
+            // Mesmo timeout de sessão configurável do Program.cs (leitura única
+            // em Services/SessaoConfig): sem "lembrar", expira após Session:Hours;
+            // com "lembrar", vale 14 dias.
+            var sessionHours = SessaoConfig.LerHoras(_configuration);
 
             var authProperties = new AuthenticationProperties
             {
@@ -468,7 +468,8 @@ namespace GestPro.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var userId = User.GetUserId();
+            if (userId is null) return RedirectToAction(nameof(Login));
             var user = await _context.Users.FindAsync(userId);
             if (user == null)
                 return RedirectToAction(nameof(Login));
@@ -506,7 +507,16 @@ namespace GestPro.Controllers
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(identity),
-                new AuthenticationProperties { IsPersistent = false, ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8) });
+                // ExpiresUtc derivado da fonte única (Services/SessaoConfig),
+                // a mesma do Login — antes o valor era 8h gravado na mão. Não
+                // confiar no ExpireTimeSpan herdado: a opção é lida no boot,
+                // antes de overrides posteriores de configuração entrarem,
+                // enquanto o Login lê em tempo de request e os reflete.
+                new AuthenticationProperties
+                {
+                    IsPersistent = false,
+                    ExpiresUtc = DateTimeOffset.UtcNow.AddHours(SessaoConfig.LerHoras(_configuration))
+                });
 
             _logger.LogInformation("Senha alterada pelo próprio usuário {UserId} de {Ip}. Security stamp rotacionado.",
                 user.Id, HttpContext.Connection.RemoteIpAddress);
