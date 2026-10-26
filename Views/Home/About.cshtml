@@ -1,245 +1,438 @@
 @{
-    ViewData["Title"] = "Sobre Nós & Liderança";
+    // Port fiel 1:1 do mock Stich "Sobre Nós — Vértice Negócios" (Tailwind compilado, src/tw.css).
+    ViewData["Title"] = "Sobre Nós";
     ViewData["Description"] = "Mais de uma década construindo empresas mais fortes, organizadas e lucrativas. Conheça os pilares, a liderança e a trajetória da Vértice Negócios.";
     ViewData["ActiveNav"] = "about";
     Layout = "_MarketingLayout";
 }
 
-<section class="mk-page-hero">
-    <div class="mk-container">
-        <div class="mk-crumbs">
-            <a asp-controller="Home" asp-action="Index">Início</a>
-            <span class="sep">/</span>
+@* Top Decorative Background Bleed *@
+<section class="relative w-full overflow-hidden bg-surface-container-low pt-space-xl pb-24">
+    <div class="absolute -top-32 right-0 w-96 h-96 rounded-full bg-primary/5 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute top-1/2 left-10 w-72 h-72 rounded-full bg-secondary/5 blur-2xl pointer-events-none" aria-hidden="true"></div>
+    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
+        <nav class="flex items-center gap-space-xs font-label-sm text-label-sm uppercase tracking-wider text-primary mb-space-md" aria-label="Trilha de navegação">
+            <span class="inline-block w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
             <span>Institucional</span>
-            <span class="sep">/</span>
-            <span class="now">Nossa História &amp; Propósito</span>
-        </div>
-        <h1>Mais de uma década construindo empresas mais fortes, organizadas e lucrativas.</h1>
-        <p>
-            Fundada com a premissa de que boa gestão não precisa ser complicada, a Vértice nasceu para
-            aproximar as melhores práticas do mercado corporativo da realidade prática do empresário brasileiro.
-        </p>
-        <div class="mk-hero-actions">
-            <a class="btn-mk-primary" asp-controller="Home" asp-action="Contact">Conheça Nossa Equipe <i class="fa-solid fa-arrow-right"></i></a>
-            <span class="mk-eyebrow" style="align-self:center"><i class="fa-solid fa-circle-check"></i> 15 anos de atuação contínua no mercado</span>
-        </div>
-
-        <div class="mk-stat-strip">
-            <div class="mk-stat-box"><strong>320+</strong><span>Empresas reestruturadas e expandidas</span></div>
-            <div class="mk-stat-box alt-b"><strong>12</strong><span>Estados com atuação ativa</span></div>
-            <div class="mk-stat-box alt-t"><strong>2011</strong><span>Ano de fundação — solidez ininterrupta</span></div>
-            <div class="mk-stat-box"><strong>R$ 2,4 Bi</strong><span>Capital assessorado em valuation e fusões</span></div>
-        </div>
-    </div>
-</section>
-
-<section class="mk-section">
-    <div class="mk-container">
-        <div class="mk-section-head-row">
-            <div>
-                <span class="mk-kicker">Nossos Fundamentos</span>
-                <h2>Pilares Inegociáveis</h2>
-            </div>
-            <p class="lead">
-                Princípios rigorosos que governam cada diagnóstico, auditoria e recomendação estratégica
-                formulada por nossos consultores.
-            </p>
-        </div>
-
-        <div class="mk-specialty-grid">
-            <article class="mk-specialty">
-                <div class="mk-specialty-head">
-                    <span class="mk-service-icon"><i class="fa-solid fa-eye"></i></span>
-                    <h3>Transparência Absoluta</h3>
-                </div>
-                <p>Verdades necessárias ditas com respeito e foco inabalável em resolução. Sem floreios ou diagnósticos convenientes.</p>
-                <a class="mk-link-arrow" asp-controller="Home" asp-action="Services">Rigor diagnóstico <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
-            <article class="mk-specialty">
-                <div class="mk-specialty-head">
-                    <span class="mk-service-icon"><i class="fa-regular fa-comments"></i></span>
-                    <h3>Praticidade sem Jargões</h3>
-                </div>
-                <p>Se a equipe de operação não entender com facilidade e clareza, a solução não funciona. Gestão viva e aplicável.</p>
-                <a class="mk-link-arrow" asp-controller="Home" asp-action="Services">Linguagem acessível <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
-            <article class="mk-specialty">
-                <div class="mk-specialty-head">
-                    <span class="mk-service-icon"><i class="fa-solid fa-user-shield"></i></span>
-                    <h3>Confidencialidade Rigorosa</h3>
-                </div>
-                <p>Sigilo estrito de dados contábeis, financeiros e estratégicos através de acordos formais vinculantes e infraestrutura segura.</p>
-                <a class="mk-link-arrow" asp-controller="Home" asp-action="Privacy">Protocolo blindado <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
-            <article class="mk-specialty">
-                <div class="mk-specialty-head">
-                    <span class="mk-service-icon"><i class="fa-solid fa-handshake"></i></span>
-                    <h3>Parceria no Terreno</h3>
-                </div>
-                <p>Não entregamos apresentações de slides para depois ir embora; sentamos à mesa com gestores e times para implementar lado a lado.</p>
-                <a class="mk-link-arrow" asp-controller="Home" asp-action="Cases">Execução conjunta <i class="fa-solid fa-arrow-right"></i></a>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="mk-section mk-section-alt">
-    <div class="mk-container">
-        <div class="mk-section-head">
-            <span class="mk-kicker">Governança &amp; Capital Humano</span>
-            <h2>Liderança e Consultores Sênior</h2>
-            <p class="lead">
-                Nossa equipe combina décadas de bagagem em diretoria de grandes corporações nacionais
-                e multinacionais com vivência prática na fundação e escala de negócios próprios.
-            </p>
-        </div>
-
-        <div class="mk-team-grid">
-            <article class="mk-team-card">
-                <div class="mk-team-avatar">EA</div>
-                <span class="mk-kicker" style="font-size:.56rem">Sócio-fundador &amp; CEO</span>
-                <h4>Eduardo Albuquerque</h4>
-                <div class="role">Finanças Corporativas &amp; M&amp;A</div>
-                <p>Mais de 22 anos liderando reestruturações operacionais e financeiras. Ex-Diretor Financeiro (CFO) em grupos de logística e indústria de bens de consumo. Conselheiro certificado pelo IBGC.</p>
-                <div class="mk-team-foot"><span>Formação: FGV / Wharton</span><strong>15 anos Vértice</strong></div>
-            </article>
-            <article class="mk-team-card">
-                <div class="mk-team-avatar">BM</div>
-                <span class="mk-kicker" style="font-size:.56rem">Sócia-diretora de operações</span>
-                <h4>Dra. Beatriz Menezes</h4>
-                <div class="role">Eficiência &amp; Governança Familiar</div>
-                <p>Especialista na profissionalização de médias empresas familiares e implantação de conselhos consultivos. Ampla vivência em turnaround e desenho de processos enxutos.</p>
-                <div class="mk-team-foot"><span>Formação: USP / FDC</span><strong>11 anos Vértice</strong></div>
-            </article>
-            <article class="mk-team-card">
-                <div class="mk-team-avatar">MC</div>
-                <span class="mk-kicker" style="font-size:.56rem">Sócio de transformação &amp; estratégia</span>
-                <h4>Marcelo Castro Neves</h4>
-                <div class="role">Digitalização &amp; Escala de Vendas</div>
-                <p>Empreendedor em série com três exits bem-sucedidos em tecnologia B2B e varejo. Atua na modernização digital ágil, otimização de precificação e arquitetura comercial.</p>
-                <div class="mk-team-foot"><span>Formação: ITA / INSEAD</span><strong>8 anos Vértice</strong></div>
-            </article>
-        </div>
-
-        <div class="mk-specialty mt-4" style="grid-template-columns:1fr auto;align-items:center">
-            <div>
-                <div class="mk-specialty-head">
-                    <span class="mk-service-icon"><i class="fa-solid fa-users"></i></span>
-                    <h3>Corpo de Consultores Associados</h3>
-                </div>
-                <p class="mt-2 mb-0">Mais de 25 executivos seniores credenciados nas áreas tributária, direito societário, suprimentos e tecnologia corporativa.</p>
-            </div>
-            <span class="mk-badge-soft" style="font-size:.72rem;font-weight:700;color:var(--mk-primary);background:var(--mk-primary-soft);border-radius:999px;padding:.45rem .75rem">Média de 15 anos de mercado</span>
-        </div>
-    </div>
-</section>
-
-<section class="mk-section">
-    <div class="mk-container">
-        <div class="mk-section-head-row">
-            <div>
-                <span class="mk-kicker">Nossa Jornada</span>
-                <h2>Construída sobre Resultados Comprovados</h2>
-            </div>
-            <p class="lead">
-                De um núcleo especializado de reestruturação para uma das referências mais respeitadas
-                em gestão empresarial independente do país.
-            </p>
-        </div>
-
-        <div class="mk-journey">
-            <article>
-                <div class="top"><strong>2011</strong><span>01</span></div>
-                <h4>Fundação em São Paulo</h4>
-                <p>Nascimento da Vértice com foco estrito em reestruturação financeira regional e salvaguarda de patrimônio em médias empresas do Sudeste.</p>
-            </article>
-            <article>
-                <div class="top"><strong>2016</strong><span>02</span></div>
-                <h4>Expansão de Portfólio</h4>
-                <p>Incorporação dos núcleos de Eficiência Operacional, Governança de Conselhos e assessoria estratégica em Fusões e Aquisições (M&amp;A).</p>
-            </article>
-            <article>
-                <div class="top"><strong>2020</strong><span>03</span></div>
-                <h4>Digitalização Prática</h4>
-                <p>Criação da metodologia proprietária de modernização ágil de processos e integração de sistemas para PMEs sem o custo proibitivo de TI tradicional.</p>
-            </article>
-            <article>
-                <div class="top"><strong>2024</strong><span>04</span></div>
-                <h4>Marco Nacional</h4>
-                <p>Mais de 300 organizações transformadas com sucesso em 12 estados federativos e consolidação da sede corporativa no Itaim Bibi.</p>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="mk-section mk-section-alt">
-    <div class="mk-container">
-        <div class="mk-trust">
-            <div>
-                <span class="mk-kicker">Segurança Institucional</span>
-                <h2>Compromisso Ético e Governança Blindada</h2>
-                <p class="lead">
-                    A salvaguarda das informações do seu negócio não é um protocolo secundário: é o fundamento
-                    que nos permite atuar no coração financeiro dos nossos clientes com total serenidade.
+            <span class="text-outline-variant">/</span>
+            <span class="text-on-surface-variant font-medium">Nossa História &amp; Propósito</span>
+        </nav>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+            <div class="lg:col-span-7 flex flex-col gap-space-md">
+                <h1 class="font-display text-display text-on-surface tracking-tight leading-tight">
+                    Mais de uma década construindo empresas mais fortes, organizadas e lucrativas.
+                </h1>
+                <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
+                    Fundada com a premissa de que boa gestão não precisa ser complicada, a Vértice nasceu para aproximar as melhores práticas do mercado corporativo da realidade prática do empresário brasileiro.
                 </p>
-                <div class="mk-hero-checks">
-                    <span><i class="fa-solid fa-gavel"></i> Auditoria anual independente de conformidade</span>
+                <div class="pt-space-md flex flex-wrap items-center gap-gutter-sm">
+                    <a class="inline-flex items-center justify-center min-h-[48px] px-space-lg rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container transition-all hover:-translate-y-0.5" href="/contato">
+                        Conheça Nossa Equipe
+                        <span class="material-symbols-outlined ml-2 text-xl" aria-hidden="true">arrow_forward</span>
+                    </a>
+                    <div class="flex items-center gap-space-xs py-space-xs px-space-md rounded-xl bg-surface-container-lowest shadow-sm text-on-surface font-label-md text-label-md">
+                        <span class="material-symbols-outlined icon-fill text-primary text-xl" aria-hidden="true">verified</span>
+                        <span>15 anos de atuação contínua no mercado</span>
+                    </div>
                 </div>
             </div>
-            <div class="mk-trust-grid">
-                <div class="mk-selo">
-                    <span class="ic"><i class="fa-solid fa-shield-halved"></i></span>
-                    <h4>LGPD &amp; Proteção</h4>
-                    <p>Conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018) na condução dos dados dos clientes.</p>
-                </div>
-                <div class="mk-selo">
-                    <span class="ic"><i class="fa-solid fa-award"></i></span>
-                    <h4>Padrão IBGC</h4>
-                    <p>Metodologias ancoradas no Instituto Brasileiro de Governança Corporativa para comitês e conselhos.</p>
-                </div>
-                <div class="mk-selo">
-                    <span class="ic"><i class="fa-solid fa-clipboard-check"></i></span>
-                    <h4>Compliance Ético</h4>
-                    <p>Canal aberto e anônimo de denúncias, termo anticorrupção e rigorosa prevenção de conflito de interesses.</p>
+            <div class="lg:col-span-5 relative">
+                <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden shadow-xl bg-surface-container">
+                    <img class="w-full h-full object-cover" alt="Sala de reuniões executiva em escritório moderno com executivos brasileiros discutindo estratégia operacional" src="~/img/about-boardroom.jpg" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-on-surface/60 via-transparent to-transparent" aria-hidden="true"></div>
+                    <div class="absolute bottom-space-md left-space-md right-space-md p-space-md rounded-lg bg-surface-container-lowest/90 backdrop-blur-md shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-headline-sm text-headline-sm text-primary font-bold">300+</p>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant">Empresas reestruturadas e expandidas</p>
+                            </div>
+                            <div class="h-8 w-px bg-surface-variant" aria-hidden="true"></div>
+                            <div>
+                                <p class="font-headline-sm text-headline-sm text-secondary font-bold">12</p>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant">Estados com atuação ativa</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-
-        <div class="mk-badges justify-content-center mt-4">
-            <span><i class="fa-solid fa-lock"></i> Criptografia ponta a ponta</span>
-            <span><i class="fa-solid fa-certificate"></i> Sócios certificados IBGC</span>
         </div>
     </div>
 </section>
 
-<section class="mk-cta-wrap">
-    <div class="mk-container">
-        <div class="mk-cta sm-split">
+@* Metrics Highlight Strip *@
+<section class="w-full bg-surface-container-lowest shadow-[0_2px_12px_rgba(0,0,0,0.03)] -mt-8 relative z-10 max-w-[1360px] mx-auto rounded-xl">
+    <div class="p-space-lg md:p-space-xl grid grid-cols-2 md:grid-cols-4 gap-gutter">
+        <div class="flex flex-col">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Ano de Fundação</span>
+            <span class="font-headline-lg text-headline-lg text-primary font-bold">2011</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Solidez ininterrupta</span>
+        </div>
+        <div class="flex flex-col">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Valor Gerado</span>
+            <span class="font-headline-lg text-headline-lg text-primary font-bold">R$ 480M+</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Valor e margem destravados</span>
+        </div>
+        <div class="flex flex-col">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Governança IBGC</span>
+            <span class="font-headline-lg text-headline-lg text-primary font-bold">100%</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Sócios certificados</span>
+        </div>
+        <div class="flex flex-col">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Satisfação Clientes</span>
+            <span class="font-headline-lg text-headline-lg text-primary font-bold">98,4%</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Satisfação comprovada</span>
+        </div>
+    </div>
+</section>
+
+@* Pilares Inegociáveis *@
+<section class="w-full py-24 bg-surface">
+    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-space-xl gap-space-md">
             <div>
-                <span class="mk-eyebrow" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff">
-                    <i class="fa-solid fa-mug-hot"></i> Diálogo sem compromisso
-                </span>
-                <h2 class="mt-3">Venha tomar um café em nosso escritório corporativo ou realize uma reunião virtual com um dos nossos sócios.</h2>
-                <p>
-                    Traga o seu cenário estratégico atual. Avaliaremos em conjunto os principais gargalos e
-                    oportunidades reais de crescimento com discrição absoluta.
-                </p>
-                <div class="mk-cta-actions">
-                    <a class="btn-mk-light" asp-controller="Home" asp-action="Contact">
-                        Agendar Reunião Executiva <i class="fa-regular fa-calendar"></i>
-                    </a>
-                    <a class="btn-mk-ghost" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff" href="tel:08007204000">
-                        <i class="fa-solid fa-phone"></i> 0800 720 4000
-                    </a>
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold block mb-space-xs">Nossos Fundamentos</span>
+                <h2 class="font-headline-lg text-headline-lg text-on-surface">Pilares Inegociáveis</h2>
+            </div>
+            <p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+                Princípios rigorosos que governam cada diagnóstico, auditoria e recomendação estratégica formulada por nossos consultores.
+            </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+            <div class="group bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between min-h-[300px]">
+                <div>
+                    <div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-lg group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">visibility</span>
+                    </div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm font-semibold">Transparência Absoluta</h3>
+                    <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                        Verdades necessárias ditas com respeito e foco inabalável em resolução. Sem floreios ou diagnósticos convenientes.
+                    </p>
+                </div>
+                <a class="pt-space-md flex items-center gap-2 text-primary font-label-md text-label-md" href="/servicos">
+                    <span>Rigor diagnóstico</span>
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
+                </a>
+            </div>
+            <div class="group bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between min-h-[300px]">
+                <div>
+                    <div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-lg group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">chat</span>
+                    </div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm font-semibold">Praticidade sem Jargões</h3>
+                    <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                        Se a equipe de operação não entender com facilidade e clareza, a solução não funciona. Gestão viva e aplicável.
+                    </p>
+                </div>
+                <a class="pt-space-md flex items-center gap-2 text-primary font-label-md text-label-md" href="/servicos">
+                    <span>Linguagem acessível</span>
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
+                </a>
+            </div>
+            <div class="group bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between min-h-[300px]">
+                <div>
+                    <div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-lg group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">verified_user</span>
+                    </div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm font-semibold">Confidencialidade Rigorosa</h3>
+                    <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                        Sigilo estrito de dados contábeis, financeiros e estratégicos através de acordos formais vinculantes e infraestrutura segura.
+                    </p>
+                </div>
+                <a class="pt-space-md flex items-center gap-2 text-primary font-label-md text-label-md" href="/privacidade">
+                    <span>Protocolo blindado</span>
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
+                </a>
+            </div>
+            <div class="group bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between min-h-[300px]">
+                <div>
+                    <div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-lg group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">handshake</span>
+                    </div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm font-semibold">Parceria no Terreno</h3>
+                    <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                        Não entregamos apresentações de slides para depois ir embora; sentamos à mesa com gestores e times para implementar lado a lado.
+                    </p>
+                </div>
+                <a class="pt-space-md flex items-center gap-2 text-primary font-label-md text-label-md" href="/casos">
+                    <span>Execução conjunta</span>
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Liderança Executiva &amp; Consultores Sênior *@
+<section class="w-full py-20 bg-surface-container-low">
+    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
+        <div class="max-w-2xl mb-space-xl">
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold block mb-space-xs">Governança &amp; Capital Humano</span>
+            <h2 class="font-headline-lg text-headline-lg text-on-surface mb-space-sm">Liderança e Consultores Sênior</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Nossa equipe combina décadas de bagagem em diretoria de grandes corporações nacionais e multinacionais com vivência prática na fundação e escala de negócios próprios.
+            </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+            <div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col">
+                <div class="h-72 w-full overflow-hidden bg-surface-variant relative">
+                    <img class="w-full h-full object-cover object-top" alt="Executivo brasileiro sênior em escritório elegante" src="~/img/about-leader-eduardo.jpg" />
+                    <div class="absolute bottom-space-sm left-space-sm">
+                        <span class="inline-flex items-center px-space-sm py-1 rounded bg-surface-container-lowest/95 backdrop-blur-sm text-primary font-label-sm text-label-sm font-semibold">
+                            Sócio-Fundador &amp; CEO
+                        </span>
+                    </div>
+                </div>
+                <div class="p-space-lg flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-title-md text-title-md text-on-surface font-semibold mb-1">Eduardo Albuquerque</h3>
+                        <p class="font-label-md text-label-md text-tertiary mb-space-sm">Especialista em Finanças Corporativas &amp; M&amp;A</p>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+                            Mais de 22 anos liderando reestruturações operacionais e financeiras. Ex-Diretor Financeiro (CFO) em grupos de logística e indústria de bens de consumo. Conselheiro certificado pelo IBGC.
+                        </p>
+                    </div>
+                    <div class="pt-space-md bg-surface-container-low/60 -mx-space-lg -mb-space-lg p-space-md px-space-lg flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+                        <span>Formação: FGV / Wharton</span>
+                        <span class="text-primary font-semibold">18 anos Vértice</span>
+                    </div>
                 </div>
             </div>
-            <aside class="mk-cta-local">
-                <h3>Nossa Sede</h3>
-                <p>Av. Brigadeiro Faria Lima, 3477 — 12º andar • Itaim Bibi, São Paulo — SP</p>
-                <div class="mk-map">
-                    <span class="pin"><i class="fa-solid fa-location-dot"></i><span>Faria Lima Business Tower</span></span>
+            <div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col">
+                <div class="h-72 w-full overflow-hidden bg-surface-variant relative">
+                    <img class="w-full h-full object-cover object-top" alt="Diretora corporativa brasileira em sala de reuniões iluminada" src="~/img/about-leader-beatriz.jpg" />
+                    <div class="absolute bottom-space-sm left-space-sm">
+                        <span class="inline-flex items-center px-space-sm py-1 rounded bg-surface-container-lowest/95 backdrop-blur-sm text-primary font-label-sm text-label-sm font-semibold">
+                            Sócia-Diretora de Operações
+                        </span>
+                    </div>
                 </div>
-            </aside>
+                <div class="p-space-lg flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-title-md text-title-md text-on-surface font-semibold mb-1">Dra. Beatriz Menezes</h3>
+                        <p class="font-label-md text-label-md text-tertiary mb-space-sm">Especialista em Eficiência &amp; Governança Familiar</p>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+                            Especialista na profissionalização de médias empresas familiares e implantação de conselhos consultivos. Ampla vivência em turnaround e desenho de processos enxutos.
+                        </p>
+                    </div>
+                    <div class="pt-space-md bg-surface-container-low/60 -mx-space-lg -mb-space-lg p-space-md px-space-lg flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+                        <span>Formação: USP / Fundação Dom Cabral</span>
+                        <span class="text-primary font-semibold">11 anos Vértice</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col">
+                <div class="h-72 w-full overflow-hidden bg-surface-variant relative">
+                    <img class="w-full h-full object-cover object-top" alt="Executivo brasileiro experiente de terno escuro em centro de inovação corporativa" src="~/img/about-leader-marcelo.jpg" />
+                    <div class="absolute bottom-space-sm left-space-sm">
+                        <span class="inline-flex items-center px-space-sm py-1 rounded bg-surface-container-lowest/95 backdrop-blur-sm text-primary font-label-sm text-label-sm font-semibold">
+                            Sócio de Transformação &amp; Estratégia
+                        </span>
+                    </div>
+                </div>
+                <div class="p-space-lg flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-title-md text-title-md text-on-surface font-semibold mb-1">Marcelo Castro Neves</h3>
+                        <p class="font-label-md text-label-md text-tertiary mb-space-sm">Especialista em Digitalização &amp; Escala de Vendas</p>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+                            Empreendedor em série com três exits bem-sucedidos em tecnologia B2B e varejo. Atua na modernização digital ágil, otimização de precificação e arquitetura comercial.
+                        </p>
+                    </div>
+                    <div class="pt-space-md bg-surface-container-low/60 -mx-space-lg -mb-space-lg p-space-md px-space-lg flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+                        <span>Formação: ITA / INSEAD</span>
+                        <span class="text-primary font-semibold">8 anos Vértice</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-space-xl p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col lg:flex-row items-center justify-between gap-space-lg">
+            <div class="flex items-center gap-space-md">
+                <div class="w-14 h-14 rounded-full bg-secondary-fixed/50 flex items-center justify-center text-on-secondary-fixed flex-shrink-0">
+                    <span class="material-symbols-outlined text-3xl" aria-hidden="true">groups_3</span>
+                </div>
+                <div>
+                    <h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Corpo de Consultores Associados</h4>
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Mais de 25 executivos seniores credenciados nas áreas tributária, direito societário, suprimentos e tecnologia corporativa.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-space-sm flex-shrink-0">
+                <span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-space-md py-space-xs rounded-xl">Média de 18 anos de mercado</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Linha do Tempo (Nossa Jornada) *@
+<section class="w-full py-24 bg-surface">
+    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
+        <div class="text-center max-w-2xl mx-auto mb-20">
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold block mb-space-xs">Nossa Jornada</span>
+            <h2 class="font-headline-lg text-headline-lg text-on-surface mb-space-sm">Construída sobre Resultados Comprovados</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                De um núcleo especializado de reestruturação para uma das referências mais respeitadas em gestão empresarial independente do país.
+            </p>
+        </div>
+        <div class="relative">
+            <div class="hidden lg:block absolute top-1/2 left-0 right-0 h-1 bg-surface-container-highest -translate-y-1/2 z-0" aria-hidden="true"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter relative z-10">
+                <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+                    <div>
+                        <div class="flex items-center justify-between mb-space-md">
+                            <span class="font-display text-display text-primary font-bold">2011</span>
+                            <span class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-label-sm text-label-sm font-bold">01</span>
+                        </div>
+                        <h3 class="font-title-md text-title-md text-on-surface font-semibold mb-space-xs">Fundação em São Paulo</h3>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                            Nascimento da Vértice com foco estrito em reestruturação financeira regional e salvaguarda de patrimônio em médias empresas do Sudeste.
+                        </p>
+                    </div>
+                    <div class="mt-space-lg pt-space-sm bg-surface-container-low -mx-space-lg -mb-space-lg p-space-sm px-space-lg rounded-b-xl">
+                        <span class="font-label-sm text-label-sm text-tertiary">15 primeiros clientes atendidos</span>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+                    <div>
+                        <div class="flex items-center justify-between mb-space-md">
+                            <span class="font-display text-display text-primary font-bold">2016</span>
+                            <span class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-label-sm text-label-sm font-bold">02</span>
+                        </div>
+                        <h3 class="font-title-md text-title-md text-on-surface font-semibold mb-space-xs">Expansão de Portfólio</h3>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                            Incorporação dos núcleos de Eficiência Operacional, Governança de Conselhos e assessoria estratégica em Fusões e Aquisições (M&amp;A).
+                        </p>
+                    </div>
+                    <div class="mt-space-lg pt-space-sm bg-surface-container-low -mx-space-lg -mb-space-lg p-space-sm px-space-lg rounded-b-xl">
+                        <span class="font-label-sm text-label-sm text-tertiary">Atuação em 5 estados</span>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+                    <div>
+                        <div class="flex items-center justify-between mb-space-md">
+                            <span class="font-display text-display text-primary font-bold">2020</span>
+                            <span class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-label-sm text-label-sm font-bold">03</span>
+                        </div>
+                        <h3 class="font-title-md text-title-md text-on-surface font-semibold mb-space-xs">Digitalização Prática</h3>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                            Criação da metodologia proprietária de modernização ágil de processos e integração de sistemas para PMEs sem o custo proibitivo de TI tradicional.
+                        </p>
+                    </div>
+                    <div class="mt-space-lg pt-space-sm bg-surface-container-low -mx-space-lg -mb-space-lg p-space-sm px-space-lg rounded-b-xl">
+                        <span class="font-label-sm text-label-sm text-tertiary">Adaptação à crise global</span>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+                    <div>
+                        <div class="flex items-center justify-between mb-space-md">
+                            <span class="font-display text-display text-primary font-bold">2024</span>
+                            <span class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-label-sm text-label-sm font-bold">04</span>
+                        </div>
+                        <h3 class="font-title-md text-title-md text-on-surface font-semibold mb-space-xs">Marco Nacional</h3>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                            Mais de 300 organizações transformadas com sucesso em 12 estados federativos e consolidação da sede corporativa no Itaim Bibi.
+                        </p>
+                    </div>
+                    <div class="mt-space-lg pt-space-sm bg-surface-container-low -mx-space-lg -mb-space-lg p-space-sm px-space-lg rounded-b-xl">
+                        <span class="font-label-sm text-label-sm text-primary font-semibold">+300 organizações</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Credenciais de Segurança &amp; Governança *@
+<section class="w-full py-20 bg-surface-container-low">
+    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg md:p-space-xl shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+                <div class="lg:col-span-5">
+                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold block mb-space-xs">Segurança Institucional</span>
+                    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-space-sm">Compromisso Ético e Governança Blindada</h2>
+                    <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-space-md">
+                        A salvaguarda das informações do seu negócio não é um protocolo secundário: é o fundamento que nos permite atuar no coração financeiro dos nossos clientes com total serenidade.
+                    </p>
+                    <div class="flex items-center gap-space-sm text-on-surface font-label-md text-label-md">
+                        <span class="material-symbols-outlined text-primary text-xl" aria-hidden="true">gavel</span>
+                        <span>Auditoria anual independente de conformidade</span>
+                    </div>
+                </div>
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                    <div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+                        <div class="w-14 h-14 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary mb-space-sm shadow-sm">
+                            <span class="material-symbols-outlined text-3xl" aria-hidden="true">privacy_tip</span>
+                        </div>
+                        <h4 class="font-title-md text-title-md text-on-surface font-semibold mb-1">LGPD &amp; Proteção</h4>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">Conformidade irrestrita com a Lei Geral de Proteção de Dados e criptografia ponta a ponta.</p>
+                    </div>
+                    <div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+                        <div class="w-14 h-14 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary mb-space-sm shadow-sm">
+                            <span class="material-symbols-outlined text-3xl" aria-hidden="true">workspace_premium</span>
+                        </div>
+                        <h4 class="font-title-md text-title-md text-on-surface font-semibold mb-1">Padrão IBGC</h4>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">Metodologias ancoradas no Instituto Brasileiro de Governança Corporativa para comitês e conselhos.</p>
+                    </div>
+                    <div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+                        <div class="w-14 h-14 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary mb-space-sm shadow-sm">
+                            <span class="material-symbols-outlined text-3xl" aria-hidden="true">fact_check</span>
+                        </div>
+                        <h4 class="font-title-md text-title-md text-on-surface font-semibold mb-1">Compliance Ético</h4>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">Canal aberto e anônimo de denúncias, termo anti-corrupção e rigorosa prevenção de conflito de interesses.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Bloco de Convite (CTA &amp; Localização) *@
+<section class="w-full py-24 bg-surface relative overflow-hidden">
+    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
+        <div class="bg-primary text-on-primary rounded-xl overflow-hidden shadow-xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                <div class="lg:col-span-7 p-space-xl md:p-16 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-flex items-center gap-space-xs px-space-sm py-1 rounded bg-on-primary/10 text-on-primary font-label-sm text-label-sm uppercase tracking-wider mb-space-md">
+                            <span class="material-symbols-outlined text-base" aria-hidden="true">local_cafe</span>
+                            <span>Diálogo Sem Compromisso</span>
+                        </span>
+                        <h2 class="font-headline-lg text-headline-lg text-on-primary mb-space-md max-w-xl">
+                            Venha tomar um café em nosso escritório corporativo ou realize uma reunião virtual com um dos nossos sócios.
+                        </h2>
+                        <p class="font-body-md text-body-md text-on-primary/80 max-w-lg mb-space-xl leading-relaxed">
+                            Traga o seu cenário estratégico atual. Avaliaremos em conjunto os principais gargalos e oportunidades reais de crescimento com discrição absoluta.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+                        <a class="inline-flex items-center justify-center min-h-[48px] px-space-lg rounded-xl bg-surface-container-lowest text-primary font-label-lg text-label-lg shadow hover:bg-surface-bright transition-all" href="/contato">
+                            Agendar Reunião Executiva
+                            <span class="material-symbols-outlined ml-2 text-xl" aria-hidden="true">calendar_month</span>
+                        </a>
+                        <a class="inline-flex items-center justify-center min-h-[48px] px-space-md rounded-xl bg-on-primary/10 text-on-primary font-label-md text-label-md hover:bg-on-primary/20 transition-colors" href="tel:08007204000">
+                            <span class="material-symbols-outlined mr-2 text-xl" aria-hidden="true">call</span>
+                            Ligar para 0800 720 4000
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 bg-on-primary/5 p-space-lg md:p-space-xl flex flex-col justify-between backdrop-blur-sm">
+                    <div class="mb-space-lg">
+                        <h3 class="font-title-md text-title-md text-on-primary font-semibold mb-space-xs">Nossa Sede</h3>
+                        <p class="font-body-md text-body-md text-on-primary/80">Av. Brigadeiro Faria Lima, 3477 - 14º andar</p>
+                        <p class="font-body-md text-body-md text-on-primary/80">Itaim Bibi, São Paulo - SP, 04538-133</p>
+                    </div>
+                    <div class="w-full h-52 bg-cover bg-center rounded-xl overflow-hidden shadow-inner relative group" role="img" aria-label="Mapa da região da Faria Lima Business Tower">
+                        <img class="absolute inset-0 w-full h-full object-cover" alt="" src="~/img/about-map-faria-lima.png" />
+                        <div class="absolute inset-0 bg-on-surface/20 group-hover:bg-transparent transition-colors" aria-hidden="true"></div>
+                        <div class="absolute bottom-space-sm left-space-sm bg-surface-container-lowest/90 backdrop-blur-sm py-1 px-space-sm rounded text-primary font-label-sm text-label-sm flex items-center gap-1 shadow-sm">
+                            <span class="material-symbols-outlined text-base" aria-hidden="true">pin_drop</span>
+                            <span>Faria Lima Business Tower</span>
+                        </div>
+                    </div>
+                    <div class="pt-space-md flex items-center justify-between text-on-primary/80 font-body-sm text-body-sm">
+                        <span>Estacionamento com manobrista no local</span>
+                        <span class="font-semibold text-on-primary">Heliponto credenciado</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>

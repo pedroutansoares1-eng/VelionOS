@@ -1,313 +1,527 @@
 @{
-    ViewData["Title"] = "Casos de Sucesso & Resultados";
-    ViewData["Description"] = "Casos reais auditados de reestruturação financeira, eficiência operacional e crescimento em indústria, varejo, saúde e logística.";
+    // Port fiel 1:1 do mock Stich "Casos de Sucesso" — Tailwind compilado (src/tw.css).
+    ViewData["Title"] = "Casos de Sucesso";
     ViewData["ActiveNav"] = "cases";
     Layout = "_MarketingLayout";
 }
 
-<section class="mk-page-hero">
-    <div class="mk-container">
-        <div class="mk-crumbs">
-            <a asp-controller="Home" asp-action="Index">Início</a>
-            <span class="sep">/</span>
-            <span class="now">Casos de Sucesso</span>
-        </div>
-        <span class="mk-eyebrow"><i class="fa-solid fa-circle-check"></i> Evidência Corporativa &amp; Auditoria Operacional</span>
-        <h1 class="mt-3">Casos de Sucesso &amp; Resultados Comprovados</h1>
-        <p>
-            Veja como transformamos desafios complexos em números sustentáveis para clientes de diferentes
-            portes e segmentos por meio de metodologia analítica e execução rigorosa.
-        </p>
+@section Scripts {
+    <script type="application/ld+json" nonce="@Context.Items["CspNonce"]">
+    {"@@context":"https://schema.org","@@type":"ItemList","name":"Casos de Sucesso Vértice Negócios"}
+    </script>
+}
 
-        <div class="mk-bento">
-            <div class="mk-bento-card">
-                <div class="top"><span>Lucratividade média</span><i class="fa-solid fa-arrow-trend-up"></i></div>
-                <div class="val">+35%<small>ganho líquido medido</small></div>
-                <div class="mk-bento-bar"><span style="width:85%"></span></div>
-                <p>Média consolidada em mais de 120 diagnósticos contábeis e fiscais auditados.</p>
-            </div>
-            <div class="mk-bento-card acc-b">
-                <div class="top"><span>Eficiência de custo</span><i class="fa-solid fa-scale-balanced"></i></div>
-                <div class="val">-28%<small>despesas operacionais, sem cortar capacidade</small></div>
-                <div class="mk-bento-bar"><span style="width:70%"></span></div>
-                <p>Cortes inteligentes sem impacto nas tarefas essenciais do negócio.</p>
-            </div>
-            <div class="mk-bento-card acc-i">
-                <div class="top"><span>Taxa de sucesso</span><i class="fa-solid fa-circle-check"></i></div>
-                <div class="val">100%<small>projetos no alvo</small></div>
-                <div class="mk-bento-bar"><span style="width:100%"></span></div>
-                <p>SLA de acompanhamento contínuo durante todo o ciclo.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="mk-section">
-    <div class="mk-container">
-        <div class="mk-section-head-row">
-            <div>
-                <span class="mk-kicker">Histórico por setor econômico</span>
-                <h2>Operações reais, resultados auditados</h2>
-                <p class="lead">Filtre as operações reais e examine a arquitetura das soluções implementadas.</p>
-            </div>
-            <div class="mk-filter" role="group" aria-label="Filtrar casos por setor">
-                <button type="button" class="active" data-filter="all" aria-pressed="true">Todos os casos</button>
-                <button type="button" data-filter="industria" aria-pressed="false">Indústria &amp; Manufatura</button>
-                <button type="button" data-filter="varejo" aria-pressed="false">Varejo &amp; Comércio</button>
-                <button type="button" data-filter="saude" aria-pressed="false">Saúde &amp; Clínicas</button>
-                <button type="button" data-filter="servicos" aria-pressed="false">Serviços &amp; Logística</button>
-            </div>
-        </div>
-
-        <div class="mk-case-list" id="caseGrid">
-            <article class="mk-case-card mk-case-h" data-cat="industria">
-                <div class="mk-case-side">
-                    <div class="tags"><span class="pill">Indústria &amp; Manufatura</span><span>Ciclo: 9 meses</span></div>
-                    <h3>Metalúrgica Progresso</h3>
-                    <p>Empresa de médio porte especializada em estamparia pesada e usinagem para o setor automobilístico.</p>
-                    <div class="mk-quote-box">
-                        <blockquote class="mk-case-quote">“A Vértice não trouxe teorias; eles sentaram na sala de produção, refizeram nossa composição de custos item por item e devolveram a rentabilidade ao nosso balanço.”</blockquote>
-                        <div class="mk-case-person">
-                            <span class="av">RS</span>
-                            <div><strong>Roberto Siqueira</strong><span>Diretor Industrial &amp; Acionista</span></div>
-                        </div>
-                    </div>
+<!-- Top Banner / Editorial Context -->
+<section class="w-full bg-surface-container-low py-space-xl md:py-space-xl">
+    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter">
+            <div class="max-w-3xl flex flex-col gap-space-xs">
+                <div class="flex items-center gap-space-xs">
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary">Evidência Corporativa &amp; Auditoria Operacional</span>
                 </div>
-                <div class="mk-case-main">
-                    <div class="mk-case-box warn">
-                        <span class="lbl"><i class="fa-solid fa-triangle-exclamation"></i> Cenário inicial</span>
-                        <p>Margens estranguladas e 38% de horas extras não faturáveis.</p>
-                    </div>
-                    <div class="mk-case-box fix">
-                        <span class="lbl"><i class="fa-solid fa-screwdriver-wrench"></i> Ação estratégica Vértice</span>
-                        <p>Reprecificação de 2.000 SKUs e renegociação de insumos.</p>
-                    </div>
-                    <div class="mk-case-results">
-                        <div class="a"><strong>+42%</strong><span>Lucro líquido anual</span></div>
-                        <div class="b"><strong>-18 dias</strong><span>Ciclo operacional</span></div>
-                        <div class="c"><strong>2.000</strong><span>Itens reprecificados</span></div>
-                    </div>
-                    <div class="mk-case-foot">
-                        <span><i class="fa-solid fa-shield-halved"></i> Caso auditado</span>
-                        <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
-                    </div>
-                </div>
-            </article>
-
-            <article class="mk-case-card mk-case-h acc-b" data-cat="varejo">
-                <div class="mk-case-side">
-                    <div class="tags"><span class="pill">Varejo &amp; Multilojas</span><span>Ciclo: 12 meses</span></div>
-                    <h3>Rede Santa Helena</h3>
-                    <p>Grupo farmacêutico em rápida expansão regional, com 14 filiais e centro de distribuição próprio.</p>
-                    <div class="mk-quote-box">
-                        <blockquote class="mk-case-quote">“Crescer sem método quase comprometeu toda a nossa história. A intervenção da Vértice estabilizou o nosso fluxo financeiro e nos deu tranquilidade.”</blockquote>
-                        <div class="mk-case-person">
-                            <span class="av">HV</span>
-                            <div><strong>Helena Vasconcelos</strong><span>Sócia-fundadora &amp; CEO</span></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="mk-case-main">
-                    <div class="mk-case-box warn">
-                        <span class="lbl"><i class="fa-solid fa-triangle-exclamation"></i> Cenário inicial</span>
-                        <p>Queima de caixa e estoques encalhados.</p>
-                    </div>
-                    <div class="mk-case-box fix">
-                        <span class="lbl"><i class="fa-solid fa-screwdriver-wrench"></i> Ação estratégica Vértice</span>
-                        <p>Torre de controle financeiro e Kanban de estoques.</p>
-                    </div>
-                    <div class="mk-case-results">
-                        <div class="a"><strong>R$ 3,4M</strong><span>Caixa preservado</span></div>
-                        <div class="b"><strong>14 lojas</strong><span>Padronização plena</span></div>
-                        <div class="c"><strong>-64%</strong><span>Ruptura &amp; validade</span></div>
-                    </div>
-                    <div class="mk-case-foot">
-                        <span><i class="fa-solid fa-shield-halved"></i> Caso auditado</span>
-                        <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
-                    </div>
-                </div>
-            </article>
-
-            <article class="mk-case-card mk-case-h acc-t" data-cat="saude">
-                <div class="mk-case-side">
-                    <div class="tags"><span class="pill">Saúde &amp; Clínicas</span><span>Ciclo: 7 meses</span></div>
-                    <h3>Hospital Aliança</h3>
-                    <p>Complexo médico-hospitalar privado com 85 leitos, centro cirúrgico e pronto atendimento 24h.</p>
-                    <div class="mk-quote-box">
-                        <blockquote class="mk-case-quote">“A reorganização do faturamento hospitalar garantiu a sustentabilidade de longo prazo para expansão da nossa nova ala de exames de imagem.”</blockquote>
-                        <div class="mk-case-person">
-                            <span class="av">CM</span>
-                            <div><strong>Dr. Carlos Eduardo Meirelles</strong><span>Diretor Clínico</span></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="mk-case-main">
-                    <div class="mk-case-box warn">
-                        <span class="lbl"><i class="fa-solid fa-triangle-exclamation"></i> Cenário inicial</span>
-                        <p>Glosas contratuais e filas no pronto-socorro.</p>
-                    </div>
-                    <div class="mk-case-box fix">
-                        <span class="lbl"><i class="fa-solid fa-screwdriver-wrench"></i> Ação estratégica Vértice</span>
-                        <p>Triagem de Manchester e pré-faturamento automatizado.</p>
-                    </div>
-                    <div class="mk-case-results">
-                        <div class="a"><strong>-78%</strong><span>Redução em glosas</span></div>
-                        <div class="b"><strong>96%</strong><span>Aprovação de pacientes</span></div>
-                        <div class="c"><strong>-45 min</strong><span>Tempo de espera</span></div>
-                    </div>
-                    <div class="mk-case-foot">
-                        <span><i class="fa-solid fa-shield-halved"></i> Caso auditado</span>
-                        <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
-                    </div>
-                </div>
-            </article>
-
-            <article class="mk-case-card mk-case-h" data-cat="servicos">
-                <div class="mk-case-side">
-                    <div class="tags"><span class="pill">Serviços &amp; Logística</span><span>Ciclo: 6 meses</span></div>
-                    <h3>LogiExpress Transportes</h3>
-                    <p>Operador rodoviário de cargas fracionadas atuante nas regiões Sul e Sudeste com mais de 220 veículos.</p>
-                    <div class="mk-quote-box">
-                        <blockquote class="mk-case-quote">“A análise de rotas e a renegociação da apólice de frotas trouxeram um fôlego financeiro que nos permitiu renovar 30 caminhões.”</blockquote>
-                        <div class="mk-case-person">
-                            <span class="av">MP</span>
-                            <div><strong>Marcos Vinícius Prado</strong><span>Diretor de Operações</span></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="mk-case-main">
-                    <div class="mk-case-box warn">
-                        <span class="lbl"><i class="fa-solid fa-triangle-exclamation"></i> Cenário inicial</span>
-                        <p>Backhaul vazio e sinistralidade elevada.</p>
-                    </div>
-                    <div class="mk-case-box fix">
-                        <span class="lbl"><i class="fa-solid fa-screwdriver-wrench"></i> Ação estratégica Vértice</span>
-                        <p>Rotas otimizadas, telemetria e concorrência de seguros.</p>
-                    </div>
-                    <div class="mk-case-results">
-                        <div class="a"><strong>R$ 1,8M</strong><span>Economia no ano 1</span></div>
-                        <div class="b"><strong>+29%</strong><span>Ocupação de frota</span></div>
-                        <div class="c"><strong>-41%</strong><span>Paradas não programadas</span></div>
-                    </div>
-                    <div class="mk-case-foot">
-                        <span><i class="fa-solid fa-shield-halved"></i> Caso auditado</span>
-                        <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact">Ver detalhes do projeto <i class="fa-solid fa-arrow-right"></i></a>
-                    </div>
-                </div>
-            </article>
-        </div>
-        <p class="mt-3 mb-0" style="font-size:.78rem;color:var(--mk-muted)" id="caseEmpty" hidden>Nenhum caso nesta categoria.</p>
-    </div>
-</section>
-
-<section class="mk-section mk-section-alt">
-    <div class="mk-container">
-        <div class="mk-section-head-row">
-            <div>
-                <span class="mk-kicker">Painel comparativo simplificado</span>
-                <h2>Evolução média das margens antes vs depois Vértice</h2>
-            </div>
-            <div class="mk-evo-legend">
-                <span><span class="sw sw-b"></span> Antes da consultoria</span>
-                <span><span class="sw sw-a"></span> Após intervenção Vértice</span>
-            </div>
-        </div>
-        <div class="mk-evo-panel">
-            <div class="mk-evo-row">
-                <div>
-                    <h4>Indústria &amp; Transformação <span style="font-weight:400;color:var(--mk-muted)">(margem operacional líquida)</span></h4>
-                    <div class="vals"><span>Inicial: 8,4%</span><span>Atual: 18,2%</span></div>
-                </div>
-                <div class="mk-evo-bar">
-                    <span class="before" style="width:46%"></span>
-                    <span class="after" style="width:100%"></span>
-                    <span class="pct">+9,8 p.p.</span>
-                </div>
-            </div>
-            <div class="mk-evo-row">
-                <div>
-                    <h4>Varejo Especializado &amp; Franquias <span style="font-weight:400;color:var(--mk-muted)">(margem de contribuição)</span></h4>
-                    <div class="vals"><span>Inicial: 14,1%</span><span>Atual: 27,6%</span></div>
-                </div>
-                <div class="mk-evo-bar">
-                    <span class="before" style="width:51%"></span>
-                    <span class="after" style="width:100%"></span>
-                    <span class="pct">+13,5 p.p.</span>
-                </div>
-            </div>
-            <div class="mk-evo-row">
-                <div>
-                    <h4>Serviços Médicos &amp; Diagnósticos <span style="font-weight:400;color:var(--mk-muted)">(EBITDA ajustado)</span></h4>
-                    <div class="vals"><span>Inicial: 11,0%</span><span>Atual: 23,8%</span></div>
-                </div>
-                <div class="mk-evo-bar">
-                    <span class="before" style="width:46%"></span>
-                    <span class="after" style="width:100%"></span>
-                    <span class="pct">+12,8 p.p.</span>
-                </div>
-            </div>
-            <div class="mk-evo-row">
-                <div>
-                    <h4>Operações Logísticas &amp; Frotas <span style="font-weight:400;color:var(--mk-muted)">(margem bruta por rota)</span></h4>
-                    <div class="vals"><span>Inicial: 9,5%</span><span>Atual: 19,4%</span></div>
-                </div>
-                <div class="mk-evo-bar">
-                    <span class="before" style="width:49%"></span>
-                    <span class="after" style="width:100%"></span>
-                    <span class="pct">+9,9 p.p.</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="mk-cta sm-light sm-split" style="margin-top:4rem">
-            <div>
-                <span class="mk-eyebrow">
-                    <i class="fa-solid fa-lock"></i> Próximo passo estratégico
-                </span>
-                <h2 class="mt-3">Sua empresa também pode alcançar esses resultados.</h2>
-                <p>
-                    Solicite uma análise prévia e descubra onde estão as principais oportunidades de ganho
-                    no fluxo financeiro e nos processos operacionais do seu negócio.
+                <h1 class="font-display text-display text-on-surface tracking-tight mt-space-xs">
+                    Casos de Sucesso &amp; Resultados Comprovados
+                </h1>
+                <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mt-space-sm">
+                    Veja como transformamos desafios complexos em números sustentáveis para clientes de diferentes portes e segmentos por meio de metodologia analítica e execução rigorosa.
                 </p>
-                <div class="mk-hero-checks" style="margin-top:0">
-                    <span><i class="fa-solid fa-lock"></i> Acordo de Confidencialidade (NDA) imediato</span>
-                    <span><i class="fa-regular fa-clock"></i> Retorno inicial em até 48 horas úteis</span>
+            </div>
+            <div class="flex items-center gap-space-md bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+                <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined text-[28px] icon-fill">verified</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Governança Garantida</span>
+                    <span class="font-title-md text-title-md text-on-surface">100% de Metas Contratuais Batidas</span>
                 </div>
             </div>
-            <div class="mk-cta-actions">
-                <a class="btn-mk-primary" asp-controller="Home" asp-action="Contact">Solicitar Análise de Oportunidades <i class="fa-solid fa-arrow-right"></i></a>
-                <a class="btn-mk-ghost" href="https://wa.me/5511988224000" target="_blank" rel="noopener">
-                    <i class="fa-brands fa-whatsapp"></i> Falar pelo WhatsApp
+        </div>
+    </div>
+</section>
+<!-- Metrics Bento Panel -->
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop -mt-8 z-10">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-md flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1">
+            <div class="flex items-center justify-between">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Lucratividade Média</span>
+                <span class="material-symbols-outlined text-primary text-[24px]">trending_up</span>
+            </div>
+            <div class="my-space-md flex items-baseline gap-space-xs">
+                <span class="font-display text-display text-primary font-bold">+35%</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">ganho líquido medido</span>
+            </div>
+            <div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+                <div class="bg-primary h-full w-[85%] rounded-full"></div>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-sm">Média consolidada em mais de 120 diagnósticos contábeis e fiscais auditados.</p>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-md flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1">
+            <div class="flex items-center justify-between">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Eficiência de Custo</span>
+                <span class="material-symbols-outlined text-secondary text-[24px]">price_check</span>
+            </div>
+            <div class="my-space-md flex items-baseline gap-space-xs">
+                <span class="font-display text-display text-secondary font-bold">-28%</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">despesas operacionais</span>
+            </div>
+            <div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+                <div class="bg-secondary h-full w-[70%] rounded-full"></div>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-sm">Cortes inteligentes sem impacto em headcount essencial ou capacidade produtiva.</p>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-md flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1">
+            <div class="flex items-center justify-between">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Taxa de Sucesso</span>
+                <span class="material-symbols-outlined text-primary text-[24px]">task_alt</span>
+            </div>
+            <div class="my-space-md flex items-baseline gap-space-xs">
+                <span class="font-display text-display text-on-surface font-bold">100%</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">projetos no alvo</span>
+            </div>
+            <div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+                <div class="bg-primary h-full w-full rounded-full"></div>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-sm">Garantia por SLA de acompanhamento contínuo e transferência de know-how.</p>
+        </div>
+    </div>
+</section>
+<!-- Histórico por Setor Econômico (barra de filtro omitida: o mock filtrava via JS inline) -->
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop pt-space-xl">
+    <div class="pb-space-md">
+        <h2 class="font-headline-md text-headline-md text-on-surface">Histórico por Setor Econômico</h2>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Operações reais com a arquitetura das soluções implementadas.</p>
+    </div>
+</section>
+<!-- Case Studies List -->
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop py-space-md">
+    <div class="flex flex-col gap-gutter-lg">
+        <!-- Case 1: Metalúrgica Progresso -->
+        <article class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+                <div class="lg:col-span-4 p-space-lg bg-surface-container-low flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-space-xs mb-space-sm">
+                            <span class="px-space-sm py-space-xs rounded bg-primary/10 text-primary font-label-sm text-label-sm">Indústria &amp; Manufatura</span>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Ciclo: 9 meses</span>
+                        </div>
+                        <h3 class="font-headline-lg text-headline-lg text-on-surface font-bold leading-tight">Metalúrgica Progresso</h3>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Empresa de médio porte especializada em estamparia pesada e usinagem para o setor automobilístico.</p>
+                        <div class="mt-space-md rounded-xl overflow-hidden shadow-sm h-44">
+                            <img class="w-full h-full object-cover" alt="Piso fabril industrial moderno com máquinas automatizadas de estamparia organizadas e iluminação arquitetônica limpa." src="~/img/case-industria.jpg" />
+                        </div>
+                    </div>
+                    <div class="mt-space-lg bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+                        <span class="material-symbols-outlined text-primary text-[20px] mb-space-xs">format_quote</span>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant italic">"A Vértice não trouxe teorias; eles sentaram na sala de produção, refizeram nossa composição de custos item por item e devolveram a rentabilidade ao nosso balanço."</p>
+                        <div class="mt-space-sm pt-space-xs flex items-center justify-between">
+                            <div>
+                                <h4 class="font-label-md text-label-md text-on-surface font-bold">Roberto Siqueira</h4>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] block">Diretor Industrial &amp; Acionista</span>
+                            </div>
+                            <span class="material-symbols-outlined text-outline-variant text-[22px]">factory</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-8 p-space-lg flex flex-col justify-between gap-gutter">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+                        <div class="bg-surface-container-low p-space-md rounded-xl">
+                            <div class="flex items-center gap-space-xs mb-space-xs text-error">
+                                <span class="material-symbols-outlined text-[20px]">warning</span>
+                                <span class="font-label-sm text-label-sm uppercase font-bold tracking-wider">Cenário Inicial (Desafio)</span>
+                            </div>
+                            <p class="font-body-md text-body-md text-on-surface-variant">
+                                Margens operacionais estranguladas pela alta acumulada de matéria-prima (aço e polímeros). Gargalos na linha de produção com 38% de horas extras não faturáveis e inventário desbalanceado.
+                            </p>
+                        </div>
+                        <div class="bg-surface-container-low p-space-md rounded-xl">
+                            <div class="flex items-center gap-space-xs mb-space-xs text-primary">
+                                <span class="material-symbols-outlined text-[20px]">handyman</span>
+                                <span class="font-label-sm text-label-sm uppercase font-bold tracking-wider">Ação Estratégica Vértice</span>
+                            </div>
+                            <p class="font-body-md text-body-md text-on-surface-variant">
+                                Reprecificação algorítmica de 2.000 SKUs com margem de contribuição mínima, enxugamento do funil de suprimentos e renegociação em bloco de insumos estratégicos.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-surface-container p-space-lg rounded-xl">
+                        <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold block mb-space-sm">Resultados Tangíveis &amp; Auditados</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-space-md">
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-primary font-bold">+42%</span>
+                                <span class="font-title-md text-title-md text-on-surface">Lucro Líquido Anual</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Salto direto de Ebitda em 12 meses</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-on-surface font-bold">-18 Dias</span>
+                                <span class="font-title-md text-title-md text-on-surface">Ciclo Operacional</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Liberação de liquidez imediata</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-secondary font-bold">2.000</span>
+                                <span class="font-title-md text-title-md text-on-surface">Itens Reprecificados</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">100% com margens calibradas</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm pt-space-xs">
+                        <span class="flex items-center gap-space-xs">
+                            <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                            Validação contábil por auditoria externa independente
+                        </span>
+                        <a class="font-label-md text-label-md text-primary font-semibold hover:underline inline-flex items-center gap-space-xs" href="/servicos">
+                            Ver Detalhes do Projeto <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </article>
+        <!-- Case 2: Rede Farmacêutica Santa Helena -->
+        <article class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+                <div class="lg:col-span-4 p-space-lg bg-surface-container-low flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-space-xs mb-space-sm">
+                            <span class="px-space-sm py-space-xs rounded bg-secondary/10 text-secondary font-label-sm text-label-sm">Varejo &amp; Multilojas</span>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Ciclo: 12 meses</span>
+                        </div>
+                        <h3 class="font-headline-lg text-headline-lg text-on-surface font-bold leading-tight">Rede Santa Helena</h3>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Grupo farmacêutico em rápida expansão regional, com 14 filiais e centro de distribuição próprio.</p>
+                        <div class="mt-space-md rounded-xl overflow-hidden shadow-sm h-44">
+                            <img class="w-full h-full object-cover" alt="Interior moderno e bem iluminado de loja farmacêutica corporativa com prateleiras organizadas e terminais de atendimento." src="~/img/case-varejo.jpg" />
+                        </div>
+                    </div>
+                    <div class="mt-space-lg bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+                        <span class="material-symbols-outlined text-secondary text-[20px] mb-space-xs">format_quote</span>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant italic">"Crescer sem método quase comprometeu toda a nossa história. A intervenção da Vértice estabilizou o nosso fluxo financeiro e nos deu tranquilidade."</p>
+                        <div class="mt-space-sm pt-space-xs flex items-center justify-between">
+                            <div>
+                                <h4 class="font-label-md text-label-md text-on-surface font-bold">Helena Vasconcelos</h4>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] block">Sócia-Fundadora &amp; CEO</span>
+                            </div>
+                            <span class="material-symbols-outlined text-outline-variant text-[22px]">storefront</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-8 p-space-lg flex flex-col justify-between gap-gutter">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+                        <div class="bg-surface-container-low p-space-md rounded-xl">
+                            <div class="flex items-center gap-space-xs mb-space-xs text-error">
+                                <span class="material-symbols-outlined text-[20px]">warning</span>
+                                <span class="font-label-sm text-label-sm uppercase font-bold tracking-wider">Cenário Inicial (Desafio)</span>
+                            </div>
+                            <p class="font-body-md text-body-md text-on-surface-variant">
+                                Abertura simultânea de unidades gerando queima desmedida de caixa, falta de integração dos PDVs com o ERP e estoques encalhados gerando perdas por validade.
+                            </p>
+                        </div>
+                        <div class="bg-surface-container-low p-space-md rounded-xl">
+                            <div class="flex items-center gap-space-xs mb-space-xs text-primary">
+                                <span class="material-symbols-outlined text-[20px]">handyman</span>
+                                <span class="font-label-sm text-label-sm uppercase font-bold tracking-wider">Ação Estratégica Vértice</span>
+                            </div>
+                            <p class="font-body-md text-body-md text-on-surface-variant">
+                                Implantação de Torre de Controle Financeiro Centralizada, introdução de gestão visual de estoques (Kanban) e renegociação unificada de prazos médios com distribuidores.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-surface-container p-space-lg rounded-xl">
+                        <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold block mb-space-sm">Resultados Tangíveis &amp; Auditados</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-space-md">
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-primary font-bold">R$ 3,4M</span>
+                                <span class="font-title-md text-title-md text-on-surface">Caixa Preservado</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Liquidez recuperada no primeiro ano</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-on-surface font-bold">14 Lojas</span>
+                                <span class="font-title-md text-title-md text-on-surface">Padronização Plena</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Auditoria operacional unificada</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-secondary font-bold">-64%</span>
+                                <span class="font-title-md text-title-md text-on-surface">Ruptura &amp; Validade</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Mitigação de perdas de prateleira</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm pt-space-xs">
+                        <span class="flex items-center gap-space-xs">
+                            <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                            Integração sistêmica completa via API corporativa
+                        </span>
+                        <a class="font-label-md text-label-md text-primary font-semibold hover:underline inline-flex items-center gap-space-xs" href="/servicos">
+                            Ver Detalhes do Projeto <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </article>
+        <!-- Case 3: Hospital & Centro Médico Aliança -->
+        <article class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+                <div class="lg:col-span-4 p-space-lg bg-surface-container-low flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-space-xs mb-space-sm">
+                            <span class="px-space-sm py-space-xs rounded bg-tertiary/10 text-tertiary font-label-sm text-label-sm">Saúde &amp; Clínicas</span>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Ciclo: 7 meses</span>
+                        </div>
+                        <h3 class="font-headline-lg text-headline-lg text-on-surface font-bold leading-tight">Hospital Aliança</h3>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Complexo médico-hospitalar privado com 85 leitos, centro cirúrgico e pronto atendimento 24h.</p>
+                        <div class="mt-space-md rounded-xl overflow-hidden shadow-sm h-44">
+                            <img class="w-full h-full object-cover" alt="Recepção hospitalar avançada e serena, com equipe médica moderna e clareza arquitetônica." src="~/img/case-saude.jpg" />
+                        </div>
+                    </div>
+                    <div class="mt-space-lg bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+                        <span class="material-symbols-outlined text-primary text-[20px] mb-space-xs">insights</span>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">"A reorganização do faturamento hospitalar garantiu a sustentabilidade de longo prazo para expansão da nossa nova ala de exames de imagem."</p>
+                        <div class="mt-space-sm pt-space-xs flex items-center justify-between">
+                            <div>
+                                <h4 class="font-label-md text-label-md text-on-surface font-bold">Dr. Carlos Eduardo Meirelles</h4>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] block">Diretor Clínico</span>
+                            </div>
+                            <span class="material-symbols-outlined text-outline-variant text-[22px]">local_hospital</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-8 p-space-lg flex flex-col justify-between gap-gutter">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+                        <div class="bg-surface-container-low p-space-md rounded-xl">
+                            <div class="flex items-center gap-space-xs mb-space-xs text-error">
+                                <span class="material-symbols-outlined text-[20px]">warning</span>
+                                <span class="font-label-sm text-label-sm uppercase font-bold tracking-wider">Cenário Inicial (Desafio)</span>
+                            </div>
+                            <p class="font-body-md text-body-md text-on-surface-variant">
+                                Glosas contratuais elevadas com as operadoras de saúde, extravios de prontuários em procedimentos ambulatoriais e filas excessivas gerando atrito no pronto-socorro.
+                            </p>
+                        </div>
+                        <div class="bg-surface-container-low p-space-md rounded-xl">
+                            <div class="flex items-center gap-space-xs mb-space-xs text-primary">
+                                <span class="material-symbols-outlined text-[20px]">handyman</span>
+                                <span class="font-label-sm text-label-sm uppercase font-bold tracking-wider">Ação Estratégica Vértice</span>
+                            </div>
+                            <p class="font-body-md text-body-md text-on-surface-variant">
+                                Reformulação do protocolo de triagem baseado em Manchester, automação do pré-faturamento de guias médicas e capacitação intensiva da equipe de recepção e autorização.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-surface-container p-space-lg rounded-xl">
+                        <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold block mb-space-sm">Resultados Tangíveis &amp; Auditados</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-space-md">
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-primary font-bold">-78%</span>
+                                <span class="font-title-md text-title-md text-on-surface">Redução em Glosas</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Recuperação de faturamento retido</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-on-surface font-bold">96%</span>
+                                <span class="font-title-md text-title-md text-on-surface">Aprovação Pacientes</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">NPS saltou de 42 para 96 pontos</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-secondary font-bold">-45 Min</span>
+                                <span class="font-title-md text-title-md text-on-surface">Tempo de Espera</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Otimização da recepção hospitalar</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm pt-space-xs">
+                        <span class="flex items-center gap-space-xs">
+                            <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                            Protocolo certificado conforme normativas ANS
+                        </span>
+                        <a class="font-label-md text-label-md text-primary font-semibold hover:underline inline-flex items-center gap-space-xs" href="/servicos">
+                            Ver Detalhes do Projeto <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </article>
+        <!-- Case 4: LogiExpress Transportes -->
+        <article class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+                <div class="lg:col-span-4 p-space-lg bg-surface-container-low flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-space-xs mb-space-sm">
+                            <span class="px-space-sm py-space-xs rounded bg-primary/10 text-primary font-label-sm text-label-sm">Serviços &amp; Logística</span>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Ciclo: 6 meses</span>
+                        </div>
+                        <h3 class="font-headline-lg text-headline-lg text-on-surface font-bold leading-tight">LogiExpress Transportes</h3>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Operador rodoviário de cargas fracionadas atuante nas regiões Sul e Sudeste com mais de 220 veículos.</p>
+                        <div class="mt-space-md rounded-xl overflow-hidden shadow-sm h-44">
+                            <img class="w-full h-full object-cover" alt="Terminal de transporte moderno com caminhões de logística organizados e telas de despacho digital ao entardecer." src="~/img/case-logistica.jpg" />
+                        </div>
+                    </div>
+                    <div class="mt-space-lg bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+                        <span class="material-symbols-outlined text-primary text-[20px] mb-space-xs">format_quote</span>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant italic">"A análise de rotas e a renegociação da apólice de frotas trouxeram um fôlego financeiro que nos permitiu renovar 30 caminhões."</p>
+                        <div class="mt-space-sm pt-space-xs flex items-center justify-between">
+                            <div>
+                                <h4 class="font-label-md text-label-md text-on-surface font-bold">Marcos Vinícius Prado</h4>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] block">Diretor de Operações</span>
+                            </div>
+                            <span class="material-symbols-outlined text-outline-variant text-[22px]">local_shipping</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-8 p-space-lg flex flex-col justify-between gap-gutter">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+                        <div class="bg-surface-container-low p-space-md rounded-xl">
+                            <div class="flex items-center gap-space-xs mb-space-xs text-error">
+                                <span class="material-symbols-outlined text-[20px]">warning</span>
+                                <span class="font-label-sm text-label-sm uppercase font-bold tracking-wider">Cenário Inicial (Desafio)</span>
+                            </div>
+                            <p class="font-body-md text-body-md text-on-surface-variant">
+                                Alta ociosidade na volta de fretes (backhaul vazio), manutenções corretivas excessivas fora da sede e sinistralidade elevando apólices de seguro de frota.
+                            </p>
+                        </div>
+                        <div class="bg-surface-container-low p-space-md rounded-xl">
+                            <div class="flex items-center gap-space-xs mb-space-xs text-primary">
+                                <span class="material-symbols-outlined text-[20px]">handyman</span>
+                                <span class="font-label-sm text-label-sm uppercase font-bold tracking-wider">Ação Estratégica Vértice</span>
+                            </div>
+                            <p class="font-body-md text-body-md text-on-surface-variant">
+                                Otimização algorítmica de rotas, implantação de programa de manutenção preditiva com telemetria e concorrência estruturada de corretoras de seguros corporativos.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-surface-container p-space-lg rounded-xl">
+                        <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold block mb-space-sm">Resultados Tangíveis &amp; Auditados</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-space-md">
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-primary font-bold">R$ 1,8M</span>
+                                <span class="font-title-md text-title-md text-on-surface">Economia no Ano 1</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Combustível, seguro e manutenção</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-on-surface font-bold">+29%</span>
+                                <span class="font-title-md text-title-md text-on-surface">Ocupação de Frota</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Aproveitamento inteligente em retorno</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="font-display text-display text-secondary font-bold">-41%</span>
+                                <span class="font-title-md text-title-md text-on-surface">Paradas Não Programadas</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Aumento da confiabilidade mecânica</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm pt-space-xs">
+                        <span class="flex items-center gap-space-xs">
+                            <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                            Telemetria de dados integrada em tempo real
+                        </span>
+                        <a class="font-label-md text-label-md text-primary font-semibold hover:underline inline-flex items-center gap-space-xs" href="/servicos">
+                            Ver Detalhes do Projeto <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+<!-- Comparative Visual Section: Evolução das Margens -->
+<section class="w-full bg-surface-container-low py-space-xl my-space-xl">
+    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-space-lg gap-space-md">
+            <div>
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Painel Comparativo Simplificado</span>
+                <h2 class="font-headline-lg text-headline-lg text-on-surface">Evolução Média das Margens Antes vs Após Vértice</h2>
+            </div>
+            <div class="flex items-center gap-space-md text-body-sm text-on-surface-variant font-body-sm">
+                <div class="flex items-center gap-space-xs">
+                    <span class="w-3.5 h-3.5 rounded bg-surface-variant inline-block"></span>
+                    <span>Antes da Consultoria</span>
+                </div>
+                <div class="flex items-center gap-space-xs">
+                    <span class="w-3.5 h-3.5 rounded bg-primary inline-block"></span>
+                    <span class="font-semibold text-on-surface">Após Intervenção Vértice</span>
+                </div>
+            </div>
+        </div>
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-md flex flex-col gap-space-lg">
+            <div class="flex flex-col gap-space-xs">
+                <div class="flex justify-between items-center">
+                    <span class="font-title-md text-title-md text-on-surface">Indústria &amp; Transformação (Margem Operacional Líquida)</span>
+                    <div class="flex items-center gap-space-md">
+                        <span class="font-label-md text-label-md text-on-surface-variant">Inicial: 8,4%</span>
+                        <span class="font-title-md text-title-md text-primary font-bold">Atual: 18,2%</span>
+                    </div>
+                </div>
+                <div class="w-full h-8 bg-surface-container rounded-lg overflow-hidden flex relative">
+                    <div class="bg-surface-variant h-full flex items-center justify-end pr-space-xs text-on-surface-variant font-label-sm text-label-sm" style="width: 25%;">8,4%</div>
+                    <div class="bg-primary h-full flex items-center justify-end pr-space-xs text-on-primary font-label-sm text-label-sm font-semibold" style="width: 45%;">18,2% (+9,8 p.p.)</div>
+                </div>
+            </div>
+            <div class="flex flex-col gap-space-xs">
+                <div class="flex justify-between items-center">
+                    <span class="font-title-md text-title-md text-on-surface">Varejo Especializado &amp; Franquias (Margem de Contribuição)</span>
+                    <div class="flex items-center gap-space-md">
+                        <span class="font-label-md text-label-md text-on-surface-variant">Inicial: 14,1%</span>
+                        <span class="font-title-md text-title-md text-primary font-bold">Atual: 27,6%</span>
+                    </div>
+                </div>
+                <div class="w-full h-8 bg-surface-container rounded-lg overflow-hidden flex relative">
+                    <div class="bg-surface-variant h-full flex items-center justify-end pr-space-xs text-on-surface-variant font-label-sm text-label-sm" style="width: 35%;">14,1%</div>
+                    <div class="bg-primary h-full flex items-center justify-end pr-space-xs text-on-primary font-label-sm text-label-sm font-semibold" style="width: 50%;">27,6% (+13,5 p.p.)</div>
+                </div>
+            </div>
+            <div class="flex flex-col gap-space-xs">
+                <div class="flex justify-between items-center">
+                    <span class="font-title-md text-title-md text-on-surface">Serviços Médicos &amp; Diagnósticos (Ebitda Ajustado)</span>
+                    <div class="flex items-center gap-space-md">
+                        <span class="font-label-md text-label-md text-on-surface-variant">Inicial: 11,0%</span>
+                        <span class="font-title-md text-title-md text-primary font-bold">Atual: 23,8%</span>
+                    </div>
+                </div>
+                <div class="w-full h-8 bg-surface-container rounded-lg overflow-hidden flex relative">
+                    <div class="bg-surface-variant h-full flex items-center justify-end pr-space-xs text-on-surface-variant font-label-sm text-label-sm" style="width: 30%;">11,0%</div>
+                    <div class="bg-primary h-full flex items-center justify-end pr-space-xs text-on-primary font-label-sm text-label-sm font-semibold" style="width: 48%;">23,8% (+12,8 p.p.)</div>
+                </div>
+            </div>
+            <div class="flex flex-col gap-space-xs">
+                <div class="flex justify-between items-center">
+                    <span class="font-title-md text-title-md text-on-surface">Operações Logísticas &amp; Frotas (Margem Bruta por Rota)</span>
+                    <div class="flex items-center gap-space-md">
+                        <span class="font-label-md text-label-md text-on-surface-variant">Inicial: 9,5%</span>
+                        <span class="font-title-md text-title-md text-primary font-bold">Atual: 19,4%</span>
+                    </div>
+                </div>
+                <div class="w-full h-8 bg-surface-container rounded-lg overflow-hidden flex relative">
+                    <div class="bg-surface-variant h-full flex items-center justify-end pr-space-xs text-on-surface-variant font-label-sm text-label-sm" style="width: 27%;">9,5%</div>
+                    <div class="bg-primary h-full flex items-center justify-end pr-space-xs text-on-primary font-label-sm text-label-sm font-semibold" style="width: 43%;">19,4% (+9,9 p.p.)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Final Call To Action -->
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop pb-space-xl">
+    <div class="bg-surface-container-highest rounded-xl p-space-xl shadow-lg relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-gutter-lg relative z-10">
+            <div class="max-w-2xl flex flex-col gap-space-xs text-left">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Próximo Passo Estratégico</span>
+                <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold">
+                    Sua empresa também pode alcançar esses resultados.
+                </h2>
+                <p class="font-body-lg text-body-lg text-on-surface-variant mt-space-xs">
+                    Solicite uma análise prévia e descubra onde estão as principais oportunidades de ganho no fluxo financeiro e nos processos operacionais do seu negócio.
+                </p>
+                <div class="flex flex-wrap items-center gap-space-md mt-space-sm text-on-surface-variant font-body-sm text-body-sm">
+                    <span class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-primary text-[18px]">lock</span> Acordo de Confidencialidade (NDA) imediato
+                    </span>
+                    <span class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-primary text-[18px]">schedule</span> Retorno inicial em até 48 horas úteis
+                    </span>
+                </div>
+            </div>
+            <div class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md">
+                <a class="min-h-[48px] px-space-xl rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center shadow-md transition-colors" href="/contato">
+                    Solicitar Análise de Oportunidades
+                </a>
+                <a class="min-h-[48px] px-space-lg rounded-xl bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface flex items-center justify-center shadow-sm transition-colors" href="https://wa.me/5511988224000" target="_blank" rel="noopener">
+                    Falar pelo WhatsApp
                 </a>
             </div>
         </div>
     </div>
 </section>
-
-@section Scripts {
-    <script nonce="@Context.Items["CspNonce"]">
-        (function () {
-            var buttons = document.querySelectorAll('.mk-filter button');
-            var cards = document.querySelectorAll('#caseGrid [data-cat]');
-            var empty = document.getElementById('caseEmpty');
-            buttons.forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    buttons.forEach(function (b) {
-                        b.classList.remove('active');
-                        b.setAttribute('aria-pressed', 'false');
-                    });
-                    btn.classList.add('active');
-                    btn.setAttribute('aria-pressed', 'true');
-                    var filter = btn.getAttribute('data-filter');
-                    var visible = 0;
-                    cards.forEach(function (card) {
-                        var show = filter === 'all' || card.getAttribute('data-cat') === filter;
-                        card.style.display = show ? '' : 'none';
-                        if (show) visible++;
-                    });
-                    if (empty) empty.hidden = visible !== 0;
-                });
-            });
-        })();
-    </script>
-}

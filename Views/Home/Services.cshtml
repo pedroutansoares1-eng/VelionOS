@@ -1,265 +1,425 @@
 @{
+    // Port fiel 1:1 do mock Stich "Serviços & Soluções" — Tailwind compilado (src/tw.css).
     ViewData["Title"] = "Serviços & Soluções";
-    ViewData["Description"] = "Quatro frentes de consultoria: gestão financeira, processos e eficiência, planejamento estratégico e transformação digital. Método prático com impacto mensurável.";
     ViewData["ActiveNav"] = "services";
+    ViewData["Description"] = "Gestão financeira, eficiência operacional, governança e transformação digital: soluções práticas para cada fase do seu negócio.";
     Layout = "_MarketingLayout";
 }
-
-<section class="mk-page-hero">
-    <div class="mk-container">
-        <div class="mk-crumbs">
-            <a asp-controller="Home" asp-action="Index">Início</a>
-            <span class="sep">/</span>
-            <span class="now">Serviços &amp; Soluções</span>
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop pt-space-xl pb-space-lg">
+    <div class="flex flex-col max-w-4xl">
+        <div class="inline-flex items-center gap-space-xs text-primary font-label-md text-label-md uppercase tracking-wider mb-space-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+            Portfolio Corporativo • Vértice Negócios
         </div>
-        <span class="mk-eyebrow"><i class="fa-solid fa-layer-group"></i> Portfólio Corporativo</span>
-        <h1 class="mt-3">Soluções Práticas para Cada Fase do Seu Negócio</h1>
-        <p>
-            Linguagem simples, metas definidas e execução direta. Conheça as frentes onde geramos valor
-            real para a sua empresa, com metodologia transparente e impacto mensurável no caixa e na rotina.
+        <h1 class="font-display text-display text-on-surface tracking-tight mb-space-md">
+            Soluções Práticas para Cada Fase do Seu Negócio
+        </h1>
+        <p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl leading-relaxed">
+            Linguagem simples, metas definidas e execução direta. Conheça as frentes onde geramos valor real para a sua empresa, com metodologia transparente e impacto mensurável no caixa e na rotina.
         </p>
-
-        <div class="mk-stat-strip">
-            <div class="mk-stat-box"><strong>45 dias</strong><span>Primeiro ciclo de retorno financeiro</span></div>
-            <div class="mk-stat-box alt-b"><strong>-40%</strong><span>Falhas em processos operacionais</span></div>
-            <div class="mk-stat-box alt-t"><strong>320+</strong><span>Empresas e grupos transformados</span></div>
-            <div class="mk-stat-box"><strong>100%</strong><span>Execução com a liderança no terreno</span></div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter mt-space-xl p-space-md bg-surface-container-low rounded-xl shadow-sm">
+        <div class="flex flex-col p-space-sm">
+            <span class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight">45 dias</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Primeiro ciclo de retorno financeiro</span>
+        </div>
+        <div class="flex flex-col p-space-sm">
+            <span class="font-headline-lg text-headline-lg text-secondary font-bold tracking-tight">-40%</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Falhas em processos operacionais</span>
+        </div>
+        <div class="flex flex-col p-space-sm">
+            <span class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight">+180</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Empresas e grupos transformados</span>
+        </div>
+        <div class="flex flex-col p-space-sm">
+            <span class="font-headline-lg text-headline-lg text-tertiary font-bold tracking-tight">100%</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Execução com a liderança no terreno</span>
         </div>
     </div>
 </section>
 
-<section class="mk-section">
-    <div class="mk-container">
-        <div class="mk-section-head-row">
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-space-xl gap-space-md">
+        <div>
+            <span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-widest">Nossas Especialidades</span>
+            <h2 class="font-headline-lg text-headline-lg text-on-surface mt-space-xs">Soluções Estruturadas</h2>
+        </div>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+            Abordagens sem jargões corporativos vazios: atuamos com precisão analítica e ferramentas simples de assimilar.
+        </p>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+        <div class="bg-surface-container-lowest rounded-xl shadow-md p-space-lg flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1">
             <div>
-                <span class="mk-kicker">Nossas Especialidades</span>
-                <h2>Soluções Estruturadas</h2>
-            </div>
-            <p class="lead">
-                Abordagens sem jargões corporativos vazios: atuamos com precisão analítica e ferramentas
-                simples de assimilar.
-            </p>
-        </div>
-
-        <div class="mk-specialty-grid">
-            <article class="mk-specialty">
-                <div class="mk-spec-top">
-                    <span class="mk-service-icon"><i class="fa-solid fa-money-bill-trend-up"></i></span>
-                    <span class="mk-tag-pill">Impacto rápido no caixa</span>
-                </div>
-                <h3>Gestão Financeira &amp; Rentabilidade</h3>
-                <p>Retome o domínio completo do fluxo de capital, elimine sangrias financeiras ocultas e estruture margens operacionais verdadeiras.</p>
-                <div class="mk-mini">
-                    <div class="lbl">Para quem é indicado</div>
-                    <div class="val">Empresas que faturam bem mas não veem a cor do lucro ou enfrentam descontrole recorrente de fluxo de caixa e capital de giro.</div>
-                </div>
-                <div>
-                    <div class="lbl" style="font-size:.58rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mk-muted)">Entregáveis principais</div>
-                    <ul class="mk-service-card" style="border:0;padding:0;box-shadow:none;background:transparent;margin-top:.4rem">
-                        <li><i class="fa-solid fa-circle-check"></i> Diagnóstico financeiro completo e conciliação estrutural</li>
-                        <li><i class="fa-solid fa-circle-check"></i> DRE gerencial simplificado para leitura executiva ágil</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Nova política de formação de preços e rentabilidade por produto/serviço</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Plano de corte inteligente de custos e desperdícios operacionais</li>
-                    </ul>
-                </div>
-                <div class="mk-spec-foot">
-                    <div>
-                        <span class="lbl">Prazo médio de impacto</span>
-                        <p class="val-strong">Primeiros resultados visíveis em 45 dias</p>
+                <div class="flex items-center justify-between mb-space-md">
+                    <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[28px]">payments</span>
                     </div>
-                    <a class="btn-mk-acc btn-mk-sm" asp-controller="Home" asp-action="Contact">Consultar Especialista</a>
+                    <span class="font-label-sm text-label-sm bg-primary/10 text-primary px-space-sm py-space-xs rounded-full font-semibold">
+                        Impacto Rápido no Caixa
+                    </span>
                 </div>
-            </article>
-
-            <article class="mk-specialty acc-b">
-                <div class="mk-spec-top">
-                    <span class="mk-service-icon"><i class="fa-solid fa-sitemap"></i></span>
-                    <span class="mk-tag-pill">Descentralização &amp; Produtividade</span>
-                </div>
-                <h3>Otimização de Processos &amp; Eficiência</h3>
-                <p>Crie rotinas funcionais que independam de heróis. Padronize as entregas com manuais visuais simples e clareza de papéis.</p>
-                <div class="mk-mini">
-                    <div class="lbl">Para quem é indicado</div>
-                    <div class="val">Equipes sobrecarregadas, retrabalho contínuo, erros frequentes na operação diária e dependência excessiva dos sócios e donos.</div>
-                </div>
-                <div>
-                    <div class="lbl" style="font-size:.58rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mk-muted)">Entregáveis principais</div>
-                    <ul class="mk-service-card" style="border:0;padding:0;box-shadow:none;background:transparent;margin-top:.4rem">
-                        <li><i class="fa-solid fa-circle-check"></i> Mapeamento visual das rotinas e gargalos do dia a dia</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Elaboração de Procedimentos Operacionais Padrão (POPs) visuais</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Implementação de rotinas de alinhamento e delegação transparente</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Matriz de responsabilidades com redução do tempo de onboarding</li>
-                    </ul>
-                </div>
-                <div class="mk-spec-foot">
-                    <div>
-                        <span class="lbl">Prazo médio de impacto</span>
-                        <p class="val-strong">Redução de 40% em falhas operacionais em 60 dias</p>
-                    </div>
-                    <a class="btn-mk-acc btn-mk-sm" asp-controller="Home" asp-action="Contact">Consultar Especialista</a>
-                </div>
-            </article>
-
-            <article class="mk-specialty acc-t">
-                <div class="mk-spec-top">
-                    <span class="mk-service-icon"><i class="fa-solid fa-building-columns"></i></span>
-                    <span class="mk-tag-pill">Continuidade &amp; visão de futuro</span>
-                </div>
-                <h3>Planejamento Estratégico &amp; Governança</h3>
-                <p>Prepare a empresa para crescer de maneira ordenada, com métricas acessíveis, governança transparente e alinhamento societário.</p>
-                <div class="mk-mini">
-                    <div class="lbl">Para quem é indicado</div>
-                    <div class="val">Empresas familiares ou negócios em franca expansão que precisam de metas coordenadas, sucessão estruturada e decisões sem ruídos.</div>
-                </div>
-                <div>
-                    <div class="lbl" style="font-size:.58rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mk-muted)">Entregáveis principais</div>
-                    <ul class="mk-service-card" style="border:0;padding:0;box-shadow:none;background:transparent;margin-top:.4rem">
-                        <li><i class="fa-solid fa-circle-check"></i> Matriz estratégica trimestral com metas OKRs simples</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Estruturação do Comitê Consultivo Mensal com pautas prioritárias</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Alinhamento de papéis societários, sucessão e diretrizes de conselho</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Dashboard de indicadores-chave de desempenho (KPIs)</li>
-                    </ul>
-                </div>
-                <div class="mk-spec-foot">
-                    <div>
-                        <span class="lbl">Prazo médio de impacto</span>
-                        <p class="val-strong">Diretrizes consolidadas para os próximos 3 a 5 anos</p>
-                    </div>
-                    <a class="btn-mk-acc btn-mk-sm" asp-controller="Home" asp-action="Contact">Consultar Especialista</a>
-                </div>
-            </article>
-
-            <article class="mk-specialty">
-                <div class="mk-spec-top">
-                    <span class="mk-service-icon"><i class="fa-solid fa-robot"></i></span>
-                    <span class="mk-tag-pill">Eficiência &amp; conectividade</span>
-                </div>
-                <h3>Transformação Digital &amp; Automação</h3>
-                <p>Substitua a burocracia analógica por processos automatizados e integrados, sem exigir tecnologias complexas da sua equipe.</p>
-                <div class="mk-mini">
-                    <div class="lbl">Para quem é indicado</div>
-                    <div class="val">Negócios que ainda dependem de controles em papel, planilhas isoladas ou sistemas legados lentos que não conversam entre si.</div>
-                </div>
-                <div>
-                    <div class="lbl" style="font-size:.58rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mk-muted)">Entregáveis principais</div>
-                    <ul class="mk-service-card" style="border:0;padding:0;box-shadow:none;background:transparent;margin-top:.4rem">
-                        <li><i class="fa-solid fa-circle-check"></i> Seleção e apoio na implantação do software/ERP sob medida</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Integração de ferramentas de vendas, faturamento e atendimento</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Capacitação prática e humanizada de operadores e gerentes</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Relatórios automatizados e visão gerencial em tempo real</li>
-                    </ul>
-                </div>
-                <div class="mk-spec-foot">
-                    <div>
-                        <span class="lbl">Prazo médio de impacto</span>
-                        <p class="val-strong">Produtividade ampliada e automações ativas em 90 dias</p>
-                    </div>
-                    <a class="btn-mk-acc btn-mk-sm" asp-controller="Home" asp-action="Contact">Consultar Especialista</a>
-                </div>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="mk-section mk-section-alt">
-    <div class="mk-container">
-        <div class="mk-section-head center">
-            <span class="mk-kicker">Compromisso Prático</span>
-            <h2>Consultoria que não fica presa em relatórios de gaveta</h2>
-            <p class="lead">
-                Nossa equipe senta ao lado dos seus líderes de setor, analisa os dados reais do seu negócio
-                e acompanha a implementação de cada recomendação até que o processo esteja rodando sem fricção.
-            </p>
-            <div class="mk-badges justify-content-center">
-                <span><i class="fa-solid fa-circle-check"></i> Sem surpresas no orçamento</span>
-                <span><i class="fa-solid fa-circle-check"></i> Presença na sua operação</span>
-                <span><i class="fa-solid fa-circle-check"></i> Transferência de know-how</span>
-            </div>
-        </div>
-
-        <div class="mk-steps badged">
-            <div class="mk-step">
-                <div class="n">1</div>
-                <h4>Diagnóstico Inicial</h4>
-                <p>Entendemos a fundo a realidade e a rotina da sua empresa, identificando pontos críticos sem julgamentos ou burocracia.</p>
-            </div>
-            <div class="mk-step">
-                <div class="n">2</div>
-                <h4>Plano Personalizado</h4>
-                <p>Desenhamos planos de ação executáveis e proporcionais ao orçamento e à capacidade de investimento do seu negócio.</p>
-            </div>
-            <div class="mk-step">
-                <div class="n">3</div>
-                <h4>Implementação Guiada</h4>
-                <p>Trabalhamos junto com sua liderança e equipe no chão da empresa, garantindo que as mudanças aconteçam de verdade.</p>
-            </div>
-            <div class="mk-step">
-                <div class="n">4</div>
-                <h4>Acompanhamento Contínuo</h4>
-                <p>Monitoramos métricas e indicadores de forma recorrente, garantindo a autonomia da equipe e a sustentabilidade no longo prazo.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="mk-section">
-    <div class="mk-container">
-        <div class="mk-faq-cols">
-            <div class="mk-faq-aside">
-                <span class="mk-kicker">Tire suas dúvidas</span>
-                <h2>Perguntas Frequentes</h2>
-                <p class="lead">Transparência desde o início: entenda o formato da nossa atuação e saiba exatamente o que esperar.</p>
-                <div class="mk-mini" style="margin-top:1.4rem">
-                    <div class="lbl">Fale com um consultor sênior</div>
-                    <p style="font-size:.84rem;color:var(--mk-muted);margin:.3rem 0 .6rem;line-height:1.5">
-                        Ainda possui alguma questão específica sobre o seu segmento de mercado?
-                    </p>
-                    <a class="mk-link-arrow" asp-controller="Home" asp-action="Contact" style="margin-top:0">Entrar em contato <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
-            </div>
-
-            <div class="mk-faq">
-            <details>
-                <summary>Qual é o tempo médio de duração dos contratos de consultoria?</summary>
-                <p>Nossos ciclos de trabalho costumam variar entre 3 a 6 meses para implementações específicas (como gestão financeira ou reestruturação de processos), e até 12 meses para governança contínua e acompanhamento societário. Não aplicamos fidelidades abusivas: nosso compromisso é renovado pelas entregas visíveis.</p>
-            </details>
-            <details>
-                <summary>Quanto tempo da minha equipe interna será exigido durante o projeto?</summary>
-                <p>Estruturamos as etapas para não travar a rotina produtiva da sua equipe. Geralmente, dedicamos de 2 a 4 horas semanais com as lideranças-chave para alinhamentos práticos e validações. Nós executamos as análises pesadas e os manuais operacionais.</p>
-            </details>
-            <details>
-                <summary>Qual o porte das empresas atendidas pela Vértice Negócios?</summary>
-                <p>Atendemos principalmente empresas de médio e grande porte, com faturamento anual a partir de R$ 5 milhões até grupos consolidados que buscam profissionalização, estruturação para expansão ou transição geracional sustentável.</p>
-            </details>
-            <details>
-                <summary>A consultoria atua apenas remotamente ou também presencialmente?</summary>
-                <p>Nosso modelo é híbrido e adaptável. Realizamos workshops, reuniões de diagnóstico e validações operacionais de forma presencial na sua sede ou filiais, combinadas com sprints de acompanhamento analítico por canal digital dedicado.</p>
-            </details>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="mk-cta-wrap">
-    <div class="mk-container">
-        <div class="mk-cta sm-split">
-            <div>
-                <span class="mk-eyebrow" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff">
-                    <i class="fa-regular fa-calendar-days"></i> Diagnóstico sem compromisso
-                </span>
-                <h2 class="mt-3">Não sabe qual solução é a mais indicada para o momento da sua empresa?</h2>
-                <p>
-                    Agende uma conversa diagnóstica de 30 minutos sem custo com um especialista executivo da
-                    Vértice e esclareça os próximos passos ideais para o seu modelo de operação.
+                <h3 class="font-headline-md text-headline-md text-on-surface mb-space-xs">
+                    Gestão Financeira &amp; Rentabilidade
+                </h3>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">
+                    Retome o domínio completo do fluxo de capital, elimine sangrias financeiras ocultas e estruture margens operacionais verdadeiras.
                 </p>
-            </div>
-            <div class="mk-cta-actions">
-                <a class="btn-mk-light" asp-controller="Home" asp-action="Contact">Agendar Conversa Gratuita <i class="fa-solid fa-arrow-right"></i></a>
-                <div class="mk-cta-phone">
-                    <i class="fa-solid fa-phone-volume me-1"></i> Ligação gratuita
-                    <strong><a href="tel:08007204000">0800 720 4000</a></strong>
+                <div class="p-space-md bg-surface-container-low rounded-xl mb-space-md">
+                    <span class="font-label-md text-label-md text-on-surface font-semibold block mb-space-xs">Para quem é indicado:</span>
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Empresas que faturam bem mas não veem a cor do lucro ou enfrentam descontrole recorrente de fluxo de caixa e capital de giro.
+                    </p>
+                </div>
+                <div class="mb-space-md">
+                    <span class="font-label-md text-label-md text-on-surface font-semibold block mb-space-sm">Entregáveis principais:</span>
+                    <ul class="flex flex-col gap-space-xs">
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Diagnóstico financeiro completo e conciliação estrutural</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>DRE gerencial simplificado para leitura executiva ágil</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Nova política de formação de preços e rentabilidade por produto/serviço</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Plano de corte inteligente de custos e desperdícios operacionais</span>
+                        </li>
+                    </ul>
                 </div>
             </div>
+            <div class="pt-space-md mt-space-md bg-surface-container/50 -mx-space-lg -mb-space-lg px-space-lg pb-space-lg rounded-b-xl flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+                <div>
+                    <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Prazo Médio de Impacto</span>
+                    <p class="font-body-md text-body-md text-primary font-bold">Primeiros resultados visíveis em 45 dias</p>
+                </div>
+                <a class="inline-flex items-center justify-center min-h-[44px] px-space-md rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm" href="/contato">
+                    Consultar Especialista
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-xl shadow-md p-space-lg flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1">
+            <div>
+                <div class="flex items-center justify-between mb-space-md">
+                    <div class="w-12 h-12 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[28px]">account_tree</span>
+                    </div>
+                    <span class="font-label-sm text-label-sm bg-secondary/10 text-secondary px-space-sm py-space-xs rounded-full font-semibold">
+                        Descentralização &amp; Produtividade
+                    </span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-surface mb-space-xs">
+                    Otimização de Processos &amp; Eficiência
+                </h3>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">
+                    Crie rotinas funcionais que independam de heróis. Padronize as entregas com manuais visuais simples e clareza de papéis.
+                </p>
+                <div class="p-space-md bg-surface-container-low rounded-xl mb-space-md">
+                    <span class="font-label-md text-label-md text-on-surface font-semibold block mb-space-xs">Para quem é indicado:</span>
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Equipes sobrecarregadas, retrabalho contínuo, erros frequentes na operação diária e dependência excessiva dos sócios e donos.
+                    </p>
+                </div>
+                <div class="mb-space-md">
+                    <span class="font-label-md text-label-md text-on-surface font-semibold block mb-space-sm">Entregáveis principais:</span>
+                    <ul class="flex flex-col gap-space-xs">
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-secondary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Mapeamento visual das rotinas e gargalos do dia a dia</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-secondary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Elaboração de Procedimentos Operacionais Padrão (POPs) visuais</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-secondary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Implementação de rotinas de alinhamento e delegação transparente</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-secondary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Matriz de responsabilidades com redução do tempo de onboarding</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-space-md mt-space-md bg-surface-container/50 -mx-space-lg -mb-space-lg px-space-lg pb-space-lg rounded-b-xl flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+                <div>
+                    <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Prazo Médio de Impacto</span>
+                    <p class="font-body-md text-body-md text-secondary font-bold">Redução de 40% em falhas operacionais em 60 dias</p>
+                </div>
+                <a class="inline-flex items-center justify-center min-h-[44px] px-space-md rounded-xl bg-secondary text-on-secondary font-label-md text-label-md hover:bg-on-secondary-container transition-colors shadow-sm" href="/contato">
+                    Consultar Especialista
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-xl shadow-md p-space-lg flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1">
+            <div>
+                <div class="flex items-center justify-between mb-space-md">
+                    <div class="w-12 h-12 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[28px]">corporate_fare</span>
+                    </div>
+                    <span class="font-label-sm text-label-sm bg-tertiary/10 text-tertiary px-space-sm py-space-xs rounded-full font-semibold">
+                        Continuidade &amp; Visão de Futuro
+                    </span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-surface mb-space-xs">
+                    Planejamento Estratégico &amp; Governança
+                </h3>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">
+                    Prepare a empresa para crescer de maneira ordenada, com métricas acessíveis, governança transparente e alinhamento societário.
+                </p>
+                <div class="p-space-md bg-surface-container-low rounded-xl mb-space-md">
+                    <span class="font-label-md text-label-md text-on-surface font-semibold block mb-space-xs">Para quem é indicado:</span>
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Empresas familiares ou negócios em franca expansão que precisam de metas coordenadas, sucessão estruturada e decisões sem ruídos.
+                    </p>
+                </div>
+                <div class="mb-space-md">
+                    <span class="font-label-md text-label-md text-on-surface font-semibold block mb-space-sm">Entregáveis principais:</span>
+                    <ul class="flex flex-col gap-space-xs">
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-tertiary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Matriz estratégica trimestral com metas OKRs simples</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-tertiary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Estruturação do Comitê Consultivo Mensal com pautas prioritárias</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-tertiary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Alinhamento de papéis societários, sucessão e diretrizes de conselho</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-tertiary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Dashboard de indicadores-chave de desempenho (KPIs)</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-space-md mt-space-md bg-surface-container/50 -mx-space-lg -mb-space-lg px-space-lg pb-space-lg rounded-b-xl flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+                <div>
+                    <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Prazo Médio de Impacto</span>
+                    <p class="font-body-md text-body-md text-tertiary font-bold">Diretrizes consolidadas para os próximos 3 a 5 anos</p>
+                </div>
+                <a class="inline-flex items-center justify-center min-h-[44px] px-space-md rounded-xl bg-tertiary text-on-tertiary font-label-md text-label-md hover:bg-on-tertiary-fixed-variant transition-colors shadow-sm" href="/contato">
+                    Consultar Especialista
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-xl shadow-md p-space-lg flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1">
+            <div>
+                <div class="flex items-center justify-between mb-space-md">
+                    <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[28px]">smart_toy</span>
+                    </div>
+                    <span class="font-label-sm text-label-sm bg-primary/10 text-primary px-space-sm py-space-xs rounded-full font-semibold">
+                        Eficiência &amp; Conectividade
+                    </span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-surface mb-space-xs">
+                    Transformação Digital &amp; Automação
+                </h3>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">
+                    Substitua a burocracia analógica por processos automatizados e integrados, sem exigir tecnologias complexas da sua equipe.
+                </p>
+                <div class="p-space-md bg-surface-container-low rounded-xl mb-space-md">
+                    <span class="font-label-md text-label-md text-on-surface font-semibold block mb-space-xs">Para quem é indicado:</span>
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Negócios que ainda dependem de controles em papel, planilhas isoladas ou sistemas legados lentos que não conversam entre si.
+                    </p>
+                </div>
+                <div class="mb-space-md">
+                    <span class="font-label-md text-label-md text-on-surface font-semibold block mb-space-sm">Entregáveis principais:</span>
+                    <ul class="flex flex-col gap-space-xs">
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Seleção e apoio na implantação do software/ERP sob medida</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Integração de ferramentas de vendas, faturamento e atendimento</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Capacitação prática e humanizada de operadores e gerentes</span>
+                        </li>
+                        <li class="flex items-start gap-space-sm text-body-md font-body-md text-on-surface-variant">
+                            <span class="material-symbols-outlined icon-fill text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                            <span>Relatórios automatizados e visão gerencial em tempo real</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-space-md mt-space-md bg-surface-container/50 -mx-space-lg -mb-space-lg px-space-lg pb-space-lg rounded-b-xl flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+                <div>
+                    <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Prazo Médio de Impacto</span>
+                    <p class="font-body-md text-body-md text-primary font-bold">Produtividade ampliada e automações ativas em 90 dias</p>
+                </div>
+                <a class="inline-flex items-center justify-center min-h-[44px] px-space-md rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm" href="/contato">
+                    Consultar Especialista
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="w-full bg-surface-container-low py-space-xl my-space-md">
+    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+        <div class="lg:col-span-5 flex flex-col gap-space-md">
+            <span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-widest">Compromisso Prático</span>
+            <h2 class="font-headline-lg text-headline-lg text-on-surface">Consultoria que não fica presa em relatórios de gaveta</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Nossa equipe senta ao lado dos seus líderes de setor, analisa os dados reais do seu negócio e acompanha a implementação de cada recomendação até que o processo esteja rodando sem fricção.
+            </p>
+            <div class="flex items-center gap-space-md pt-space-xs">
+                <div class="flex items-center gap-space-xs text-on-surface font-title-md text-title-md">
+                    <span class="material-symbols-outlined icon-fill text-primary">verified</span>
+                    <span>Sem surpresas no orçamento</span>
+                </div>
+            </div>
+        </div>
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            <div class="h-64 rounded-xl overflow-hidden shadow-sm">
+                <img class="w-full h-full object-cover" alt="Executivos brasileiros em escritório moderno, bem iluminado, revisando gráficos de desempenho financeiro impressos e discutindo estratégia com foco e luz natural" src="~/img/services-editorial-1.jpg" />
+            </div>
+            <div class="h-64 rounded-xl overflow-hidden shadow-sm">
+                <img class="w-full h-full object-cover" alt="Tablets corporativos e roadmaps estratégicos organizados sobre mesa de reunião, com profissionais analisando fluxos operacionais em sala contemporânea" src="~/img/services-editorial-2.jpg" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl">
+    <div class="text-center max-w-2xl mx-auto mb-space-xl">
+        <span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-widest">Passo a Passo</span>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface mt-space-xs">Nosso Método em 4 Passos Descomplicados</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+            Uma jornada planejada do primeiro contato à consolidação dos novos resultados operacionais.
+        </p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter relative">
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col relative">
+            <div class="w-10 h-10 rounded-full bg-primary text-on-primary font-headline-sm text-headline-sm flex items-center justify-center font-bold mb-space-md shadow-sm">
+                1
+            </div>
+            <h3 class="font-title-md text-title-md text-on-surface mb-space-xs">Diagnóstico Inicial</h3>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Entendemos a fundo a realidade e a rotina da sua empresa, identificando pontos críticos sem julgamentos ou burocracia.
+            </p>
+        </div>
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col relative">
+            <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary font-headline-sm text-headline-sm flex items-center justify-center font-bold mb-space-md shadow-sm">
+                2
+            </div>
+            <h3 class="font-title-md text-title-md text-on-surface mb-space-xs">Plano Personalizado</h3>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Desenhamos planos de ação executáveis e proporcionais ao orçamento e à capacidade de investimento do seu negócio.
+            </p>
+        </div>
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col relative">
+            <div class="w-10 h-10 rounded-full bg-primary text-on-primary font-headline-sm text-headline-sm flex items-center justify-center font-bold mb-space-md shadow-sm">
+                3
+            </div>
+            <h3 class="font-title-md text-title-md text-on-surface mb-space-xs">Implementação Guiada</h3>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Trabalhamos junto com sua liderança e equipe no chão da empresa, garantindo que as mudanças aconteçam de verdade.
+            </p>
+        </div>
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col relative">
+            <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary font-headline-sm text-headline-sm flex items-center justify-center font-bold mb-space-md shadow-sm">
+                4
+            </div>
+            <h3 class="font-title-md text-title-md text-on-surface mb-space-xs">Acompanhamento Contínuo</h3>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Monitoramos métricas e indicadores de forma recorrente, garantindo a autonomia da equipe e a sustentabilidade no longo prazo.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl">
+    <div class="flex flex-col md:flex-row gap-gutter-lg">
+        <div class="md:w-1/3 flex flex-col">
+            <span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-widest">Tire Suas Dúvidas</span>
+            <h2 class="font-headline-lg text-headline-lg text-on-surface mt-space-xs mb-space-sm">Perguntas Frequentes</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant mb-space-md">
+                Transparência desde o início: entenda o formato da nossa atuação e saiba exatamente o que esperar.
+            </p>
+            <div class="p-space-md bg-surface-container-low rounded-xl">
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Ainda possui alguma questão específica sobre o seu segmento de mercado? Fale diretamente com um consultor sênior.
+                </p>
+                <a class="inline-flex items-center gap-space-xs text-primary font-label-md text-label-md font-semibold mt-space-sm hover:underline" href="/contato">
+                    Entrar em contato <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+            </div>
+        </div>
+        <div class="md:w-2/3 flex flex-col gap-space-md">
+            <details class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden p-space-md">
+                <summary class="flex items-center justify-between cursor-pointer list-none select-none font-title-md text-title-md text-on-surface font-semibold">
+                    Qual é o tempo médio de duração dos contratos de consultoria?
+                    <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200">expand_more</span>
+                </summary>
+                <p class="font-body-md text-body-md text-on-surface-variant pt-space-md">
+                    Nossos ciclos de trabalho costumam variar entre 3 a 6 meses para implementações específicas (como gestão financeira ou reestruturação de processos), e até 12 meses para governança contínua e acompanhamento societário. Não aplicamos fidelidades abusivas: nosso compromisso é renovado pelas entregas visíveis.
+                </p>
+            </details>
+            <details class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden p-space-md">
+                <summary class="flex items-center justify-between cursor-pointer list-none select-none font-title-md text-title-md text-on-surface font-semibold">
+                    Quanto tempo da minha equipe interna será exigido durante o projeto?
+                    <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200">expand_more</span>
+                </summary>
+                <p class="font-body-md text-body-md text-on-surface-variant pt-space-md">
+                    Estruturamos as etapas para não travar a rotina produtiva da sua equipe. Geralmente, dedicamos de 2 a 4 horas semanais com as lideranças-chave para alinhamentos práticos e validações. Nós executamos as análises pesadas e os manuais operacionais.
+                </p>
+            </details>
+            <details class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden p-space-md">
+                <summary class="flex items-center justify-between cursor-pointer list-none select-none font-title-md text-title-md text-on-surface font-semibold">
+                    Qual o porte das empresas atendidas pela Vértice Negócios?
+                    <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200">expand_more</span>
+                </summary>
+                <p class="font-body-md text-body-md text-on-surface-variant pt-space-md">
+                    Atendemos principalmente empresas de médio e grande porte, com faturamento anual a partir de R$ 5 milhões até grupos consolidados que buscam profissionalização, estruturação para expansão ou transição geracional sustentável.
+                </p>
+            </details>
+            <details class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden p-space-md">
+                <summary class="flex items-center justify-between cursor-pointer list-none select-none font-title-md text-title-md text-on-surface font-semibold">
+                    A consultoria atua apenas remotamente ou também presencialmente?
+                    <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200">expand_more</span>
+                </summary>
+                <p class="font-body-md text-body-md text-on-surface-variant pt-space-md">
+                    Nosso modelo é híbrido e adaptável. Realizamos workshops, reuniões de diagnóstico e validações operacionais de forma presencial na sua sede ou filiais, combinadas com sprints de acompanhamento analítico por canal digital dedicado.
+                </p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl">
+    <div class="bg-primary text-on-primary rounded-xl p-space-xl md:p-space-xl flex flex-col md:flex-row items-center justify-between gap-gutter shadow-md">
+        <div class="flex flex-col max-w-2xl">
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary-fixed font-bold mb-space-xs">
+                Diagnóstico sem Compromisso
+            </span>
+            <h2 class="font-headline-lg text-headline-lg font-bold text-on-primary tracking-tight mb-space-sm">
+                Não sabe qual solução é a mais indicada para o momento da sua empresa?
+            </h2>
+            <p class="font-body-lg text-body-lg text-on-primary/90">
+                Agende uma conversa diagnóstica de 30 minutos sem custo com um especialista executivo da Vértice e esclareça os próximos passos ideais para o seu modelo de operação.
+            </p>
+        </div>
+        <div class="shrink-0 flex flex-col sm:flex-row gap-space-sm w-full sm:w-auto">
+            <a class="inline-flex items-center justify-center min-h-[48px] px-space-lg rounded-xl bg-surface-container-lowest text-primary font-label-lg text-label-lg font-bold hover:bg-surface-container-low transition-colors shadow-sm" href="/contato">
+                Agendar Conversa Gratuita
+            </a>
         </div>
     </div>
 </section>
