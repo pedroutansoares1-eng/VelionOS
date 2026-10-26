@@ -96,11 +96,24 @@
     const sidebarToggle = document.getElementById('sidebarToggle');
     const sidebar = document.getElementById('sidebar');
     if (sidebarToggle && sidebar) {
+      // Trap de foco + scroll lock: o Tab circula dentro do menu aberto e o
+      // overflow anterior do body é restaurado ao fechar (não assumido '').
+      let prevOverflow = '';
+      const focusable = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      const trapFocus = e => {
+        if (e.key !== 'Tab') return;
+        const itens = [...sidebar.querySelectorAll(focusable)];
+        if (!itens.length) return;
+        const primeiro = itens[0], ultimo = itens[itens.length - 1];
+        if (e.shiftKey && (document.activeElement === primeiro || !sidebar.contains(document.activeElement))) { ultimo.focus(); e.preventDefault(); }
+        else if (!e.shiftKey && document.activeElement === ultimo) { primeiro.focus(); e.preventDefault(); }
+      };
       const setOpen = open => {
         sidebar.classList.toggle('show', open);
         sidebarToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         sidebarToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
-        document.body.style.overflow = open ? 'hidden' : '';
+        if (open) { prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; document.addEventListener('keydown', trapFocus); }
+        else { document.body.style.overflow = prevOverflow; document.removeEventListener('keydown', trapFocus); }
         // O painel vem depois do toggle no DOM, mas o foco no 1º link pula
         // direto para o menu em vez de percorrer o topbar inteiro (WCAG 2.4.3).
         if (open) sidebar.querySelector('a, button')?.focus();

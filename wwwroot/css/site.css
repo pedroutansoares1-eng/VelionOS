@@ -26,9 +26,10 @@ html { font-size: 14px; position: relative; min-height: 100%; }
   --ss-surface-muted:#f1f3f5;
   --ss-border:#e2e5e9;
   --ss-success:#12976b;
-  --ss-warning:#b7791f;
+  --ss-warning:#9a6400;         /* âmbar escuro — 5.0:1 sobre branco e 4.5:1 sobre bg-warning-subtle (#fff3cd) */
   --ss-danger:#ba1a1a;
   --ss-info:#465e79;
+  --ss-primary-on-dark:#4db8ac; /* primário como TEXTO no tema escuro — 7.3:1 sobre #141a28 (o #238276 dava 3.75:1) */
 
   --ss-font-head:'Hanken Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --ss-font-body:'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -79,8 +80,9 @@ html { font-size: 14px; position: relative; min-height: 100%; }
   --bs-emphasis-color:var(--ss-ink);
   --bs-secondary-color:var(--ss-ink-muted);
   --bs-tertiary-color:var(--ss-ink-muted);
-  /* warning mapeado ao token do tema: #b7791f dá 4.6:1 sobre branco (bgs padrão eram amarelo puro, ilegível) */
-  --bs-warning:var(--ss-warning); --bs-warning-rgb:183,121,31;
+  /* warning: nenhum tom único atinge 4.5:1 em branco E no escuro (luminância impossível),
+     então o escuro usa o dourado claro do Bootstrap — verificado: 6.8:1 sobre #332701 e 7.3:1 sobre o card. */
+  --bs-warning:var(--ss-warning); --bs-warning-rgb:154,100,0;
 }
 
 /* ---------- Tokens (tema escuro) ---------- */
@@ -91,7 +93,13 @@ html { font-size: 14px; position: relative; min-height: 100%; }
   --ss-surface-subtle:#141a28;
   --ss-surface-muted:#232c40;
   --ss-border:#2c3548;
-  --ss-primary-on:#6fd8c8;
+  /* Textos "primário" no escuro viram o token on-dark; fundos de botão seguem --ss-primary (#238276) */
+  --ss-primary-on:var(--ss-primary-on-dark);
+  --bs-primary:var(--ss-primary-on-dark); --bs-primary-rgb:77,184,172;
+  --bs-primary-text-emphasis:var(--ss-primary-on-dark);
+  --bs-primary-bg-subtle:#123c34;
+  --ss-warning:#e9a23b;  /* dourado — 6.8:1 sobre bg-warning-subtle escuro (#332701), 7.3:1 sobre o card */
+  --bs-warning:var(--ss-warning); --bs-warning-rgb:233,162,59;
   --ss-primary-tint:#123c34;
 
   --bg-body:#141a28;
