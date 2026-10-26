@@ -163,6 +163,15 @@ if (!string.IsNullOrWhiteSpace(dataProtectionCertPath))
     var certificate = X509CertificateLoader.LoadPkcs12FromFile(dataProtectionCertPath, certPassword);
     dataProtection.ProtectKeysWithCertificate(certificate);
 }
+// Fail-fast Produção: chaves no banco sem cifra permitem que um vazamento do
+// banco forje cookies de sessão. Mesma semântica do fail-fast do DATABASE_URL.
+else if (builder.Environment.IsProduction())
+{
+    throw new InvalidOperationException(
+        "GESTPRO_DATAPROTECTION_CERT_PATH não configurado em produção. A Data Protection "
+        + "exige um certificado .pfx para cifrar as chaves de sessão em repouso no banco; "
+        + "sem ele, um vazamento do banco permite forjar cookies de sessão.");
+}
 
 builder.Services.AddHttpClient<IReceitaService, ReceitaService>();
 // API HTTP do Brevo: 10 s é folga suficiente para o envio. O timeout padrão de

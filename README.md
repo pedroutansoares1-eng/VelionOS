@@ -128,7 +128,7 @@ Variáveis lidas pelo app (todas por ambiente — nada de segredo em arquivo):
 | `App__PublicUrl` | produção | Host público dos links de e-mail. Sem ele, os links **não são gerados** (falha fechada contra host header injection). |
 | `GESTPRO_SEED_DEMO` | não | `true` inclui clientes/pedidos fictícios fora de Development. |
 | `GESTPRO_SESSION_HOURS` | não | Expiração da sessão em horas (padrão 8; aceita 1–720). |
-| `GESTPRO_DATAPROTECTION_CERT_PATH` e `GESTPRO_DATAPROTECTION_CERT_PASSWORD` | recomendada | Certificado `.pfx` que criptografa as chaves de sessão em repouso no banco. |
+| `GESTPRO_DATAPROTECTION_CERT_PATH` e `GESTPRO_DATAPROTECTION_CERT_PASSWORD` | produção | Certificado `.pfx` que criptografa as chaves de sessão em repouso no banco. **Obrigatória em produção** — o boot falha sem ela (mesma semântica do `DATABASE_URL`). |
 | `Smtp__Host`, `Smtp__Port`, `Smtp__User`, `Smtp__Password`, `Smtp__From` | não | Envio por SMTP (STARTTLS). Sem transporte configurado o cadastro conclui e avisa que o e-mail não saiu. |
 | `Email__Provider` | não | `smtp` ou `brevo`. Sem valor, usa Brevo quando `Brevo__ApiKey` existe; senão SMTP. |
 | `Brevo__ApiKey`, `Brevo__From`, `Brevo__FromName` | não | Envio pela API HTTP do Brevo (HTTPS 443) — funciona onde SMTP de saída é bloqueado. `Brevo__From` cai em `Smtp__From` quando ausente. |

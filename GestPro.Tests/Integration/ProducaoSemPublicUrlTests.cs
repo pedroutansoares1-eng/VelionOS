@@ -1,4 +1,6 @@
 using System.Net;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace GestPro.Tests.Integration;
@@ -18,6 +20,23 @@ public class ProducaoSemPublicUrlTests
         protected override string EnvironmentName => "Production";
     }
 
+    /// <summary>
+    /// Com o fail-fast de DataProtection em produção, este cenário precisa de um
+    /// cert válido (o assunto do teste é App:PublicUrl, não o certificado).
+    /// </summary>
+    internal static (string Path, string Password) CertificadoDeTeste(string baseName)
+    {
+        var senha = "gestpro-test";
+        var caminho = Path.Combine(Path.GetTempPath(), $"{baseName}-{Guid.NewGuid():N}.pfx");
+        using var rsa = RSA.Create(2048);
+        var requisicao = new CertificateRequest(
+            "CN=gestpro-test", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        using var cert = requisicao.CreateSelfSigned(
+            DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(1));
+        File.WriteAllBytes(caminho, cert.Export(X509ContentType.Pfx, senha));
+        return (caminho, senha);
+    }
+
     [Fact]
     public async Task ProducaoSemPublicUrl_AppSobeEForgetPasswordFalhaFechado()
     {
@@ -27,6 +46,9 @@ public class ProducaoSemPublicUrlTests
         // provedor de hospedagem.
         var producaoDb = Path.Combine(Path.GetTempPath(), $"gestpro-prod-{Guid.NewGuid():N}.db");
         Environment.SetEnvironmentVariable("ConnectionStrings__Default", $"Data Source={producaoDb}");
+        var (certPath, certPassword) = CertificadoDeTeste("gestpro-prod-cert");
+        Environment.SetEnvironmentVariable("GESTPRO_DATAPROTECTION_CERT_PATH", certPath);
+        Environment.SetEnvironmentVariable("GESTPRO_DATAPROTECTION_CERT_PASSWORD", certPassword);
         try
         {
             using var factory = new ProducaoSemPublicUrlFactory();
@@ -58,7 +80,13 @@ public class ProducaoSemPublicUrlTests
         finally
         {
             Environment.SetEnvironmentVariable("ConnectionStrings__Default", null);
-            try { if (File.Exists(producaoDb)) File.Delete(producaoDb); }
+            Environment.SetEnvironmentVariable("GESTPRO_DATAPROTECTION_CERT_PATH", null);
+            Environment.SetEnvironmentVariable("GESTPRO_DATAPROTECTION_CERT_PASSWORD", null);
+            try
+            {
+                if (File.Exists(producaoDb)) File.Delete(producaoDb);
+                if (File.Exists(certPath)) File.Delete(certPath);
+            }
             catch { /* melhor esforço: arquivo temporário órfão não invalida o teste */ }
         }
     }
