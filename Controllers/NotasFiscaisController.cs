@@ -59,7 +59,7 @@ namespace GestPro.Controllers
             return View(nf);
         }
 
-        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,Vendedor")]
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = $"{Roles.Admin},{Roles.Vendedor}")]
         public async Task<IActionResult> Emitir(int pedidoId)
         {
             try
@@ -93,14 +93,14 @@ namespace GestPro.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roles.Admin)]
         public async Task<IActionResult> Cancelar(int id, string justificativa)
         {
             var nf = await _context.NotasFiscais.FindAsync(id);
             if (nf == null) return NotFound();
-            if (nf.Status == "Cancelada") { TempData["ErrorMessage"] = "A nota já está cancelada."; return RedirectToAction(nameof(Details), new { id }); }
+            if (nf.Status == Statuses.Cancelada) { TempData["ErrorMessage"] = "A nota já está cancelada."; return RedirectToAction(nameof(Details), new { id }); }
             if (string.IsNullOrWhiteSpace(justificativa) || justificativa.Length < 10) { TempData["ErrorMessage"] = "Informe uma justificativa com pelo menos 10 caracteres."; return RedirectToAction(nameof(Details), new { id }); }
-            nf.Status = "Cancelada"; nf.DataCancelamento = DateTime.UtcNow; nf.CanceladoPorId = _userContext.UserId; nf.JustificativaCancelamento = justificativa;
+            nf.Status = Statuses.Cancelada; nf.DataCancelamento = DateTime.UtcNow; nf.CanceladoPorId = _userContext.UserId; nf.JustificativaCancelamento = justificativa;
             _logger.LogInformation("Nota fiscal {NFId} cancelada por {UserId}. Justificativa: {Justificativa}", id, _userContext.UserId, justificativa);
             await _context.SaveChangesAsync(); return RedirectToAction(nameof(Details), new { id });
         }

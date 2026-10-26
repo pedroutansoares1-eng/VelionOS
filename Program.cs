@@ -80,7 +80,7 @@ builder.Services.AddHostedService<ContactLeadRetentionService>();
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("PortalCliente", policy => policy
         .RequireAuthenticatedUser()
-        .RequireRole("Admin", "Cliente"));
+        .RequireRole(nameof(Roles.Admin), "Cliente"));
 
 // O rate limiter precisa ser particionado por cliente: sem partição, TODAS as
 // requisições compartilham um único contador global e 10 logins por minuto

@@ -8,7 +8,7 @@ using GestPro.ViewModels;
 
 namespace GestPro.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     public class UsersController : Controller
     {
         private readonly AppDbContext _context;
@@ -248,7 +248,7 @@ namespace GestPro.Controllers
         }
 
         private static bool IsValidRole(string? role) =>
-            role == "Admin" || role == "Vendedor";
+            role == Roles.Admin || role == Roles.Vendedor;
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -263,8 +263,8 @@ namespace GestPro.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            if (user.Role == "Admin"
-                && await _context.Users.CountAsync(u => u.Id != id && u.Role == "Admin") == 0)
+            if (user.Role == Roles.Admin
+                && await _context.Users.CountAsync(u => u.Id != id && u.Role == Roles.Admin) == 0)
             {
                 TempData["ErrorMessage"] = "Não é possível excluir o último administrador do sistema.";
                 return RedirectToAction(nameof(Index));

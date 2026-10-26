@@ -23,7 +23,7 @@ namespace GestPro.Controllers
         // elas, Type/Category aceitariam qualquer texto e quebrariam os totais
         // do dashboard (que agrupam por esses valores).
         private static readonly HashSet<string> AllowedTransactionTypes =
-            new(StringComparer.Ordinal) { "Entrada", "Saída" };
+            new(StringComparer.Ordinal) { Statuses.Entrada, Statuses.Saída };
 
         private static readonly HashSet<string> AllowedTransactionCategories =
             new(StringComparer.Ordinal) { "Vendas", "Suprimentos", "Aluguel", "Salários", "Serviços", "Outros" };
@@ -87,8 +87,8 @@ namespace GestPro.Controllers
 
             // Totais calculados sobre TODA a consulta filtrada (SumAsync no
             // banco), antes da paginação — senão mostrariam só a página atual.
-            var totalEntradas = await query.Where(t => t.Type == "Entrada").SumAsync(t => t.Amount);
-            var totalSaidas = await query.Where(t => t.Type == "Saída").SumAsync(t => t.Amount);
+            var totalEntradas = await query.Where(t => t.Type == Statuses.Entrada).SumAsync(t => t.Amount);
+            var totalSaidas = await query.Where(t => t.Type == Statuses.Saída).SumAsync(t => t.Amount);
             var saldo = totalEntradas - totalSaidas;
 
             if (pagina < 1) pagina = 1;
@@ -194,7 +194,7 @@ namespace GestPro.Controllers
             var transaction = new FinancialTransaction
             {
                 Description = $"Pagamento recebido - {order.OrderNumber} ({metodoCanônico})",
-                Type = "Entrada",
+                Type = Statuses.Entrada,
                 Category = "Vendas",
                 Amount = amount,
                 Date = DateTime.UtcNow,
