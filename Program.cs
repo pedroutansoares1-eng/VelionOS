@@ -180,8 +180,18 @@ builder.Services.AddScoped<IUserContext, HttpUserContext>();
 // forjar cookies de sessão. Configuração via env vars:
 //   GESTPRO_DATAPROTECTION_CERT_PATH=/caminho/cert.pfx
 //   GESTPRO_DATAPROTECTION_CERT_PASSWORD=...
+//   GESTPRO_DATAPROTECTION_CERT_BASE64=... (o pfx em base64 — hosts sem disco
+//       persistente, como Render Free, regeneram o FS a cada deploy; aí é
+//       entregue via env e materializado em arquivo temporário no boot)
 var dataProtectionCertPath = builder.Configuration["DataProtection:CertPath"]
     ?? Environment.GetEnvironmentVariable("GESTPRO_DATAPROTECTION_CERT_PATH");
+var dataProtectionCertBase64 = Environment.GetEnvironmentVariable("GESTPRO_DATAPROTECTION_CERT_BASE64");
+if (!string.IsNullOrWhiteSpace(dataProtectionCertBase64) && string.IsNullOrWhiteSpace(dataProtectionCertPath))
+{
+    // Arquivo temporário de ciclo do boot: só precisa existir até o LoadPkcs12.
+    dataProtectionCertPath = Path.Combine(Path.GetTempPath(), $"gestpro-dp-{Guid.NewGuid():N}.pfx");
+    File.WriteAllBytes(dataProtectionCertPath, Convert.FromBase64String(dataProtectionCertBase64));
+}
 if (!string.IsNullOrWhiteSpace(dataProtectionCertPath))
 {
     var certPassword = builder.Configuration["DataProtection:CertPassword"]
@@ -196,7 +206,7 @@ if (!string.IsNullOrWhiteSpace(dataProtectionCertPath))
 else if (builder.Environment.IsProduction())
 {
     throw new InvalidOperationException(
-        "GESTPRO_DATAPROTECTION_CERT_PATH não configurado em produção. A Data Protection "
+        "GESTPRO_DATAPROTECTION_CERT_BASE64 (ou CERT_PATH) não configurado em produção. A Data Protection "
         + "exige um certificado .pfx para cifrar as chaves de sessão em repouso no banco; "
         + "sem ele, um vazamento do banco permite forjar cookies de sessão.");
 }
