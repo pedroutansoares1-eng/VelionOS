@@ -380,6 +380,48 @@ public class Fase19ProducaoTests
         Assert.Contains("Não foi possível concluir a ação", await TextoAsync(resposta));
     }
 
+    // ---------- colisão de numeração de pedido ----------
+
+    [Fact]
+    public async Task Create_NumeroColideEmTodasAsTentativas_DevolveErroNaTelaSem500()
+    {
+        var numero = NovoNumero();
+        var clienteId = await PrimeiroClienteAsync();
+
+        // Ocupa o número solicitado e os sufixos "-2".." -5" que o retry usaria:
+        // assim as 5 tentativas do loop colidem no índice único, é o único jeito
+        // limpo de exercitar o esgotamento por HTTP.
+        await WithDbAsync<int>(async db =>
+        {
+            var adminId = await db.Users
+                .Where(u => u.Username == GestProWebAppFactory.AdminUser)
+                .Select(u => u.Id).FirstAsync();
+            for (var i = 0; i <= 4; i++)
+            {
+                db.Orders.Add(new Order
+                {
+                    OrderNumber = i == 0 ? numero : $"{numero}-{i + 1}",
+                    CustomerId = clienteId,
+                    UserId = adminId,
+                    Status = OrderStatus.Pendente,
+                    OrderDate = DateTime.UtcNow,
+                    TotalAmount = 10m,
+                    AmountPaid = 0
+                });
+            }
+            await db.SaveChangesAsync();
+            return 0;
+        });
+
+        var client = await AdminAsync();
+        var resposta = await PostFormAsync(client, "/Orders/Create",
+            CamposPedido(numero, clienteId, OrderStatus.Pendente, ("Item", 1, 10m)));
+
+        // Antes da correção a última colisão escapava como exceção (500).
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.Contains("número de pedido único", await TextoAsync(resposta));
+    }
+
     // ---------- e-mail indisponível ----------
 
     [Fact]

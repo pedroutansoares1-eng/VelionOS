@@ -196,8 +196,18 @@ namespace GestPro.Controllers
                         TempData["SuccessMessage"] = $"Pedido {order.OrderNumber} criado com sucesso!";
                         return RedirectToAction(nameof(Details), new { id = order.Id });
                     }
-                    catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex) && attempt < maxAttempts)
+                    catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex))
                     {
+                        // Na última tentativa o filtro anterior (attempt <
+                        // maxAttempts) deixava a exceção escapar como 500. Agora a
+                        // colisão é consumida incondicionalmente: se esgotou, o
+                        // pedido volta para a tela com erro amigável (mesma
+                        // semântica do fluxo Customers/Create), nunca um 500.
+                        if (attempt >= maxAttempts)
+                        {
+                            ModelState.AddModelError(string.Empty, "Não foi possível gerar um número de pedido único. Tente novamente.");
+                            break;
+                        }
                         // Outro request gravou o mesmo número entre a checagem e o
                         // INSERT. Descartamos o grafo e tentamos o próximo sufixo.
                         _context.ChangeTracker.Clear();
