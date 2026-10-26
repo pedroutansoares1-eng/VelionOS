@@ -257,10 +257,12 @@ namespace GestPro.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
-            var customer = await _context.Customers.Include(c => c.Orders).FirstOrDefaultAsync(c => c.Id == id);
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Id == id);
             if (customer == null) return NotFound();
 
-            if (customer.Orders.Any())
+            // Subconsulta no banco (AnyAsync): Include + Any materializava todos
+            // os pedidos do cliente só para decidir uma existência.
+            if (await _context.Orders.AnyAsync(o => o.CustomerId == id))
             {
                 TempData["ErrorMessage"] = "Não é possível excluir cliente com histórico de pedidos.";
                 return RedirectToAction(nameof(Index));

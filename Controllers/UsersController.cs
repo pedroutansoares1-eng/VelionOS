@@ -254,7 +254,7 @@ namespace GestPro.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
-            var user = await _context.Users.Include(u => u.Orders).FirstOrDefaultAsync(u => u.Id == id);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
             if (user == null) return NotFound();
 
             if (user.Id == _userContext.UserId)
@@ -270,7 +270,9 @@ namespace GestPro.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            if (user.Orders.Any())
+            // Subconsulta no banco (AnyAsync): Include + Any materializava todos
+            // os pedidos do usuário só para decidir uma existência.
+            if (await _context.Orders.AnyAsync(o => o.UserId == id))
             {
                 TempData["ErrorMessage"] = "Não é possível excluir usuário que possui pedidos vinculados.";
                 return RedirectToAction(nameof(Index));
