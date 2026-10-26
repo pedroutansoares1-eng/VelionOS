@@ -418,6 +418,12 @@
     </div>
 </div>
 
+@* Dados dos gráficos em <script type="application/json">: o JS inline lê via
+   textContent em vez de interpolar o JSON dentro de uma string do código —
+   continua seguro pois o encoder escapa < (CSP permite: não é script executável). *@
+<script type="application/json" id="fin-data">@Html.Raw(ViewBag.MonthlyFinancialJson)</script>
+<script type="application/json" id="orders-data">@Html.Raw(ViewBag.StatusSeriesJson)</script>
+
 @section Scripts {
     <script nonce="@Context.Items["CspNonce"]">        document.addEventListener("DOMContentLoaded", function () {
             // Count-Up Animation for KPIs
@@ -446,7 +452,7 @@
             });
 
             // 1. Chart: Receita x Despesa (Line with Smooth Gradient)
-            const monthlyFinancialData = JSON.parse('@Html.Raw(ViewBag.MonthlyFinancialJson)');
+            const monthlyFinancialData = JSON.parse(document.getElementById('fin-data').textContent);
             const ctxLine = document.getElementById('receitaDespesaChart').getContext('2d');
 
             const gradientGreen = ctxLine.createLinearGradient(0, 0, 0, 280);
@@ -502,7 +508,7 @@
             // 2. Chart: Status Donut Chart
             // Rótulos e valores vêm do catálogo (via controller): a lista fixa daqui
             // não tinha "Concluído" e o gráfico omitia esses pedidos.
-            const statusSeries = JSON.parse('@Html.Raw(ViewBag.StatusSeriesJson)');
+            const statusSeries = JSON.parse(document.getElementById('orders-data').textContent);
             const statusColors = {
                 'Pendente': '#64748b',
                 'Em produção': '#f59e0b',

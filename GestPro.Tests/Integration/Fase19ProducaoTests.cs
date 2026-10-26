@@ -263,7 +263,10 @@ public class Fase19ProducaoTests
         var client = await AdminAsync();
 
         var html = await client.GetStringAsync("/Dashboard");
-        var match = Regex.Match(html, @"const statusSeries = JSON\.parse\('(?<json>[^']*)'\)");
+        // A série agora é publicada em <script type="application/json"> (antes,
+        // interpolada numa string JS) — o comportamento é o mesmo, só o
+        // transporte no HTML mudou.
+        var match = Regex.Match(html, @"id=""orders-data"">\s*(?<json>\[.*?\])\s*</script>", RegexOptions.Singleline);
         Assert.True(match.Success, "Série do gráfico de status não encontrada no painel.");
 
         using var serie = JsonDocument.Parse(match.Groups["json"].Value);

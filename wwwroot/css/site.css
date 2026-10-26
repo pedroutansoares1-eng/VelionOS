@@ -270,10 +270,20 @@ h1, h2, h3, h4, h5, h6,
 .gap-0\.5 { gap:.125rem!important; }
 .validation-feedback { min-height:1.25rem; }
 
+/* Colunas dos itens do pedido (Orders/Create, Orders/Edit): percentuais em vez
+   de px fixos — px forçava inputs largos que estouravam a célula em <576px. */
+.th-item-qty { width:12%; }
+.th-item-money { width:16%; }
+.th-item-act { width:7%; }
+@media (max-width:575.98px) { .th-item-qty, .th-item-money, .th-item-act { width:auto; } }
+
 /* ---------- Responsivo ---------- */
 @media (max-width:991.98px) {
-  .sidebar { transform:translateX(-100%); }
-  .sidebar.show { transform:translateX(0); }
+  /* Espelha o _PortalLayout: backdrop via box-shadow 100vmax + visibility fora do
+     tab order. O atraso de visibility é .3s: com atraso na abertura, o focus()
+     síncrono do 1º link caía em elemento invisível e era ignorado. */
+  .sidebar { transform:translateX(-100%); box-shadow:0 0 0 100vmax rgba(15,41,66,.30); visibility:hidden; transition:transform .25s ease, visibility 0s linear .25s; }
+  .sidebar.show { transform:translateX(0); visibility:visible; transition:transform .25s ease, visibility 0s; }
   .main-wrapper { margin-left:0; }
 }
 @keyframes fadeInSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }

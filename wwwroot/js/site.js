@@ -89,5 +89,37 @@
     document.querySelectorAll('form[data-confirm]').forEach(form => form.addEventListener('submit', event => {
       if (!window.confirm(form.dataset.confirm)) event.preventDefault();
     }));
+
+    // Sidebar mobile do app: espelha o comportamento do _PortalLayout —
+    // backdrop (via box-shadow 100vmax no CSS), trava de scroll, foco no 1º
+    // link ao abrir, Escape/clique-fora fecha, aria-expanded no toggle.
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    if (sidebarToggle && sidebar) {
+      const setOpen = open => {
+        sidebar.classList.toggle('show', open);
+        sidebarToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        sidebarToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+        document.body.style.overflow = open ? 'hidden' : '';
+        // O painel vem depois do toggle no DOM, mas o foco no 1º link pula
+        // direto para o menu em vez de percorrer o topbar inteiro (WCAG 2.4.3).
+        if (open) sidebar.querySelector('a, button')?.focus();
+      };
+      sidebarToggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('show')));
+      // composedPath() em vez de contains(): se algum handler reescrever o HTML
+      // do botão, contains() devolve false e o painel fecha no próprio clique
+      // de abertura.
+      document.addEventListener('click', e => {
+        if (window.innerWidth > 991.98) return;
+        var caminho = e.composedPath();
+        if (sidebar.classList.contains('show') && !caminho.includes(sidebar) && !caminho.includes(sidebarToggle)) setOpen(false);
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && sidebar.classList.contains('show')) { setOpen(false); sidebarToggle.focus(); }
+      });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 991.98 && sidebar.classList.contains('show')) setOpen(false);
+      });
+    }
   });
 })();

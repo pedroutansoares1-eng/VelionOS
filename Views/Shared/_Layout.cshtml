@@ -245,15 +245,8 @@
                 applyTheme(newTheme);
             });
 
-            // Sidebar toggle for mobile
-            const sidebarToggle = document.getElementById("sidebarToggle");
-            const sidebar = document.getElementById("sidebar");
-
-            if (sidebarToggle && sidebar) {
-                sidebarToggle.addEventListener("click", function () {
-                    sidebar.classList.toggle("show");
-                });
-            }
+            // Sidebar mobile: o comportamento (backdrop, scroll lock, foco,
+            // Escape, clique-fora, aria-expanded) vive no site.js.
 
             // Global search trigger on ENTER
             const searchInput = document.getElementById("globalSearchInput");
