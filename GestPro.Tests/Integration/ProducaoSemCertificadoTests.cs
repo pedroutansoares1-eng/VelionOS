@@ -34,7 +34,7 @@ public class ProducaoSemCertificadoTests
             }));
 
             Assert.IsType<InvalidOperationException>(ex);
-            Assert.Contains("GESTPRO_DATAPROTECTION_CERT_PATH", ex!.Message);
+            Assert.Contains("GESTPRO_DATAPROTECTION_CERT_BASE64", ex!.Message);
         }
         finally
         {
