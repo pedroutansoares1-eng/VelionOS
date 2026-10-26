@@ -262,6 +262,17 @@ public sealed class StrongPasswordAttribute : ValidationAttribute
     public override bool IsValid(object? value) => ValidationRules.IsStrongPassword(value as string);
 }
 
+/// <summary>
+/// Senha opcional (edição de usuário): em branco mantém a senha atual, então as
+/// regras de composição só valem quando algo foi digitado.
+/// </summary>
+public sealed class OptionalStrongPasswordAttribute : ValidationAttribute
+{
+    public OptionalStrongPasswordAttribute() => ErrorMessage = ValidationRules.MensagemSenhaForte;
+    public override bool IsValid(object? value) =>
+        value is not string s || s.Length == 0 || ValidationRules.IsStrongPassword(s);
+}
+
 public sealed class CpfCnpjAttribute : ValidationAttribute
 {
     public CpfCnpjAttribute() => ErrorMessage = "CPF inválido — verifique os números digitados";

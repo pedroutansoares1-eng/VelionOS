@@ -119,70 +119,62 @@ namespace GestPro.Controllers
             var user = await _context.Users.FindAsync(id);
             if (user == null) return NotFound();
 
-            return View(user);
+            return View(new UserEditViewModel
+            {
+                Username = user.Username,
+                FullName = user.FullName,
+                Email = user.Email,
+                Role = user.Role
+            });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        // [FromRoute]: o formulário manda um "Id" oculto; sem o atributo ele
-        // sobrescreveria o id da rota e um corpo adulterado trocaria o usuário
-        // sendo editado.
-        public async Task<IActionResult> Edit([FromRoute] int id, string fullName, string email, string role, string? newPassword)
+        // [FromRoute]: o Id não entra pelo formulário — mesmos motivos do Edit de
+        // Customers (o corpo não pode sombrear o id da rota e trocar o alvo).
+        // O binding de UserEditViewModel herda [FromRoute] apenas para o id.
+        public async Task<IActionResult> Edit([FromRoute] int id, UserEditViewModel model)
         {
             var user = await _context.Users.FindAsync(id);
             if (user == null) return NotFound();
 
-            if (string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(email))
-            {
-                ModelState.AddModelError(string.Empty, "Nome e e-mail são obrigatórios.");
-                return View(user);
-            }
+            // A view usa o Username para exibir o login imutável; repõe em todas
+            // as voltas de erro para a tela não renderizar "( )".
+            model.Username = user.Username;
 
-            // A regra de nome de pessoa também vale aqui. Antes, "12345" era aceito e
-            // gravado por cima do nome real do usuário — sem erro e sem aviso.
-            if (!Validation.ValidationRules.IsPersonName(fullName))
-            {
-                ModelState.AddModelError(nameof(user.FullName), Validation.ValidationRules.MensagemNomeDePessoa);
-                return View(user);
-            }
+            if (!ModelState.IsValid)
+                return View(model);
 
-            if (!IsValidRole(role))
+            if (!IsValidRole(model.Role))
             {
                 ModelState.AddModelError(string.Empty, "Papel inválido. Use Admin ou Vendedor.");
-                return View(user);
+                return View(model);
             }
 
-            var normalizedEmail = email.Trim();
+            var normalizedEmail = model.Email.Trim();
             var emailKey = Normalization.Key(normalizedEmail);
             if (await _context.Users.AnyAsync(u => u.Id != id && u.EmailNormalized == emailKey))
             {
-                ModelState.AddModelError(string.Empty, "Este e-mail já está em uso.");
-                return View(user);
+                ModelState.AddModelError(nameof(model.Email), "Este e-mail já está em uso.");
+                return View(model);
             }
 
             // Não permitir rebaixar o último Admin: sem outro Admin, ninguém
             // conseguiria reverter o papel depois (lockout administrativo).
-            if (user.Role == "Admin" && role != "Admin"
+            if (user.Role == "Admin" && model.Role != "Admin"
                 && await _context.Users.CountAsync(u => u.Id != id && u.Role == "Admin") == 0)
             {
                 ModelState.AddModelError(string.Empty, "Não é possível rebaixar o último administrador do sistema.");
-                return View(user);
+                return View(model);
             }
 
-            user.FullName = fullName.Trim();
+            user.FullName = model.FullName.Trim();
             user.Email = normalizedEmail;
-            user.Role = role;
+            user.Role = model.Role;
 
-            if (!string.IsNullOrWhiteSpace(newPassword))
+            if (!string.IsNullOrWhiteSpace(model.NewPassword))
             {
-                // A política de senha vale também aqui: antes o admin podia
-                // definir uma senha sem os requisitos mínimos.
-                if (!Validation.ValidationRules.IsStrongPassword(newPassword))
-                {
-                    ModelState.AddModelError(string.Empty, Validation.ValidationRules.MensagemSenhaForte);
-                    return View(user);
-                }
-                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.NewPassword);
 
                 // Derruba as sessões abertas do usuário editado (o cache de 30s
                 // do stamp também precisa ver o valor novo).
@@ -196,12 +188,12 @@ namespace GestPro.Controllers
             }
             catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex))
             {
-                ModelState.AddModelError(string.Empty, "Este e-mail já está em uso.");
-                return View(user);
+                ModelState.AddModelError(nameof(model.Email), "Este e-mail já está em uso.");
+                return View(model);
             }
 
             _logger.LogInformation("Usuário {UserId} editado pelo admin {AdminId} (senha alterada: {PasswordChanged})",
-                id, _userContext.UserId, !string.IsNullOrWhiteSpace(newPassword));
+                id, _userContext.UserId, !string.IsNullOrWhiteSpace(model.NewPassword));
 
             TempData["SuccessMessage"] = "Usuário atualizado com sucesso!";
             return RedirectToAction(nameof(Index));

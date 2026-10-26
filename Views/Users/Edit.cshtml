@@ -1,4 +1,4 @@
-@model GestPro.Models.User
+@model GestPro.ViewModels.UserEditViewModel
 @{
     ViewData["Title"] = "Editar Usuário";
 }
@@ -16,7 +16,6 @@
 
             <form asp-action="Edit" method="post">
                 @Html.AntiForgeryToken()
-                <input type="hidden" asp-for="Id" />
 
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Usuário (Login)</label>
@@ -32,6 +31,7 @@
                 <div class="mb-3">
                     <label asp-for="Email" class="form-label fw-semibold">E-mail *</label>
                     <input asp-for="Email" type="email" class="form-control" required />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
                 </div>
 
                 <div class="mb-3">
@@ -44,7 +44,8 @@
 
                 <div class="mb-4">
                     <label class="form-label fw-semibold">Nova Senha (deixe em branco se não desejar alterar)</label>
-                    <input type="password" name="newPassword" class="form-control" placeholder="Mínimo de 6 caracteres" />
+                    <input asp-for="NewPassword" type="password" class="form-control" placeholder="Mínimo de 6 caracteres" />
+                    <span asp-validation-for="NewPassword" class="text-danger small"></span>
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">

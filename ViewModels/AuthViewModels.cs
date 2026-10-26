@@ -49,6 +49,33 @@ namespace GestPro.ViewModels
         public string ConfirmPassword { get; set; } = string.Empty;
     }
 
+    public class UserEditViewModel
+    {
+        // Id não vem do formulário: entra pela rota ([FromRoute] no controller),
+        // como o Edit de Customers, para evitar o sombreamento de Id no corpo.
+        [Required(ErrorMessage = "Informe o nome completo")]
+        [StringLength(ValidationRules.ComprimentoMaximoDoNome, ErrorMessage = ValidationRules.MensagemTamanhoDoNome)]
+        [PersonName]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Informe o e-mail")]
+        [EmailAddress(ErrorMessage = "E-mail inválido")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Selecione o nível de acesso")]
+        public string Role { get; set; } = "Vendedor";
+
+        // Opcional por definição: em branco (ou ausente) mantém a senha atual e
+        // não rotaciona o SecurityStamp — mesmo comportamento de antes.
+        [OptionalStrongPassword]
+        [StringLength(ValidationRules.ComprimentoMaximoDeSenha, ErrorMessage = ValidationRules.MensagemTamanhoDeSenha)]
+        [DataType(DataType.Password)]
+        public string? NewPassword { get; set; }
+
+        // Somente exibição (login imutável); nunca gravado a partir do form.
+        public string Username { get; set; } = string.Empty;
+    }
+
     public class ForgotPasswordViewModel
     {
         [Required(ErrorMessage = "Informe o e-mail cadastrado")]
