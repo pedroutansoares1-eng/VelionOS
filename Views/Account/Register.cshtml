@@ -2,84 +2,255 @@
 @using GestPro.Services
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
+    // Port fiel 1:1 do mock criar_conta_executiva (Sovereign Slate, Tailwind compilado).
+    // Conteúdo dos painéis = recursos reais do Vélion OS; modelo: FullName, Email, Password, ConfirmPassword.
     Layout = null;
+    var modoDeCadastro = PoliticaDeCadastro.Ler(Configuration);
 }
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Criar conta - Vélion OS</title>
-    <!-- Fontes auto-hospedadas (ver ~/css/fonts.css): mesma tipografia do site,
-       sem request de terceiro e sem CLS de swap. -->
+    <title>Criar conta — Vélion OS | Gestão Comercial</title>
+    <link rel="preload" href="~/fonts/hkg-700-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link href="~/css/fonts.css" rel="stylesheet" asp-append-version="true" />
-    <link href="~/lib/fontawesome/css/all.min.css" rel="stylesheet" />
-    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="~/css/site.css" asp-append-version="true" rel="stylesheet" />
+    <link href="~/css/tw.css" rel="stylesheet" asp-append-version="true" />
 </head>
-<body class="login-page">
-    <div class="container p-3">
-        <div class="login-card mx-auto p-4 p-md-5">
-            <div class="mb-4">
-                <div class="auth-brand mb-2"><img class="auth-brand-mark" src="~/logo-vertice.svg" alt="" width="42" height="42" /><div><div class="fw-bold" style="font-family:var(--ss-font-head);font-size:1.15rem;color:var(--ss-ink)">Vélion OS</div><div class="extra-small text-muted">Gestão Comercial</div></div></div>
-                <span class="auth-badge"><i class="fa-solid fa-shield-halved"></i> Dados tratados sob a LGPD</span>
+<body class="bg-background font-body-md text-on-surface min-h-screen flex flex-col antialiased">
+<header class="w-full border-b border-surface-container-high bg-surface-container-lowest">
+    <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin h-16 flex items-center justify-between gap-gutter">
+        <a class="inline-flex items-center gap-2.5" href="/">
+            <img alt="Logotipo Vélion OS" class="w-8 h-8 object-contain" src="~/logo-vertice.svg" />
+            <span class="font-title-md text-title-md text-primary tracking-tight">Vélion OS</span>
+        </a>
+        <div class="flex items-center gap-space-md">
+            <span class="font-label-sm text-label-sm text-on-surface-variant hidden sm:inline">Gestão Comercial · Clientes, Financeiro & Notas</span>
+            <a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-1.5 px-2.5 rounded" href="/">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                <span class="hidden sm:inline">Voltar ao site</span>
+            </a>
+        </div>
+    </div>
+</header>
+<main class="w-full flex-1 flex flex-col justify-center py-space-xl px-margin-mobile md:px-margin lg:px-margin-desktop">
+    <div class="w-full max-w-7xl mx-auto space-y-space-lg">
+        <div class="flex flex-wrap items-center justify-between gap-space-sm">
+            <div class="inline-flex items-center gap-2 bg-surface-container-lowest px-3.5 py-1.5 rounded-full shadow-sm text-on-surface-variant">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+                </span>
+                <span class="font-label-sm text-label-sm font-semibold tracking-wider text-on-surface uppercase">Criação de Conta Segura</span>
+                <span class="text-outline-variant">•</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">LGPD · Sessão cifrada · Anti-força-bruta</span>
             </div>
-
-            <form asp-action="Register" method="post">
-                @Html.AntiForgeryToken()
-                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
-
-                <div class="form-floating mb-3">
-                    <input asp-for="FullName" class="form-control" placeholder="Nome completo" required autofocus />
-                    <label asp-for="FullName"><i class="fa-solid fa-user me-2"></i>Nome completo</label>
-                    <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg lg:gap-space-xl items-start">
+            <section class="lg:col-span-7 bg-surface-container-lowest rounded-xl shadow-md p-space-lg sm:p-space-xl relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-60 h-60 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
+                <header class="flex items-start gap-space-md mb-space-lg relative z-10">
+                    <div class="w-14 h-14 rounded-lg bg-surface-container-low flex items-center justify-center shrink-0 shadow-sm">
+                        <img alt="" class="w-10 h-10 object-contain" src="~/logo-vertice.svg" />
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest font-semibold">Clientes, Financeiro & Notas Fiscais</span>
+                        <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-0.5">Criar Conta de Acesso</h1>
+                        <p class="font-body-md text-body-md text-on-surface-variant mt-1">Preencha os dados para iniciar no sistema de gestão comercial.</p>
+                    </div>
+                </header>
+                <div class="relative flex items-center justify-center mb-space-lg">
+                    <div class="w-full h-px bg-surface-variant"></div>
+                    <span class="absolute bg-surface-container-lowest px-4 font-label-sm text-label-sm text-on-surface-variant tracking-wider uppercase">Complete o cadastro abaixo</span>
                 </div>
-
-                <div class="form-floating mb-3">
-                    <input asp-for="Email" class="form-control" placeholder="E-mail" required />
-                    <label asp-for="Email"><i class="fa-solid fa-envelope me-2"></i>E-mail</label>
-                    <span asp-validation-for="Email" class="text-danger small"></span>
-                </div>
-
-                <div class="form-floating mb-3">
-                    <input asp-for="Password" class="form-control" placeholder="Senha" required />
-                    <label asp-for="Password"><i class="fa-solid fa-lock me-2"></i>Senha</label>
-                    <span asp-validation-for="Password" class="text-danger small"></span>
-                </div>
-
-                <div class="form-floating mb-3">
-                    <input asp-for="ConfirmPassword" class="form-control" placeholder="Confirmar senha" required />
-                    <label asp-for="ConfirmPassword"><i class="fa-solid fa-lock me-2"></i>Confirmar senha</label>
-                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3"><i class="fa-solid fa-user-plus me-2"></i>Cadastrar</button>
-            </form>
-
-            @{
-                var modoDeCadastro = PoliticaDeCadastro.Ler(Configuration);
-            }
-            <p class="text-muted small text-center mt-2 mb-0">
+                <form class="space-y-space-md" asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-error font-body-sm text-body-sm mb-space-sm" role="alert"></div>
+                    <div class="space-y-1">
+                        <label class="block font-label-md text-label-md text-on-surface font-semibold" asp-for="FullName">Nome completo</label>
+                        <div class="relative rounded-lg bg-surface-container-low focus-within:bg-surface-container-lowest focus-within:shadow-[0_0_0_2px_#00685d] transition-all">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline-variant pointer-events-none text-[20px]">person</span>
+                            <input asp-for="FullName" autocomplete="name" class="w-full min-h-[48px] bg-transparent pl-11 pr-4 font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:outline-none" placeholder="Seu nome completo" required autofocus />
+                        </div>
+                        <span asp-validation-for="FullName" class="text-error font-label-sm text-label-sm"></span>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-label-md text-label-md text-on-surface font-semibold" asp-for="Email">E-mail</label>
+                        <div class="relative rounded-lg bg-surface-container-low focus-within:bg-surface-container-lowest focus-within:shadow-[0_0_0_2px_#00685d] transition-all">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline-variant pointer-events-none text-[20px]">mail</span>
+                            <input asp-for="Email" autocomplete="email" class="w-full min-h-[48px] bg-transparent pl-11 pr-4 font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:outline-none" placeholder="seu@email.com" required />
+                        </div>
+                        <span asp-validation-for="Email" class="text-error font-label-sm text-label-sm"></span>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-label-md text-label-md text-on-surface font-semibold" asp-for="Password">Senha</label>
+                        <div class="relative rounded-lg bg-surface-container-low focus-within:bg-surface-container-lowest focus-within:shadow-[0_0_0_2px_#00685d] transition-all">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline-variant pointer-events-none text-[20px]">key</span>
+                            <input id="reg-pass" asp-for="Password" autocomplete="new-password" class="w-full min-h-[48px] bg-transparent pl-11 pr-24 font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:outline-none" placeholder="Crie uma senha forte" required />
+                            <button class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center gap-1 rounded transition-colors" id="toggle-reg-pass" type="button" aria-label="Mostrar ou ocultar senha">
+                                <span class="material-symbols-outlined text-[18px]" id="toggle-reg-pass-icon">visibility</span>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-error font-label-sm text-label-sm"></span>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-label-md text-label-md text-on-surface font-semibold" asp-for="ConfirmPassword">Confirmar senha</label>
+                        <div class="relative rounded-lg bg-surface-container-low focus-within:bg-surface-container-lowest focus-within:shadow-[0_0_0_2px_#00685d] transition-all">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline-variant pointer-events-none text-[20px]">key</span>
+                            <input id="reg-confirm-pass" asp-for="ConfirmPassword" autocomplete="new-password" class="w-full min-h-[48px] bg-transparent pl-11 pr-24 font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:outline-none" placeholder="Repita a senha" required />
+                            <button class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center gap-1 rounded transition-colors" id="toggle-reg-confirm" type="button" aria-label="Mostrar ou ocultar confirmação">
+                                <span class="material-symbols-outlined text-[18px]" id="toggle-reg-confirm-icon">visibility</span>
+                            </button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-error font-label-sm text-label-sm"></span>
+                    </div>
+                    <div class="pt-space-xs">
+                        <button class="w-full min-h-[52px] bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold rounded-lg px-6 flex items-center justify-center gap-2.5 shadow-sm transition-all active:scale-[0.99]" type="submit">
+                            <span class="material-symbols-outlined text-[20px]">person_add</span>
+                            <span>Criar minha conta</span>
+                        </button>
+                    </div>
+                    <div class="pt-space-sm text-center">
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">
+                            Já tem conta?
+                            <a class="font-semibold text-primary hover:underline ml-1" href="@Url.Action("Login", "Account")">Acessar o Sistema</a>
+                        </p>
+                    </div>
+                </form>
                 @if (modoDeCadastro == ModoDeCadastro.ConfirmacaoEmail)
                 {
-                    <text>Você receberá um e-mail para confirmar a conta antes de entrar.</text>
+                    <p class="pt-space-md font-body-sm text-body-sm text-on-surface-variant text-center">
+                        <span class="material-symbols-outlined text-primary text-[16px] inline-block align-middle me-1 icon-fill">mail</span>
+                        Você receberá um e-mail para confirmar a conta antes de entrar.
+                    </p>
                 }
                 else if (modoDeCadastro == ModoDeCadastro.AprovacaoAdmin)
                 {
-                    <text>Seu acesso será liberado por um administrador após o cadastro.</text>
+                    <p class="pt-space-md font-body-sm text-body-sm text-on-surface-variant text-center">
+                        <span class="material-symbols-outlined text-tertiary text-[16px] inline-block align-middle me-1">gavel</span>
+                        Seu acesso será liberado por um administrador após o cadastro.
+                    </p>
                 }
                 else
                 {
-                    <text>Seu acesso é liberado assim que o cadastro é concluído.</text>
+                    <p class="pt-space-md font-body-sm text-body-sm text-on-surface-variant text-center">
+                        <span class="material-symbols-outlined text-primary text-[16px] inline-block align-middle me-1 icon-fill">verified</span>
+                        Seu acesso é liberado assim que o cadastro é concluído.
+                    </p>
                 }
-            </p>
-
-            <div class="text-center mt-3"><a asp-action="Login" class="small">Já tenho uma conta</a></div>
+                <div class="mt-space-lg pt-space-md border-t border-surface-variant flex items-center gap-2 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-primary text-[18px] shrink-0">policy</span>
+                    <p class="font-label-sm text-label-sm leading-tight">
+                        Dados tratados sob a LGPD. Sessão assinada e criptografada com certificado dedicado à aplicação.
+                        Tentativas repetidas de login são bloqueadas automaticamente.
+                    </p>
+                </div>
+            </section>
+            <aside class="lg:col-span-5 flex flex-col gap-space-md">
+                <div class="bg-surface-container-lowest rounded-xl shadow-md p-space-lg relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-space-md">
+                        <div>
+                            <span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider font-semibold">Suíte de Gestão</span>
+                            <h2 class="font-title-md text-title-md text-on-surface">Um fluxo, um sistema</h2>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined text-[22px]">monitoring</span>
+                        </div>
+                    </div>
+                    <div class="bg-surface-container-low p-space-md rounded-lg mb-space-md">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Painel executivo</span>
+                            <span class="font-label-sm text-label-sm font-bold text-primary">Tempo real</span>
+                        </div>
+                        <svg class="w-full h-16 text-primary" fill="none" viewbox="0 0 320 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M0 50 Q 40 45, 80 32 T 160 28 T 240 18 T 320 10 L 320 64 L 0 64 Z" fill="currentColor" fill-opacity="0.08"></path>
+                            <path d="M0 50 Q 40 45, 80 32 T 160 28 T 240 18 T 320 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+                            <circle class="animate-pulse" cx="80" cy="32" fill="currentColor" r="3.5"></circle>
+                            <circle cx="160" cy="28" fill="currentColor" r="3.5"></circle>
+                            <circle cx="240" cy="18" fill="currentColor" r="3.5"></circle>
+                            <circle cx="320" cy="10" fill="currentColor" r="4.5"></circle>
+                        </svg>
+                        <div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm mt-2 pt-2 border-t border-surface-container">
+                            <span>Cobranças, vencidos e vendedores</span>
+                            <span class="text-primary font-semibold flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px] icon-fill">verified</span>
+                                Desempenho do painel
+                            </span>
+                        </div>
+                    </div>
+                    <ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface">
+                        <li class="flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">fact_check</span>
+                            <span><strong>Tudo em um:</strong> clientes, pedidos, financeiro e notas fiscais no mesmo lugar — sem planilhas paralelas.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">account_tree</span>
+                            <span><strong>Permissões por papel:</strong> admin e vendedor enxergam apenas o que lhes cabe.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">history_edu</span>
+                            <span><strong>Trilha de auditoria:</strong> valores alterados ficam registrados com usuário e data.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between shadow-sm relative">
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-tertiary text-[26px] shrink-0 mt-0.5">shield</span>
+                        <div>
+                            <h3 class="font-title-md text-title-md text-on-surface">Segurança de acesso</h3>
+                            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                                Acesso controlado por papel, sessões assinadas e chaves de proteção persistidas no banco.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-space-sm mt-space-md pt-space-sm border-t border-surface-container-high">
+                        <div class="bg-surface-container-lowest p-2.5 rounded-lg flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-[20px]">lock</span>
+                            <div class="flex flex-col">
+                                <span class="font-label-sm text-label-sm font-bold text-on-surface">Sessão cifrada</span>
+                                <span class="text-xs text-on-surface-variant leading-none">Certificado dedicado</span>
+                            </div>
+                        </div>
+                        <div class="bg-surface-container-lowest p-2.5 rounded-lg flex items-center gap-2">
+                            <span class="material-symbols-outlined text-secondary text-[20px]">user_shield</span>
+                            <div class="flex flex-col">
+                                <span class="font-label-sm text-label-sm font-bold text-on-surface">Anti-força-bruta</span>
+                                <span class="text-xs text-on-surface-variant leading-none">Bloqueio automático</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center justify-between gap-space-md">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[20px]">support_agent</span>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Suporte ao usuário</span>
+                            <a href="tel:08007204000" class="font-label-md text-label-md font-bold text-on-surface hover:text-primary transition-colors">0800 720 4000</a>
+                        </div>
+                    </div>
+                </div>
+            </aside>
         </div>
     </div>
-    <!-- A página é standalone (Layout = null): o jQuery não vem do layout e
-         precisa entrar aqui, antes do partial, que depende dele. -->
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <partial name="_ValidationScriptsPartial" />
+</main>
+<script nonce="@Context.Items["CspNonce"]">
+    (function () {
+        var togglePass = function (btnId, inputId, iconId) {
+            var btn = document.getElementById(btnId);
+            var input = document.getElementById(inputId);
+            var icon = document.getElementById(iconId);
+            if (!btn || !input || !icon) return;
+            btn.addEventListener('click', function () {
+                var mostrar = input.type === 'password';
+                input.type = mostrar ? 'text' : 'password';
+                icon.textContent = mostrar ? 'visibility_off' : 'visibility';
+            });
+        };
+        togglePass('toggle-reg-pass', 'reg-pass', 'toggle-reg-pass-icon');
+        togglePass('toggle-reg-confirm', 'reg-confirm-pass', 'toggle-reg-confirm-icon');
+    })();
+</script>
 </body>
 </html>
