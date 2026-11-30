@@ -51,10 +51,11 @@
                 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Canal Executivo</span>
                 <a href="tel:08007204000" class="font-headline-sm text-headline-sm text-on-surface font-semibold">0800 720 4000</a>
             </div>
-            <a class="hidden sm:inline-flex items-center justify-center min-h-[44px] px-space-lg rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container transition-colors" href="/contato">Fale com um Especialista</a>
-            <a href="/Account/Login" class="flex items-center pl-space-xs" aria-label="Acessar o Portal do Cliente"
-               title="Portal do Cliente">
-                <img alt="" class="w-8 h-8 rounded-full object-cover ring-1 ring-surface-variant" src="~/img/profile.jpg" />
+            <a class="hidden md:inline-flex items-center justify-center min-h-[44px] px-space-lg rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container transition-colors" href="/contato">Fale com um Especialista</a>
+            <a href="/Account/Login" class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg px-space-xs sm:px-space-sm text-primary font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-low transition-colors"
+               aria-label="Acessar o Portal do Cliente" title="Portal do Cliente">
+                <span class="sm:hidden">Entrar</span>
+                <span class="hidden sm:inline">Portal do Cliente</span>
             </a>
             <details class="lg:hidden relative">
                 <summary class="list-none cursor-pointer p-2 rounded-lg hover:bg-surface-container-low" aria-label="Abrir menu">
@@ -67,7 +68,7 @@
                     <a class="font-label-lg text-label-lg @NavClass("cases")" href="/casos">Casos de Sucesso</a>
                     <a class="font-label-lg text-label-lg @NavClass("contact")" href="/contato">Contato</a>
                     <hr class="border-surface-container-high my-1" />
-                    <a class="font-label-lg text-label-lg text-primary px-space-sm py-space-xs" href="/Account/Login">Portal do Cliente</a>
+                    <a class="font-label-lg text-label-lg text-primary px-space-sm py-space-xs" href="/Account/Login">Entrar no Portal do Cliente</a>
                 </nav>
             </details>
         </div>
@@ -116,7 +117,7 @@
             <p>© @DateTime.Now.Year Vértice Negócios Consultoria Estratégica. Todos os direitos reservados.</p>
             <div class="flex items-center gap-space-lg">
                 <a class="hover:text-primary transition-colors" href="/privacidade">Política de Privacidade</a>
-                <a class="hover:text-primary transition-colors" href="/Account/Login">Acessar Portal</a>
+                <a class="hover:text-primary transition-colors" href="/Account/Login">Entrar no Portal do Cliente</a>
             </div>
         </div>
     </div>

@@ -56,6 +56,21 @@ public class MarketingSiteTests
     }
 
     [Fact]
+    public async Task Home_ExibeAcessoTextualAoPortalNoCabecalhoMenuERotaSecundaria()
+    {
+        using var client = NewClient();
+
+        var html = await client.GetStringAsync("/");
+
+        Assert.Contains("<span class=\"sm:hidden\">Entrar</span>", html);
+        Assert.Contains("<span class=\"hidden sm:inline\">Portal do Cliente</span>", html);
+        Assert.Contains("Entrar no Portal do Cliente", html);
+        Assert.Contains("Já é cliente?", html);
+        Assert.Contains(">Entrar no portal</a>", html);
+        Assert.True(Regex.Matches(html, "href=\"/Account/Login\"").Count >= 4);
+    }
+
+    [Fact]
     public async Task HomePrivacy_RedirecionaParaRotaCanonica()
     {
         using var client = NewClient();
