@@ -243,11 +243,9 @@ h1, h2, h3, h4, h5, h6,
    sem ela os cards ficavam sem borda, raio e sombra. Alinhada ao .card-saas. */
 .card-custom { background:var(--card-bg); border:1px solid var(--border-color); border-radius:var(--radius); box-shadow:var(--ss-shadow-card); transition:transform .2s ease, box-shadow .2s ease, background-color .3s ease; }
 
-/* ---------- Botão de marca, FAB e Avatar ---------- */
+/* ---------- Botão de marca e Avatar ---------- */
 .btn-saas-primary { background:var(--primary-blue); color:#fff; border-radius:.5rem; font-family:var(--ss-font-head); font-weight:600; padding:.5rem 1.25rem; border:0; transition:all .2s ease; }
 .btn-saas-primary:hover { background:var(--primary-blue-hover); color:#fff; box-shadow:0 6px 16px rgba(35,130,118,.32); }
-.fab-button { position:fixed; bottom:28px; right:28px; width:56px; height:56px; border-radius:50%; background:var(--primary-blue); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; box-shadow:0 8px 22px rgba(35,130,118,.4); z-index:1040; transition:all .25s ease; text-decoration:none; }
-.fab-button:hover { transform:scale(1.08) rotate(90deg); color:#fff; background:var(--primary-blue-hover); }
 .avatar-initials { width:36px; height:36px; border-radius:50%; background:var(--primary-blue); color:#fff; font-weight:700; font-size:.85rem; display:flex; align-items:center; justify-content:center; font-family:var(--ss-font-head); }
 .avatar-initials-danger { background:var(--danger-light); color:var(--danger-red); }
 

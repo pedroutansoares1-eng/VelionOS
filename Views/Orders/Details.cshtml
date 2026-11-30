@@ -15,7 +15,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+        <h3 class="fw-bold text-main m-0 d-flex align-items-center gap-2">
             <i class="fa-solid fa-receipt text-primary"></i> Pedido @Model.OrderNumber
             <span class="badge @badgeClass fs-6">@Model.Status</span>
         </h3>
@@ -40,7 +40,7 @@
     <!-- Customer & Status Info -->
     <div class="col-12 col-lg-8">
         <div class="card card-custom p-4 mb-4">
-            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-user me-2 text-primary"></i>Dados do Cliente</h5>
+            <h5 class="fw-bold text-main border-bottom pb-2 mb-3"><i class="fa-solid fa-user me-2 text-primary"></i>Dados do Cliente</h5>
             <div class="row">
                 <div class="col-12 col-md-6 mb-2">
                     <strong>Cliente:</strong> <a href="@Url.Action("Details", "Customers", new { id = Model.CustomerId })" class="text-decoration-none fw-semibold">@Model.Customer?.Name</a>
@@ -67,7 +67,7 @@
 
         <!-- Items Table -->
         <div class="card card-custom p-4">
-            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-boxes-stacked me-2 text-primary"></i>Itens do Pedido</h5>
+            <h5 class="fw-bold text-main border-bottom pb-2 mb-3"><i class="fa-solid fa-boxes-stacked me-2 text-primary"></i>Itens do Pedido</h5>
             <div class="table-responsive">
                 <table class="table table-bordered align-middle">
                     <thead class="table-light">
@@ -104,7 +104,7 @@
     <div class="col-12 col-lg-4">
         <!-- Change Status Box -->
         <div class="card card-custom p-4 mb-4">
-            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-arrows-rotate text-primary me-2"></i>Alterar Status</h6>
+            <h6 class="fw-bold text-main mb-3"><i class="fa-solid fa-arrows-rotate text-primary me-2"></i>Alterar Status</h6>
             <form asp-action="UpdateStatus" method="post">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@Model.Id" />
@@ -122,7 +122,7 @@
 
         <!-- Payment Summary Box -->
         <div class="card card-custom p-4 mb-4">
-            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-wallet text-success me-2"></i>Situação Financeira</h5>
+            <h5 class="fw-bold text-main border-bottom pb-2 mb-3"><i class="fa-solid fa-wallet text-success me-2"></i>Situação Financeira</h5>
             <div class="d-flex justify-content-between mb-2">
                 <span class="text-muted">Valor Total:</span>
                 <span class="fw-bold">R$ @Model.TotalAmount.ToString("N2")</span>
@@ -153,7 +153,7 @@
 
         <!-- Payments History -->
         <div class="card card-custom p-4">
-            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-history me-2 text-secondary"></i>Histórico de Pagamentos</h6>
+            <h6 class="fw-bold text-main mb-3"><i class="fa-solid fa-history me-2 text-secondary"></i>Histórico de Pagamentos</h6>
             @if (Model.Payments.Any())
             {
                 <ul class="list-group list-group-flush">
@@ -161,7 +161,7 @@
                     {
                         <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="fw-bold text-dark">R$ @p.Amount.ToString("N2")</div>
+                                <div class="fw-bold text-main">R$ @p.Amount.ToString("N2")</div>
                                 <small class="text-muted">@p.PaymentMethod - @p.Date.ToString("dd/MM/yyyy HH:mm")</small>
                             </div>
                             <span class="badge bg-success-subtle text-success">Pago</span>
@@ -182,7 +182,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-sack-dollar text-success me-2"></i>Registrar Pagamento</h5>
+                <h5 class="modal-title fw-bold text-main"><i class="fa-solid fa-sack-dollar text-success me-2"></i>Registrar Pagamento</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <form asp-controller="Financial" asp-action="AddPayment" method="post">

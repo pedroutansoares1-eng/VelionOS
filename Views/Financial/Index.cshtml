@@ -9,7 +9,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="fw-bold text-dark m-0"><i class="fa-solid fa-wallet text-primary me-2"></i>Fluxo de Caixa & Financeiro</h3>
+        <h3 class="fw-bold text-main m-0"><i class="fa-solid fa-wallet text-primary me-2"></i>Fluxo de Caixa & Financeiro</h3>
         <p class="text-muted small m-0">Acompanhe todas as entradas, saídas e movimentações financeiras</p>
     </div>
     <div class="d-flex gap-2">
@@ -65,11 +65,13 @@
         </div>
 
         <div class="col-6 col-md-2">
-            <input type="date" name="startDate" class="form-control form-control-sm" value="@ViewBag.StartDate" />
+            <label for="financialStartDate" class="visually-hidden">Data inicial</label>
+            <input id="financialStartDate" type="date" name="startDate" class="form-control form-control-sm" value="@ViewBag.StartDate" />
         </div>
 
         <div class="col-6 col-md-2">
-            <input type="date" name="endDate" class="form-control form-control-sm" value="@ViewBag.EndDate" />
+            <label for="financialEndDate" class="visually-hidden">Data final</label>
+            <input id="financialEndDate" type="date" name="endDate" class="form-control form-control-sm" value="@ViewBag.EndDate" />
         </div>
 
         <div class="col-6 col-md-1">
@@ -110,7 +112,7 @@
                                     <i class="fa-solid @(isEntrada ? "fa-arrow-down" : "fa-arrow-up") me-1"></i>@item.Type
                                 </span>
                             </td>
-                            <td><span class="badge bg-secondary-subtle text-dark">@item.Category</span></td>
+                            <td><span class="badge bg-secondary-subtle text-main">@item.Category</span></td>
                             <td>
                                 @if (item.Customer != null)
                                 {

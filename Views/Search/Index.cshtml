@@ -1,0 +1,55 @@
+@model GestPro.ViewModels.GlobalSearchViewModel
+@{
+    ViewData["Title"] = "Resultados da busca";
+}
+
+<div class="mb-4">
+    <h3 class="fw-bold text-main m-0"><i class="fa-solid fa-magnifying-glass text-primary me-2"></i>Resultados da busca</h3>
+    @if (!string.IsNullOrEmpty(Model.SearchTerm))
+    {
+        <p class="text-muted mb-0">Resultados para “@Model.SearchTerm”</p>
+    }
+</div>
+
+@if (string.IsNullOrEmpty(Model.SearchTerm))
+{
+    <div class="card card-custom p-4 text-muted">Digite um termo na busca global para encontrar pedidos e clientes.</div>
+}
+else if (!Model.Orders.Any() && !Model.Customers.Any())
+{
+    <div class="card card-custom p-4 text-muted">Nenhum pedido ou cliente encontrado.</div>
+}
+else
+{
+    @if (Model.Orders.Any())
+    {
+        <section class="card card-custom p-4 mb-4" aria-labelledby="search-orders-heading">
+            <h4 id="search-orders-heading" class="h5 fw-bold text-main mb-3">Pedidos <span class="badge text-bg-secondary">@Model.Orders.Count</span></h4>
+            <div class="list-group list-group-flush">
+                @foreach (var order in Model.Orders)
+                {
+                    <a class="list-group-item list-group-item-action bg-transparent text-main" href="@Url.Action("Details", "Orders", new { id = order.Id })">
+                        <span class="fw-semibold">@order.OrderNumber</span>
+                        <span class="text-muted ms-2">@order.Customer?.Name</span>
+                        <span class="badge bg-secondary-subtle text-main ms-2">@order.Status</span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+
+    @if (Model.Customers.Any())
+    {
+        <section class="card card-custom p-4" aria-labelledby="search-customers-heading">
+            <h4 id="search-customers-heading" class="h5 fw-bold text-main mb-3">Clientes <span class="badge text-bg-secondary">@Model.Customers.Count</span></h4>
+            <div class="list-group list-group-flush">
+                @foreach (var customer in Model.Customers)
+                {
+                    <a class="list-group-item list-group-item-action bg-transparent text-main" href="@Url.Action("Details", "Customers", new { id = customer.Id })">
+                        <i class="fa-solid fa-user me-2 text-muted"></i>@customer.Name
+                    </a>
+                }
+            </div>
+        </section>
+    }
+}
