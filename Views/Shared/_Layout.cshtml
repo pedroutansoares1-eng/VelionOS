@@ -33,7 +33,7 @@
         <div class="d-none d-md-flex align-items-center flex-grow-1 max-w-md me-3" style="max-width: 380px;">
             <div class="input-group">
                 <span class="input-group-text bg-transparent border-end-0 border-color"><i class="fa-solid fa-magnifying-glass text-muted small"></i></span>
-                <input type="text" id="globalSearchInput" class="form-control bg-transparent border-start-0 border-color text-main small" placeholder="Buscar pedidos, clientes..." />
+                <input type="text" id="globalSearchInput" class="form-control bg-transparent border-start-0 border-color text-main small" placeholder="Buscar pedidos, clientes..." aria-label="Buscar pedidos e clientes" />
             </div>
         </div>
 
@@ -211,11 +211,6 @@
         </div>
     </div>
 
-    <!-- Floating Action Button (+ Novo Pedido) -->
-    <a href="@Url.Action("Create", "Orders")" class="fab-button" title="Novo Pedido" aria-label="Criar pedido">
-        <i class="fa-solid fa-plus"></i>
-    </a>
-
     <!-- jQuery: dependência de _ValidationScriptsPartial (jquery.validate +
          unobtrusive). Sem ele as telas que usam o partial acusavam
          "jQuery is not defined" no console e a validação client-side não rodava.
@@ -267,7 +262,7 @@
             if (searchInput) {
                 searchInput.addEventListener("keypress", function (e) {
                     if (e.key === "Enter" && searchInput.value.trim().length > 0) {
-                        window.location.href = "@Url.Action("Index", "Orders")?search=" + encodeURIComponent(searchInput.value.trim());
+                        window.location.href = "@Url.Action("Index", "Search")?search=" + encodeURIComponent(searchInput.value.trim());
                     }
                 });
             }

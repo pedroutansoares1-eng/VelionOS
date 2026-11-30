@@ -5,7 +5,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="fw-bold text-dark m-0"><i class="fa-solid fa-users text-primary me-2"></i>Cadastro de Clientes</h3>
+        <h3 class="fw-bold text-main m-0"><i class="fa-solid fa-users text-primary me-2"></i>Cadastro de Clientes</h3>
         <p class="text-muted small m-0">Gerencie seus clientes e seus históricos de compras</p>
     </div>
     <a href="@Url.Action("Create")" class="btn btn-primary shadow-sm"><i class="fa-solid fa-user-plus me-2"></i>Novo Cliente</a>
@@ -53,7 +53,7 @@
 
                         <tr>
                             <td data-label="Nome">
-                                <a href="@Url.Action("Details", new { id = customer.Id })" class="fw-bold text-decoration-none text-dark">
+                                <a href="@Url.Action("Details", new { id = customer.Id })" class="fw-bold text-decoration-none text-main">
                                     @customer.Name
                                 </a>
                                 @if (balanceDue > 0)
