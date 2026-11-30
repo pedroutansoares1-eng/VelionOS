@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 
 namespace GestPro.Tests.Integration;
 
@@ -67,7 +68,8 @@ public class Fase12ConsultasTests
         return new DashboardController(db, new HttpUserContext(
             new HttpContextAccessor { HttpContext = httpContext }))
         {
-            ControllerContext = new ControllerContext { HttpContext = httpContext }
+            ControllerContext = new ControllerContext { HttpContext = httpContext },
+            Url = Mock.Of<IUrlHelper>()
         };
     }
 
