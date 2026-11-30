@@ -94,6 +94,9 @@ namespace GestPro.Controllers
                 .AsNoTracking()
                 .AsQueryable();
 
+            if (_userContext.EhVendedor)
+                query = query.Where(t => t.Order != null && t.Order.UserId == _userContext.UserId);
+
             if (!string.IsNullOrWhiteSpace(type))
                 query = query.Where(t => t.Type == type);
 

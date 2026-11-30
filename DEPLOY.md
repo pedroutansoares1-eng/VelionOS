@@ -61,6 +61,8 @@ ASPNETCORE_ENVIRONMENT=Production
 DATABASE_URL=Host=ep-exemplo.neon.tech;Database=neondb;Username=usuario;Password=senha;SSL Mode=Require
 GESTPRO_ADMIN_PASSWORD=uma-senha-forte
 GESTPRO_VENDEDOR_PASSWORD=outra-senha-forte
+GESTPRO_DATAPROTECTION_CERT_BASE64=<PFX codificado em base64>
+GESTPRO_DATAPROTECTION_CERT_PASSWORD=<senha do PFX, se houver>
 
 # Host público fixo usado nos links de e-mail (confirmação e recuperação de
 # senha). Sem ele o app sobe normalmente, mas os links NÃO são gerados — e com
@@ -69,14 +71,18 @@ GESTPRO_VENDEDOR_PASSWORD=outra-senha-forte
 App__PublicUrl=https://seu-dominio.com
 ```
 
-Variáveis opcionais de segurança (recomendadas em produção):
+O certificado de Data Protection é obrigatório em produção. Armazene o PFX
+como segredo no provedor de hospedagem e injete seu conteúdo em base64 por
+`GESTPRO_DATAPROTECTION_CERT_BASE64`; configure também a senha em
+`GESTPRO_DATAPROTECTION_CERT_PASSWORD` se o PFX for protegido. Não coloque o
+arquivo `.pfx` nem os valores reais no repositório. Para Docker Compose, use um
+`.env` local ignorado pelo Git, com acesso restrito (por exemplo,
+`chmod 600 .env`); o Compose falha antes de iniciar se o conteúdo em base64
+estiver ausente.
+
+Variável opcional de segurança:
 
 ```text
-# Certificado X509 (.pfx) que criptografa as chaves de sessão em repouso no
-# banco. Sem ele, um vazamento do banco permitiria forjar cookies.
-GESTPRO_DATAPROTECTION_CERT_PATH=/caminho/para/cert.pfx
-GESTPRO_DATAPROTECTION_CERT_PASSWORD=senha-do-certificado
-
 # Timeout de sessão em horas (padrão 8; aceita 1-720). Sem "lembrar de mim",
 # a sessão expira após esse período; valores fora da faixa caem para 8.
 GESTPRO_SESSION_HOURS=8
@@ -140,6 +146,8 @@ docker run --rm -p 8080:8080 `
   -e DATABASE_URL="Host=...;Database=...;Username=...;Password=...;SSL Mode=Require" `
   -e GESTPRO_ADMIN_PASSWORD="..." `
   -e GESTPRO_VENDEDOR_PASSWORD="..." `
+  -e GESTPRO_DATAPROTECTION_CERT_BASE64 `
+  -e GESTPRO_DATAPROTECTION_CERT_PASSWORD `
   -e App__PublicUrl="https://seu-dominio.com" `
   gestpro:local
 ```

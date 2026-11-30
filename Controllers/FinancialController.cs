@@ -80,6 +80,11 @@ namespace GestPro.Controllers
                 .Where(t => t.Date >= start && t.Date <= end)
                 .AsQueryable();
 
+            if (_userContext.EhVendedor)
+            {
+                query = query.Where(t => t.Order != null && t.Order.UserId == _userContext.UserId);
+            }
+
             if (!string.IsNullOrEmpty(type))
             {
                 query = query.Where(t => t.Type == type);
@@ -119,7 +124,8 @@ namespace GestPro.Controllers
         {
             // Agregação no banco (GROUP BY): antes a tela carregava todos os
             // clientes com todos os seus pedidos e somava em memória.
-            var debtorsList = await DebtorQueries.Debtors(_context)
+            var debtorsList = await DebtorQueries.Debtors(
+                    _context, _userContext.EhVendedor ? _userContext.UserId : null)
                 .Select(d => new CustomerDebtorViewModel
                 {
                     CustomerId = d.CustomerId,

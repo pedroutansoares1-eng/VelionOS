@@ -104,7 +104,8 @@ Sobe o app e um PostgreSQL 17 com volume persistente:
 
 ```bash
 cp .env.example .env
-# edite .env: POSTGRES_PASSWORD, GESTPRO_ADMIN_PASSWORD, GESTPRO_VENDEDOR_PASSWORD
+# edite .env com as senhas, o PFX de Data Protection em base64 e a senha dele
+# (se houver); mantenha o arquivo local fora do repositório e protegido
 docker compose up --build -d
 curl -fsS http://localhost:8080/health
 ```
@@ -130,7 +131,8 @@ Variáveis lidas pelo app (todas por ambiente — nada de segredo em arquivo):
 | `App__PublicUrl` | produção | Host público dos links de e-mail. Sem ele, os links **não são gerados** (falha fechada contra host header injection). |
 | `GESTPRO_SEED_DEMO` | não | `true` inclui clientes/pedidos fictícios fora de Development. |
 | `GESTPRO_SESSION_HOURS` | não | Expiração da sessão em horas (padrão 8; aceita 1–720). |
-| `GESTPRO_DATAPROTECTION_CERT_PATH` e `GESTPRO_DATAPROTECTION_CERT_PASSWORD` | produção | Certificado `.pfx` que criptografa as chaves de sessão em repouso no banco. **Obrigatória em produção** — o boot falha sem ela (mesma semântica do `DATABASE_URL`). |
+| `GESTPRO_DATAPROTECTION_CERT_BASE64` | produção | Certificado `.pfx` em base64 que criptografa as chaves de sessão em repouso no banco. **Obrigatório em produção** — o boot falha sem ele. Armazene o valor no gerenciador de segredos do provedor ou em `.env` local protegido; nunca versione o segredo. |
+| `GESTPRO_DATAPROTECTION_CERT_PASSWORD` | se necessário | Senha do PFX, quando o certificado estiver protegido. Armazene-a como segredo; não versione o valor. |
 | `Smtp__Host`, `Smtp__Port`, `Smtp__User`, `Smtp__Password`, `Smtp__From` | não | Envio por SMTP (STARTTLS). Sem transporte configurado o cadastro conclui e avisa que o e-mail não saiu. |
 | `Email__Provider` | não | `smtp` ou `brevo`. Sem valor, usa Brevo quando `Brevo__ApiKey` existe; senão SMTP. |
 | `Brevo__ApiKey`, `Brevo__From`, `Brevo__FromName` | não | Envio pela API HTTP do Brevo (HTTPS 443) — funciona onde SMTP de saída é bloqueado. `Brevo__From` cai em `Smtp__From` quando ausente. |
