@@ -286,6 +286,24 @@ namespace GestPro.Controllers
                 SomarItensDoPedido(validItems, out totalEditado);
             }
 
+            if (ModelState.IsValid && totalEditado != order.TotalAmount)
+            {
+                var pagamentos = await _context.Payments
+                    .Where(p => p.OrderId == id)
+                    .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+
+                if (pagamentos != order.AmountPaid)
+                {
+                    ModelState.AddModelError(string.Empty,
+                        "Não é possível alterar o total: os pagamentos registrados não correspondem ao valor pago do pedido.");
+                }
+                else if (totalEditado < pagamentos || totalEditado < order.AmountPaid)
+                {
+                    ModelState.AddModelError(string.Empty,
+                        $"O novo total (R$ {totalEditado:N2}) não pode ser menor que o valor já pago (R$ {Math.Max(pagamentos, order.AmountPaid):N2}).");
+                }
+            }
+
             if (ModelState.IsValid)
             {
                 order.CustomerId = model.CustomerId;
@@ -322,9 +340,31 @@ namespace GestPro.Controllers
                     _context.OrderItems.RemoveRange(existingItems.Skip(incomingItems.Count));
                 }
 
-                order.TotalAmount = totalEditado;
+                if (totalEditado != order.TotalAmount)
+                {
+                    await using var tx = await _context.Database.BeginTransactionAsync();
+                    var updated = await _context.Orders
+                        .Where(o => o.Id == id && o.AmountPaid <= totalEditado)
+                        .ExecuteUpdateAsync(s => s.SetProperty(o => o.TotalAmount, totalEditado));
 
-                await _context.SaveChangesAsync();
+                    if (updated == 0)
+                    {
+                        ModelState.AddModelError(string.Empty,
+                            "O total não foi alterado porque um pagamento foi registrado durante a edição. Atualize o pedido e tente novamente.");
+                        ViewBag.Customers = await CustomerOptions.BuildAsync(_context, model.CustomerId);
+                        return View(model);
+                    }
+
+                    order.TotalAmount = totalEditado;
+                    _context.Entry(order).Property(o => o.TotalAmount).IsModified = false;
+                    await _context.SaveChangesAsync();
+                    await tx.CommitAsync();
+                }
+                else
+                {
+                    await _context.SaveChangesAsync();
+                }
+
                 TempData["SuccessMessage"] = $"Pedido {order.OrderNumber} atualizado com sucesso!";
                 return RedirectToAction(nameof(Details), new { id = order.Id });
             }

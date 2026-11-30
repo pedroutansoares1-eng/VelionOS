@@ -186,6 +186,37 @@ public class Fase14FinanceiroTests
     }
 
     [Fact]
+    public async Task AddPayment_PedidoCancelado_RecusaSemRegistrarPagamento()
+    {
+        var client = await AdminAsync();
+        var id = await CriarPedidoAsync(client, NovoNumero(), 100m);
+        await WithDbAsync(async db =>
+        {
+            db.Orders.Single(o => o.Id == id).Status = OrderStatus.Cancelado;
+            await db.SaveChangesAsync();
+            return 0;
+        });
+
+        var resposta = await PostFormAsync(client, "/Financial/AddPayment", new Dictionary<string, string>
+        {
+            ["orderId"] = id.ToString(),
+            ["amount"] = "10.00",
+            ["paymentMethod"] = "Pix"
+        });
+
+        Assert.Equal(HttpStatusCode.Redirect, resposta.StatusCode);
+        var detalhes = await client.GetAsync($"/Orders/Details/{id}");
+        Assert.Contains("Não é possível registrar pagamento para um pedido cancelado.",
+            System.Net.WebUtility.HtmlDecode(await detalhes.Content.ReadAsStringAsync()));
+
+        var pedido = await WithDbAsync(db => db.Orders.SingleAsync(o => o.Id == id));
+        Assert.Equal(OrderStatus.Cancelado, pedido.Status);
+        Assert.Equal(0m, pedido.AmountPaid);
+        Assert.False(await WithDbAsync(db => db.Payments.AnyAsync(p => p.OrderId == id)));
+        Assert.False(await WithDbAsync(db => db.FinancialTransactions.AnyAsync(t => t.OrderId == id)));
+    }
+
+    [Fact]
     public async Task AddPayment_PedidoDeOutroVendedor_Negado()
     {
         var admin = await AdminAsync();

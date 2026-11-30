@@ -168,14 +168,18 @@ namespace GestPro.Controllers
                 return View(model);
             }
 
+            var roleChanged = user.Role != model.Role;
+
             user.FullName = model.FullName.Trim();
             user.Email = normalizedEmail;
             user.Role = model.Role;
 
-            if (!string.IsNullOrWhiteSpace(model.NewPassword))
-            {
+            var passwordChanged = !string.IsNullOrWhiteSpace(model.NewPassword);
+            if (passwordChanged)
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.NewPassword);
 
+            if (roleChanged || passwordChanged)
+            {
                 // Derruba as sessões abertas do usuário editado (o cache de 30s
                 // do stamp também precisa ver o valor novo).
                 user.SecurityStamp = Guid.NewGuid().ToString("N");
@@ -193,7 +197,7 @@ namespace GestPro.Controllers
             }
 
             _logger.LogInformation("Usuário {UserId} editado pelo admin {AdminId} (senha alterada: {PasswordChanged})",
-                id, _userContext.UserId, !string.IsNullOrWhiteSpace(model.NewPassword));
+                id, _userContext.UserId, passwordChanged);
 
             TempData["SuccessMessage"] = "Usuário atualizado com sucesso!";
             return RedirectToAction(nameof(Index));

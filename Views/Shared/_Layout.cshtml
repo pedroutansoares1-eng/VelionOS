@@ -67,16 +67,32 @@
                         {
                             foreach (var n in notifications)
                             {
-                                <a href="#" class="dropdown-item p-3 border-bottom d-flex align-items-start gap-3 text-wrap">
-                                    <div class="p-2 rounded-circle bg-light @n.Color">
-                                        <i class="fa-solid @n.Icon"></i>
+                                if (!string.IsNullOrWhiteSpace(n.Url))
+                                {
+                                    <a href="@n.Url" class="dropdown-item p-3 border-bottom d-flex align-items-start gap-3 text-wrap">
+                                        <div class="p-2 rounded-circle bg-light @n.Color">
+                                            <i class="fa-solid @n.Icon"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold small text-main">@n.Title</div>
+                                            <div class="text-muted small">@n.Message</div>
+                                            <div class="text-muted extra-small mt-1">@n.Time</div>
+                                        </div>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <div class="dropdown-item p-3 border-bottom d-flex align-items-start gap-3 text-wrap">
+                                        <div class="p-2 rounded-circle bg-light @n.Color">
+                                            <i class="fa-solid @n.Icon"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold small text-main">@n.Title</div>
+                                            <div class="text-muted small">@n.Message</div>
+                                            <div class="text-muted extra-small mt-1">@n.Time</div>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <div class="fw-semibold small text-main">@n.Title</div>
-                                        <div class="text-muted small">@n.Message</div>
-                                        <div class="text-muted extra-small mt-1">@n.Time</div>
-                                    </div>
-                                </a>
+                                }
                             }
                         }
                         else

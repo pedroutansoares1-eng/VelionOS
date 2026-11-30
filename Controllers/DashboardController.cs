@@ -49,6 +49,7 @@ namespace GestPro.Controllers
             {
                 ordersQuery = ordersQuery.Where(o => o.UserId == _userContext.UserId);
             }
+            int? sellerId = _userContext.EhVendedor ? _userContext.UserId : null;
 
             // Donut Chart: contagem por status em uma única agregação (antes eram
             // cinco COUNT separados) — e reaproveitada pelo KPI 3.
@@ -82,11 +83,17 @@ namespace GestPro.Controllers
                 : 0.0;
 
             // 2. KPI 2: Recebido no Mês
-            var receivedThisMonth = await _context.FinancialTransactions
+            var receivedTransactions = _context.FinancialTransactions.AsNoTracking().AsQueryable();
+            if (sellerId.HasValue)
+            {
+                receivedTransactions = receivedTransactions.Where(t => t.Order != null && t.Order.UserId == sellerId.Value);
+            }
+
+            var receivedThisMonth = await receivedTransactions
                 .Where(t => t.Type == "Entrada" && t.Date >= startOfThisMonth && t.Date <= endOfThisMonth)
                 .SumAsync(t => (decimal?)t.Amount) ?? 0m;
 
-            var receivedLastMonth = await _context.FinancialTransactions
+            var receivedLastMonth = await receivedTransactions
                 .Where(t => t.Type == "Entrada" && t.Date >= startOfLastMonth && t.Date <= endOfLastMonth)
                 .SumAsync(t => (decimal?)t.Amount) ?? 0m;
 
@@ -108,7 +115,7 @@ namespace GestPro.Controllers
             // 4. KPI 4: Clientes Devedores — agregado no banco (GROUP BY), em vez
             // de carregar todos os clientes com todos os seus pedidos e somar em
             // memória.
-            var debtors = await DebtorQueries.Debtors(_context).ToListAsync();
+            var debtors = await DebtorQueries.Debtors(_context, sellerId).ToListAsync();
 
             var debtorsList = debtors.Select(d =>
             {
@@ -138,9 +145,16 @@ namespace GestPro.Controllers
             // Line/Area Chart: Receita x Despesa (6 months) — uma agregação por
             // ano/mês/tipo no banco no lugar de doze consultas dentro do laço.
             var chartStart = new DateTime(now.Year, now.Month, 1).AddMonths(-5);
-            var monthlyTotals = await _context.FinancialTransactions
+            var monthlyTransactions = _context.FinancialTransactions
                 .AsNoTracking()
                 .Where(t => t.Date >= chartStart && t.Date <= endOfThisMonth)
+                .AsQueryable();
+            if (sellerId.HasValue)
+            {
+                monthlyTransactions = monthlyTransactions.Where(t => t.Order != null && t.Order.UserId == sellerId.Value);
+            }
+
+            var monthlyTotals = await monthlyTransactions
                 .GroupBy(t => new { t.Date.Year, t.Date.Month, t.Type })
                 .Select(g => new { g.Key.Year, g.Key.Month, g.Key.Type, Total = g.Sum(t => t.Amount) })
                 .ToListAsync();
@@ -170,7 +184,9 @@ namespace GestPro.Controllers
                 {
                     Name = c.Name,
                     Initials = GetInitials(c.Name),
-                    TotalSpent = c.Orders.Where(o => o.Status != OrderStatus.Cancelado).Sum(o => o.TotalAmount)
+                    TotalSpent = c.Orders
+                        .Where(o => o.Status != OrderStatus.Cancelado && (!sellerId.HasValue || o.UserId == sellerId))
+                        .Sum(o => o.TotalAmount)
                 })
                 .Where(c => c.TotalSpent > 0)
                 .OrderByDescending(c => c.TotalSpent)
@@ -178,6 +194,19 @@ namespace GestPro.Controllers
                 .ToListAsync();
 
             var maxTopSpent = topCustomers.Any() ? topCustomers.Max(c => c.TotalSpent) : 1m;
+
+            ViewBag.QuickPayOrders = await ordersQuery
+                .Where(o => o.Status != OrderStatus.Cancelado && o.TotalAmount > o.AmountPaid)
+                .OrderBy(o => o.OrderNumber)
+                .Select(o => new DashboardOrderPaymentOption
+                {
+                    OrderId = o.Id,
+                    OrderNumber = o.OrderNumber,
+                    CustomerId = o.CustomerId,
+                    CustomerName = o.Customer != null ? o.Customer.Name : string.Empty,
+                    BalanceDue = o.TotalAmount - o.AmountPaid
+                })
+                .ToListAsync();
 
             // Recent Orders (Take 6) — aqui os Includes são necessários: a view
             // renderiza cliente, vendedor e itens de cada linha.
@@ -199,7 +228,8 @@ namespace GestPro.Controllers
                     Color = "text-danger",
                     Title = $"{debtorsCount} clientes com pendências",
                     Message = $"Total de R$ {debtorsTotalAmount:N2} a ser cobrado.",
-                    Time = "Hoje"
+                    Time = "Hoje",
+                    Url = Url.Action("Index", "Dashboard") + "#debtors"
                 });
             }
             if (openOrdersCount > 0)
@@ -210,7 +240,8 @@ namespace GestPro.Controllers
                     Color = "text-primary",
                     Title = $"{openOrdersCount} pedidos em aberto",
                     Message = "Aguardando produção/entrega.",
-                    Time = "Agora"
+                    Time = "Agora",
+                    Url = Url.Action("Index", "Orders")
                 });
             }
 
@@ -242,6 +273,7 @@ namespace GestPro.Controllers
             ViewBag.StatusSeriesJson = JsonSerializer.Serialize(statusSeries, StatusJsonOptions);
             ViewBag.MonthlyFinancialJson = JsonSerializer.Serialize(monthlyFinancialList, StatusJsonOptions);
             ViewBag.Notifications = notifications;
+            ViewBag.IsSeller = _userContext.EhVendedor;
 
             return View();
         }
@@ -323,5 +355,15 @@ namespace GestPro.Controllers
         public string Title { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string Time { get; set; } = string.Empty;
+        public string? Url { get; set; }
+    }
+
+    public class DashboardOrderPaymentOption
+    {
+        public int OrderId { get; set; }
+        public string OrderNumber { get; set; } = string.Empty;
+        public int CustomerId { get; set; }
+        public string CustomerName { get; set; } = string.Empty;
+        public decimal BalanceDue { get; set; }
     }
 }

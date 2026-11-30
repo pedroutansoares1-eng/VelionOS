@@ -153,6 +153,12 @@ namespace GestPro.Controllers
                 return Forbid();
             }
 
+            if (order.Status == OrderStatus.Cancelado)
+            {
+                TempData["ErrorMessage"] = "Não é possível registrar pagamento para um pedido cancelado.";
+                return RedirectToAction("Details", "Orders", new { id = orderId });
+            }
+
             if (amount <= 0)
             {
                 TempData["ErrorMessage"] = "O valor do pagamento deve ser maior que zero.";
@@ -208,12 +214,18 @@ namespace GestPro.Controllers
                 // Incremento atomico: duas pagamentos simultaneos nao podem sobrescrever
                 // o valor um do outro nem ultrapassar o total do pedido.
                 var updated = await _context.Orders
-                    .Where(o => o.Id == orderId && o.AmountPaid + amount <= o.TotalAmount)
+                    .Where(o => o.Id == orderId
+                        && o.Status != OrderStatus.Cancelado
+                        && o.AmountPaid + amount <= o.TotalAmount)
                     .ExecuteUpdateAsync(s => s.SetProperty(o => o.AmountPaid, o => o.AmountPaid + amount));
 
                 if (updated == 0)
                 {
-                    TempData["ErrorMessage"] = "Não foi possível registrar o pagamento: saldo insuficiente ou concorrência.";
+                    var cancelado = await _context.Orders
+                        .AnyAsync(o => o.Id == orderId && o.Status == OrderStatus.Cancelado);
+                    TempData["ErrorMessage"] = cancelado
+                        ? "Não foi possível registrar o pagamento: o pedido foi cancelado."
+                        : "Não foi possível registrar o pagamento: saldo insuficiente ou concorrência.";
                     return RedirectToAction("Details", "Orders", new { id = orderId });
                 }
 
