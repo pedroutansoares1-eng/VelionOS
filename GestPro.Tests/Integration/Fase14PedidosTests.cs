@@ -227,6 +227,45 @@ public class Fase14PedidosTests
     }
 
     [Fact]
+    public async Task Edit_NaoPermiteReduzirTotalAbaixoDosPagamentosRegistrados()
+    {
+        var client = await AdminAsync();
+        var numero = NovoNumero();
+        var id = await CriarPedidoAsync(client, numero, ("Item original", 1, 100m));
+
+        await WithDbAsync(async db =>
+        {
+            db.Orders.Single(o => o.Id == id).AmountPaid = 75m;
+            db.Payments.Add(new Payment
+            {
+                OrderId = id,
+                Amount = 75m,
+                PaymentMethod = "Pix"
+            });
+            await db.SaveChangesAsync();
+            return 0;
+        });
+
+        var clienteId = await PrimeiroClienteAsync();
+        var campos = CamposPedido(numero, clienteId, "Pendente", ("Item editado", 1, 50m));
+        campos["Id"] = id.ToString();
+
+        var resposta = await PostFormAsync(client, $"/Orders/Edit/{id}", campos);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.Contains("não pode ser menor que o valor já pago",
+            System.Net.WebUtility.HtmlDecode(await resposta.Content.ReadAsStringAsync()));
+
+        var pedido = await WithDbAsync(db => db.Orders.Include(o => o.Items).SingleAsync(o => o.Id == id));
+        Assert.Equal(100m, pedido.TotalAmount);
+        Assert.Equal(75m, pedido.AmountPaid);
+        Assert.Equal("Item original", pedido.Items.Single().Description);
+
+        var pagamento = await WithDbAsync(db => db.Payments.SingleAsync(p => p.OrderId == id));
+        Assert.Equal(75m, pagamento.Amount);
+    }
+
+    [Fact]
     public async Task Edit_SemItens_RecusaEMantemOsExistentes()
     {
         var client = await AdminAsync();

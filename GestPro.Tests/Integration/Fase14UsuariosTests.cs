@@ -186,6 +186,51 @@ public class Fase14UsuariosTests
     }
 
     [Fact]
+    public async Task Edit_PapelInvalidaSessaoAbertaSemAlterarSenha()
+    {
+        var admin = await AdminAsync();
+        var username = NovoUsername();
+        var id = await CriarUsuarioAsync(admin, username);
+
+        using var usuario = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+        var token = await usuario.GetAntiForgeryTokenAsync("/Account/Login");
+        var login = await usuario.PostAsync("/Account/Login", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["Username"] = username,
+                ["Password"] = SenhaPadrao,
+                ["__RequestVerificationToken"] = token
+            }));
+
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+        Assert.Equal("/Dashboard", GestProWebAppFactory.CaminhoDoRedirecionamento(login));
+        Assert.Equal(HttpStatusCode.OK, (await usuario.GetAsync("/Orders")).StatusCode);
+
+        var stampAntes = await WithDbAsync(db => db.Users
+            .Where(u => u.Id == id)
+            .Select(u => u.SecurityStamp)
+            .SingleAsync());
+
+        var campos = CamposEdicao(NomePadrao, $"{username}@gestpro.com", "Admin");
+        var alteracao = await PostFormAsync(admin, $"/Users/Edit/{id}", campos, "/Users/Create");
+
+        Assert.Equal(HttpStatusCode.Redirect, alteracao.StatusCode);
+        var stampDepois = await WithDbAsync(db => db.Users
+            .Where(u => u.Id == id)
+            .Select(u => u.SecurityStamp)
+            .SingleAsync());
+        Assert.NotEqual(stampAntes, stampDepois);
+
+        var acessoComSessaoAntiga = await usuario.GetAsync("/Orders");
+        Assert.Equal(HttpStatusCode.Redirect, acessoComSessaoAntiga.StatusCode);
+        Assert.Equal("/Account/Login", GestProWebAppFactory.CaminhoDoRedirecionamento(acessoComSessaoAntiga));
+    }
+
+    [Fact]
     public async Task Edit_UsuarioInexistente_Retorna404()
     {
         var client = await AdminAsync();
