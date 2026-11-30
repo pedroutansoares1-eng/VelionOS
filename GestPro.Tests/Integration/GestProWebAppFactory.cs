@@ -2,6 +2,7 @@ using GestPro.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,6 +17,7 @@ namespace GestPro.Tests.Integration;
 public class GestProWebAppFactory : WebApplicationFactory<Program>
 {
     public const string AdminUser = "admin";
+    public const string AdminEmail = "admin@gestpro.com";
     public const string AdminPassword = "Admin#Teste2026";
     public const string VendedorUser = "vendedor";
     public const string VendedorPassword = "Vend#Teste2026";
@@ -116,18 +118,9 @@ public class GestProWebAppFactory : WebApplicationFactory<Program>
             AllowAutoRedirect = false
         });
 
-        var token = await client.GetAntiForgeryTokenAsync("/Account/Login");
-        var response = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(
-            new Dictionary<string, string>
-            {
-                ["Username"] = username,
-                ["Password"] = password,
-                ["__RequestVerificationToken"] = token
-            }));
+        var response = await CompleteLoginAsync(client, username, password);
 
         Assert.Equal(System.Net.HttpStatusCode.Redirect, response.StatusCode);
-        // Compara o caminho, não o texto: "/Account/Login?ReturnUrl=%2FDashboard"
-        // também contém "/Dashboard" — e um login recusado passava nesta checagem.
         Assert.Equal("/Dashboard", CaminhoDoRedirecionamento(response));
 
         lock (_authedClients)
@@ -136,6 +129,64 @@ public class GestProWebAppFactory : WebApplicationFactory<Program>
         }
 
         return client;
+    }
+
+    public async Task<HttpResponseMessage> CompleteLoginAsync(HttpClient client, string username, string password)
+    {
+        using (var scope = Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<GestPro.Data.AppDbContext>();
+            var key = GestPro.Data.Normalization.Key(username);
+            var userId = await db.Users
+                .Where(u => u.UsernameNormalized == key || u.EmailNormalized == key)
+                .Select(u => (int?)u.Id)
+                .SingleOrDefaultAsync();
+            if (userId.HasValue)
+            {
+                var now = DateTime.UtcNow;
+                await db.LoginVerificationChallenges
+                    .Where(c => c.UserId == userId.Value)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(c => c.UsedAt, now)
+                        .SetProperty(c => c.LastSentAt, now.AddMinutes(-2)));
+            }
+        }
+
+        var token = await client.GetAntiForgeryTokenAsync("/Account/Login");
+        var response = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["Username"] = username,
+                ["Password"] = password,
+                ["__RequestVerificationToken"] = token
+            }));
+        if (response.StatusCode != System.Net.HttpStatusCode.OK) return response;
+
+        var challengePage = await response.Content.ReadAsStringAsync();
+        if (!challengePage.Contains("name=\"ChallengeToken\"", StringComparison.Ordinal))
+            return response;
+
+        var challengeToken = HttpTestExtensions.GetInputValue(challengePage, "ChallengeToken");
+        var verificationToken = HttpTestExtensions.GetInputValue(challengePage, "__RequestVerificationToken");
+        string email;
+        using (var scope = Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<GestPro.Data.AppDbContext>();
+            var user = await db.Users.SingleAsync(u => u.UsernameNormalized == GestPro.Data.Normalization.Key(username)
+                || u.EmailNormalized == GestPro.Data.Normalization.Key(username));
+            email = user.Email;
+        }
+
+        var code = Services.GetRequiredService<CapturingEmailSender>().LastLoginVerificationCodeFor(email);
+        Assert.NotNull(code);
+        return await client.PostAsync("/Account/VerifyLoginCode", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["ChallengeToken"] = challengeToken,
+                ["Code"] = code,
+                ["RememberMe"] = "false",
+                ["__RequestVerificationToken"] = verificationToken
+            }));
     }
 
     // A cultura NÃO é fixada aqui: quem decide é o Program.cs (pt-BR), o mesmo

@@ -65,17 +65,8 @@ public class Fase14ContaTests
         return (usuario, email, senha);
     }
 
-    private static async Task<HttpResponseMessage> LoginAsync(HttpClient client, string usuario, string senha)
-    {
-        var token = await client.GetAntiForgeryTokenAsync("/Account/Login");
-        return await client.PostAsync("/Account/Login", new FormUrlEncodedContent(
-            new Dictionary<string, string>
-            {
-                ["Username"] = usuario,
-                ["Password"] = senha,
-                ["__RequestVerificationToken"] = token
-            }));
-    }
+    private Task<HttpResponseMessage> LoginAsync(HttpClient client, string usuario, string senha)
+        => _factory.CompleteLoginAsync(client, usuario, senha);
 
     /// <summary>Extrai um parâmetro da query string de um link de e-mail.</summary>
     private static string QueryValue(string link, string chave)

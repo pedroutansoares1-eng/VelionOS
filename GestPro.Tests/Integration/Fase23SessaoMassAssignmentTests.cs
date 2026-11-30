@@ -33,18 +33,6 @@ public class Fase23SessaoMassAssignmentTests
     private Task<HttpClient> AdminAsync()
         => _factory.GetAuthenticatedClientAsync(GestProWebAppFactory.AdminUser, GestProWebAppFactory.AdminPassword);
 
-    private async Task<HttpResponseMessage> LoginAsync(HttpClient client, string usuario, string senha)
-    {
-        var token = await client.GetAntiForgeryTokenAsync("/Account/Login");
-        return await client.PostAsync("/Account/Login", new FormUrlEncodedContent(
-            new Dictionary<string, string>
-            {
-                ["Username"] = usuario,
-                ["Password"] = senha,
-                ["__RequestVerificationToken"] = token
-            }));
-    }
-
     // ---------- cookie autenticado sem o claim NameIdentifier ----------
 
     /// <summary>Rejeição é anônima: redirect ao login, nunca 500.</summary>
@@ -173,7 +161,7 @@ public class Fase23SessaoMassAssignmentTests
             AllowAutoRedirect = false
         });
 
-        var respostaLogin = await LoginAsync(client, usuario, senha);
+        var respostaLogin = await factory.CompleteLoginAsync(client, usuario, senha);
         Assert.Equal(HttpStatusCode.Redirect, respostaLogin.StatusCode);
         Assert.Equal("/Dashboard", GestProWebAppFactory.CaminhoDoRedirecionamento(respostaLogin));
 

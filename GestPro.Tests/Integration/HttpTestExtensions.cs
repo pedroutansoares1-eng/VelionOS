@@ -19,4 +19,14 @@ internal static class HttpTestExtensions
         Assert.True(match.Success, $"Token antiforgery não encontrado em {path}.");
         return match.Groups[1].Value;
     }
+
+    public static string GetInputValue(string html, string name)
+    {
+        var input = new Regex(
+            $"name=\"{Regex.Escape(name)}\"[^>]*?value=\"([^\"]*)\"",
+            RegexOptions.Compiled);
+        var match = input.Match(html);
+        Assert.True(match.Success, $"Campo oculto '{name}' não encontrado.");
+        return match.Groups[1].Value;
+    }
 }

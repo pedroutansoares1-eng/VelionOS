@@ -66,17 +66,9 @@ public class Fase21CadastroModoTests
             }));
     }
 
-    private static async Task<HttpResponseMessage> EntrarAsync(HttpClient client, string usuario, string senha)
-    {
-        var token = await client.GetAntiForgeryTokenAsync("/Account/Login");
-        return await client.PostAsync("/Account/Login", new FormUrlEncodedContent(
-            new Dictionary<string, string>
-            {
-                ["Username"] = usuario,
-                ["Password"] = senha,
-                ["__RequestVerificationToken"] = token
-            }));
-    }
+    private static Task<HttpResponseMessage> EntrarAsync(
+        GestProWebAppFactory factory, HttpClient client, string usuario, string senha)
+        => factory.CompleteLoginAsync(client, usuario, senha);
 
     [Fact]
     public async Task AprovacaoAdmin_CadastroEsperaAdminLiberar()
@@ -95,7 +87,7 @@ public class Fase21CadastroModoTests
 
         // Sem aprovação, o login é recusado com a mensagem do modo.
         using var tentativa = NovoCliente(factory);
-        var negado = await EntrarAsync(tentativa, pendente.Email, Senha);
+        var negado = await EntrarAsync(factory, tentativa, pendente.Email, Senha);
         Assert.Equal(HttpStatusCode.OK, negado.StatusCode);
         var html = WebUtility.HtmlDecode(await negado.Content.ReadAsStringAsync());
         Assert.Contains("aguardando aprovação de um administrador", html);
@@ -116,7 +108,7 @@ public class Fase21CadastroModoTests
         Assert.True(liberado.EmailConfirmado);
 
         using var depois = NovoCliente(factory);
-        var entrada = await EntrarAsync(depois, pendente.Username, Senha);
+        var entrada = await EntrarAsync(factory, depois, pendente.Username, Senha);
         Assert.Equal(HttpStatusCode.Redirect, entrada.StatusCode);
         Assert.Equal("/Dashboard", GestProWebAppFactory.CaminhoDoRedirecionamento(entrada));
     }
@@ -135,7 +127,7 @@ public class Fase21CadastroModoTests
         Assert.Empty(factory.Services.GetRequiredService<CapturingEmailSender>().Confirmations);
 
         using var entrada = NovoCliente(factory);
-        var resposta = await EntrarAsync(entrada, criado.Username, Senha);
+        var resposta = await EntrarAsync(factory, entrada, criado.Username, Senha);
         Assert.Equal(HttpStatusCode.Redirect, resposta.StatusCode);
         Assert.Equal("/Dashboard", GestProWebAppFactory.CaminhoDoRedirecionamento(resposta));
     }
@@ -156,7 +148,7 @@ public class Fase21CadastroModoTests
         Assert.NotNull(mail.LastConfirmationFor(email));
 
         using var entrada = NovoCliente(factory);
-        var negado = await EntrarAsync(entrada, criado.Username, Senha);
+        var negado = await EntrarAsync(factory, entrada, criado.Username, Senha);
         var html = WebUtility.HtmlDecode(await negado.Content.ReadAsStringAsync());
         Assert.Contains("Confirme seu email", html);
         Assert.Contains("Não recebeu a confirmação?", html);

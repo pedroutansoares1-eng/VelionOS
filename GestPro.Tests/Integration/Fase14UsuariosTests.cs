@@ -197,14 +197,7 @@ public class Fase14UsuariosTests
             BaseAddress = new Uri("https://localhost"),
             AllowAutoRedirect = false
         });
-        var token = await usuario.GetAntiForgeryTokenAsync("/Account/Login");
-        var login = await usuario.PostAsync("/Account/Login", new FormUrlEncodedContent(
-            new Dictionary<string, string>
-            {
-                ["Username"] = username,
-                ["Password"] = SenhaPadrao,
-                ["__RequestVerificationToken"] = token
-            }));
+        var login = await _factory.CompleteLoginAsync(usuario, username, SenhaPadrao);
 
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         Assert.Equal("/Dashboard", GestProWebAppFactory.CaminhoDoRedirecionamento(login));

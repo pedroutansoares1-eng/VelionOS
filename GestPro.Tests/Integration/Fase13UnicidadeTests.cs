@@ -196,15 +196,8 @@ public class Fase13UnicidadeTests
     public async Task Login_AceitaUsuarioComOutraCaixa()
     {
         using var client = NewClient();
-        var token = await client.GetAntiForgeryTokenAsync("/Account/Login");
-
-        var response = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(
-            new Dictionary<string, string>
-            {
-                ["Username"] = GestProWebAppFactory.AdminUser.ToUpperInvariant(),
-                ["Password"] = GestProWebAppFactory.AdminPassword,
-                ["__RequestVerificationToken"] = token
-            }));
+        var response = await _factory.CompleteLoginAsync(
+            client, GestProWebAppFactory.AdminUser.ToUpperInvariant(), GestProWebAppFactory.AdminPassword);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/Dashboard", GestProWebAppFactory.CaminhoDoRedirecionamento(response));
