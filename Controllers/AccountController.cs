@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using System.Net.Mail;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -23,8 +26,9 @@ namespace GestPro.Controllers
         private readonly IHostEnvironment _environment;
         private readonly IUserContext _userContext;
         private readonly ISignInService _signInService;
+        private readonly IDataProtectionProvider _dataProtectionProvider;
 
-        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration, IHostEnvironment environment, IUserContext userContext, ISignInService signInService)
+        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration, IHostEnvironment environment, IUserContext userContext, ISignInService signInService, IDataProtectionProvider dataProtectionProvider)
         {
             _context = context;
             _logger = logger;
@@ -33,6 +37,7 @@ namespace GestPro.Controllers
             _environment = environment;
             _userContext = userContext;
             _signInService = signInService;
+            _dataProtectionProvider = dataProtectionProvider;
         }
 
         [HttpGet]
@@ -82,18 +87,241 @@ namespace GestPro.Controllers
             }
 
             var user = resultado.Usuario!;
+            var challenge = await CriarDesafioDeLoginAsync(user);
+            if (challenge is null)
+            {
+                ModelState.AddModelError(string.Empty, "Não foi possível enviar o código agora. Tente novamente.");
+                return View(model);
+            }
+
+            return View("VerifyLogin", new LoginVerificationViewModel
+            {
+                ChallengeToken = challenge,
+                RememberMe = model.RememberMe,
+                ReturnUrl = returnUrl
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("login-verification")]
+        public async Task<IActionResult> VerifyLoginCode(LoginVerificationViewModel model)
+        {
+            if (!ModelState.IsValid || string.IsNullOrEmpty(model.ChallengeToken))
+                return View("VerifyLogin", model);
+
+            var challenge = await _context.LoginVerificationChallenges
+                .SingleOrDefaultAsync(c => c.ChallengeTokenHash == HashChallengeToken(model.ChallengeToken)
+                    && c.UsedAt == null);
+            if (challenge is null)
+                return FalhaVerificacao(model, "Código inválido ou expirado. Faça login novamente.", redirect: true);
+
+            var now = DateTime.UtcNow;
+            if (challenge.ExpiresAt <= now)
+            {
+                challenge.UsedAt = now;
+                await _context.SaveChangesAsync();
+                return FalhaVerificacao(model, "Código inválido ou expirado. Faça login novamente.", redirect: true);
+            }
+
+            var user = await _context.Users.SingleOrDefaultAsync(u => u.Id == challenge.UserId);
+            if (user is null || !user.EmailConfirmado || user.SecurityStamp != challenge.SecurityStamp
+                || (user.LockoutEnd.HasValue && user.LockoutEnd > now))
+            {
+                challenge.UsedAt = now;
+                await _context.SaveChangesAsync();
+                return FalhaVerificacao(model, "Código inválido ou expirado. Faça login novamente.", redirect: true);
+            }
+
+            string expectedCode;
+            try
+            {
+                expectedCode = _dataProtectionProvider.CreateProtector("GestPro.LoginVerificationCode.v1")
+                    .CreateProtector(challenge.ChallengeTokenHash)
+                    .Unprotect(challenge.ProtectedCode);
+            }
+            catch (CryptographicException)
+            {
+                challenge.UsedAt = now;
+                await _context.SaveChangesAsync();
+                return FalhaVerificacao(model, "Código inválido ou expirado. Faça login novamente.", redirect: true);
+            }
+
+            var expectedBytes = Encoding.ASCII.GetBytes(expectedCode);
+            var suppliedBytes = Encoding.ASCII.GetBytes(model.Code);
+            if (expectedBytes.Length != suppliedBytes.Length
+                || !CryptographicOperations.FixedTimeEquals(expectedBytes, suppliedBytes))
+            {
+                var attemptRecorded = await _context.LoginVerificationChallenges
+                    .Where(c => c.Id == challenge.Id && c.UsedAt == null
+                        && c.ExpiresAt > now && c.Attempts < 5)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(c => c.Attempts, c => c.Attempts + 1)
+                        .SetProperty(c => c.UsedAt, c => c.Attempts >= 4 ? now : (DateTime?)null));
+                if (attemptRecorded == 0)
+                    return FalhaVerificacao(model, "Código inválido ou expirado. Faça login novamente.", redirect: true);
+
+                var locked = await _context.LoginVerificationChallenges.AsNoTracking()
+                    .AnyAsync(c => c.Id == challenge.Id && c.UsedAt != null);
+                if (locked)
+                    return FalhaVerificacao(model, "Limite de tentativas atingido. Faça login novamente.", redirect: true);
+
+                ModelState.Remove(nameof(model.Code));
+                ViewData["StatusMessage"] = "Código inválido ou expirado.";
+                model.Code = string.Empty;
+                return View("VerifyLogin", model);
+            }
+
+            var consumed = await _context.LoginVerificationChallenges
+                .Where(c => c.Id == challenge.Id && c.UsedAt == null
+                    && c.ExpiresAt > now && c.Attempts < 5)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(c => c.UsedAt, now));
+            if (consumed == 0)
+                return FalhaVerificacao(model, "Código inválido ou expirado. Faça login novamente.", redirect: true);
+
+            return await ConcluirLoginAsync(user, model.RememberMe, model.ReturnUrl);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("login-code-resend")]
+        public async Task<IActionResult> ResendLoginCode(LoginVerificationViewModel model)
+        {
+            var tokenHash = HashChallengeToken(model.ChallengeToken);
+            var challenge = await _context.LoginVerificationChallenges
+                .SingleOrDefaultAsync(c => c.ChallengeTokenHash == tokenHash && c.UsedAt == null);
+            var now = DateTime.UtcNow;
+            if (challenge is null || challenge.ExpiresAt <= now)
+                return FalhaVerificacao(model, "Não foi possível reenviar o código. Faça login novamente.", redirect: true);
+
+            var user = await _context.Users.SingleOrDefaultAsync(u => u.Id == challenge.UserId);
+            if (user is null || !user.EmailConfirmado || user.SecurityStamp != challenge.SecurityStamp)
+            {
+                challenge.UsedAt = now;
+                await _context.SaveChangesAsync();
+                return FalhaVerificacao(model, "Não foi possível reenviar o código. Faça login novamente.", redirect: true);
+            }
+
+            if (challenge.ResendCount >= 3)
+            {
+                ViewData["StatusMessage"] = "Limite de reenvios atingido. Faça login novamente para solicitar outro código.";
+                ModelState.Remove(nameof(model.Code));
+                model.Code = string.Empty;
+                return View("VerifyLogin", model);
+            }
+
+            if (challenge.LastSentAt > now.AddMinutes(-2))
+            {
+                ViewData["StatusMessage"] = "Aguarde antes de solicitar outro código.";
+                ModelState.Remove(nameof(model.Code));
+                model.Code = string.Empty;
+                return View("VerifyLogin", model);
+            }
+
+            var code = CriarCodigoDeVerificacao();
+            var protectedCode = _dataProtectionProvider.CreateProtector("GestPro.LoginVerificationCode.v1")
+                .CreateProtector(challenge.ChallengeTokenHash)
+                .Protect(code);
+            var updated = await _context.LoginVerificationChallenges
+                .Where(c => c.Id == challenge.Id && c.UsedAt == null
+                    && c.ResendCount == challenge.ResendCount
+                    && c.LastSentAt == challenge.LastSentAt
+                    && c.LastSentAt <= now.AddMinutes(-2)
+                    && c.ResendCount < 3)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(c => c.ProtectedCode, protectedCode)
+                    .SetProperty(c => c.ExpiresAt, now.AddMinutes(10))
+                    .SetProperty(c => c.LastSentAt, now)
+                    .SetProperty(c => c.ResendCount, c => c.ResendCount + 1)
+                    .SetProperty(c => c.Attempts, 0));
+            if (updated == 0)
+            {
+                ViewData["StatusMessage"] = "Aguarde antes de solicitar outro código.";
+                ModelState.Remove(nameof(model.Code));
+                model.Code = string.Empty;
+                return View("VerifyLogin", model);
+            }
+            _context.Entry(challenge).State = EntityState.Detached;
+
+            try
+            {
+                await _emailSender.SendLoginVerificationCodeAsync(user.Email, code);
+            }
+            catch (Exception exception) when (exception is HttpRequestException or SmtpException
+                or InvalidOperationException or TaskCanceledException)
+            {
+                await _context.LoginVerificationChallenges
+                    .Where(c => c.Id == challenge.Id && c.UsedAt == null)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(c => c.UsedAt, DateTime.UtcNow));
+                _logger.LogError("Reenvio do código de login falhou para UserId {UserId}.", user.Id);
+                return FalhaVerificacao(model, "Não foi possível reenviar o código. Faça login novamente.", redirect: true);
+            }
+
+            ViewData["StatusMessage"] = "Se o e-mail estiver acessível, um novo código foi enviado.";
+            ModelState.Remove(nameof(model.Code));
+            model.Code = string.Empty;
+            return View("VerifyLogin", model);
+        }
+
+        private async Task<string?> CriarDesafioDeLoginAsync(User user)
+        {
+            if (!user.EmailConfirmado) return null;
+
+            var now = DateTime.UtcNow;
+            if (await _context.LoginVerificationChallenges.AnyAsync(c =>
+                    c.UserId == user.Id && c.LastSentAt > now.AddMinutes(-2)))
+                return null;
+
+            var activeChallenges = await _context.LoginVerificationChallenges
+                .Where(c => c.UserId == user.Id && c.UsedAt == null)
+                .ToListAsync();
+            foreach (var activeChallenge in activeChallenges)
+                activeChallenge.UsedAt = now;
+
+            var token = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
+            var tokenHash = HashChallengeToken(token);
+            var code = CriarCodigoDeVerificacao();
+            _context.LoginVerificationChallenges.Add(new LoginVerificationChallenge
+            {
+                UserId = user.Id,
+                ChallengeTokenHash = tokenHash,
+                ProtectedCode = _dataProtectionProvider.CreateProtector("GestPro.LoginVerificationCode.v1")
+                    .CreateProtector(tokenHash).Protect(code),
+                SecurityStamp = user.SecurityStamp,
+                CreatedAt = now,
+                LastSentAt = now,
+                ExpiresAt = now.AddMinutes(10)
+            });
+            await _context.SaveChangesAsync();
+
+            try
+            {
+                await _emailSender.SendLoginVerificationCodeAsync(user.Email, code);
+                return token;
+            }
+            catch (Exception exception) when (exception is HttpRequestException or SmtpException
+                or InvalidOperationException or TaskCanceledException)
+            {
+                var failedChallenge = await _context.LoginVerificationChallenges
+                    .SingleAsync(c => c.ChallengeTokenHash == HashChallengeToken(token));
+                failedChallenge.UsedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+                _logger.LogError("Envio do código de login falhou para UserId {UserId} ({FailureType}).",
+                    user.Id, exception.GetType().Name);
+                return null;
+            }
+        }
+
+        private async Task<IActionResult> ConcluirLoginAsync(User user, bool rememberMe, string? returnUrl)
+        {
             var claimsIdentity = CriarIdentidade(user);
-
-            // Leitura única em Services/SessaoConfig; com "lembrar", vale 14 dias.
             var sessionHours = SessaoConfig.LerHoras(_configuration);
-
-            // Cache de validação do stamp vence antes do SignInAsync emitir o novo.
             SecurityStampCache.Invalidar(user.Id);
 
             var authProperties = new AuthenticationProperties
             {
-                IsPersistent = model.RememberMe,
-                ExpiresUtc = model.RememberMe
+                IsPersistent = rememberMe,
+                ExpiresUtc = rememberMe
                     ? DateTimeOffset.UtcNow.AddDays(14)
                     : DateTimeOffset.UtcNow.AddHours(sessionHours)
             };
@@ -103,17 +331,34 @@ namespace GestPro.Controllers
                 new ClaimsPrincipal(claimsIdentity),
                 authProperties);
 
-            // Trilha de auditoria: login bem-sucedido com IP de origem.
-            _logger.LogInformation("Login bem-sucedido para {Username} (ID {UserId}) de {Ip}",
-                user.Username, user.Id, HttpContext.Connection.RemoteIpAddress);
+            _logger.LogInformation("Login bem-sucedido para UserId {UserId} de {Ip}",
+                user.Id, HttpContext.Connection.RemoteIpAddress);
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-            {
                 return Redirect(returnUrl);
-            }
 
             return RedirectToAction("Index", "Dashboard");
         }
+
+        private IActionResult FalhaVerificacao(
+            LoginVerificationViewModel model, string message, bool redirect)
+        {
+            if (redirect)
+            {
+                TempData["ErrorMessage"] = message;
+                return RedirectToAction(nameof(Login));
+            }
+
+            ModelState.AddModelError(string.Empty, message);
+            model.Code = string.Empty;
+            return View("VerifyLogin", model);
+        }
+
+        private static string CriarCodigoDeVerificacao() =>
+            RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
+
+        private static string HashChallengeToken(string token) =>
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
         [HttpGet]
         public IActionResult Register() => View();

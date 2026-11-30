@@ -132,6 +132,8 @@ builder.Services.AddRateLimiter(options =>
             Window = TimeSpan.FromMinutes(1),
             QueueLimit = 0
         }));
+    options.AddPolicy("login-verification", ctx => FixedPerClient(ctx, 10, TimeSpan.FromMinutes(1)));
+    options.AddPolicy("login-code-resend", ctx => FixedPerClient(ctx, 1, TimeSpan.FromMinutes(2)));
     options.AddPolicy("document-validation", ctx => FixedPerClient(ctx, 30, TimeSpan.FromMinutes(1)));
     options.AddPolicy("register", ctx => FixedPerClient(ctx, 5, TimeSpan.FromMinutes(1)));
     options.AddPolicy("resend-confirmation", ctx => FixedPerClient(ctx, 1, TimeSpan.FromMinutes(2)));

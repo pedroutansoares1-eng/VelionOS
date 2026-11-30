@@ -3,7 +3,7 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     // Port fiel 1:1 do mock login_executivo (Sovereign Slate, Tailwind compilado).
-    // Conteúdo dos painéis = recursos reais do Vélion OS; nada de VDR/SSO/2FA fictícios.
+    // Conteúdo dos painéis = recursos reais do Vélion OS.
     Layout = null;
     var modoDeCadastro = PoliticaDeCadastro.Ler(Configuration);
 }
@@ -40,6 +40,12 @@
             <div class="p-3 rounded-lg bg-primary-fixed text-on-primary-fixed font-body-md text-body-md flex items-center gap-2">
                 <span class="material-symbols-outlined text-[20px]">check_circle</span>
                 <span>@TempData["SuccessMessage"]</span>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="p-3 rounded-lg bg-error-container text-on-error-container font-body-md text-body-md" role="alert">
+                @TempData["ErrorMessage"]
             </div>
         }
         <div class="flex flex-wrap items-center justify-between gap-space-sm">

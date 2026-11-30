@@ -18,6 +18,20 @@ namespace GestPro.ViewModels
         public bool RememberMe { get; set; }
     }
 
+    public class LoginVerificationViewModel
+    {
+        [Required]
+        public string ChallengeToken { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Informe o código enviado por e-mail")]
+        [RegularExpression(@"^\d{6}$", ErrorMessage = "Informe o código de 6 dígitos")]
+        [Display(Name = "Código de verificação")]
+        public string Code { get; set; } = string.Empty;
+
+        public bool RememberMe { get; set; }
+        public string? ReturnUrl { get; set; }
+    }
+
     public class UserCreateViewModel
     {
         [Required(ErrorMessage = "Informe o usuário")]

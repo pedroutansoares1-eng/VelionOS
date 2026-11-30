@@ -174,14 +174,7 @@ public class Fase9FlowTests
             BaseAddress = new Uri("https://localhost"),
             AllowAutoRedirect = false
         });
-        var loginToken = await novo.GetAntiForgeryTokenAsync("/Account/Login");
-        var login = await novo.PostAsync("/Account/Login", new FormUrlEncodedContent(
-            new Dictionary<string, string>
-            {
-                ["Username"] = username,
-                ["Password"] = password,
-                ["__RequestVerificationToken"] = loginToken
-            }));
+        var login = await _factory.CompleteLoginAsync(novo, username, password);
 
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         Assert.Contains("/Dashboard", login.Headers.Location!.ToString());
