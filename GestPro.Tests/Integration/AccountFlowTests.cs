@@ -1,5 +1,8 @@
 using System.Net;
+using GestPro.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GestPro.Tests.Integration;
 
@@ -65,6 +68,25 @@ public class AccountFlowTests
     }
 
     [Fact]
+    public async Task Login_EmailValidoNormalizado_AutenticaEDaAcesso()
+    {
+        using var client = NewClient();
+        var token = await client.GetAntiForgeryTokenAsync("/Account/Login");
+
+        var response = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["Username"] = " ADMIN@GESTPRO.COM ",
+                ["Password"] = GestProWebAppFactory.AdminPassword,
+                ["__RequestVerificationToken"] = token
+            }));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/Dashboard", GestProWebAppFactory.CaminhoDoRedirecionamento(response));
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Dashboard")).StatusCode);
+    }
+
+    [Fact]
     public async Task Login_CredenciaisInvalidas_NaoAutentica()
     {
         using var client = NewClient();
@@ -83,6 +105,61 @@ public class AccountFlowTests
 
         var dashboard = await client.GetAsync("/Dashboard");
         Assert.Equal(HttpStatusCode.Redirect, dashboard.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_EmailComSenhaInvalida_NaoAutentica()
+    {
+        using var client = NewClient();
+        var token = await client.GetAntiForgeryTokenAsync("/Account/Login");
+
+        var response = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["Username"] = "admin@gestpro.com",
+                ["Password"] = "senha-errada-123",
+                ["__RequestVerificationToken"] = token
+            }));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/Dashboard")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_EmailDeContaBloqueada_NaoContornaLockout()
+    {
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var admin = await db.Users.SingleAsync(u => u.UsernameNormalized == GestProWebAppFactory.AdminUser);
+            admin.LockoutEnd = DateTime.UtcNow.AddMinutes(5);
+            await db.SaveChangesAsync();
+        }
+
+        try
+        {
+            using var client = NewClient();
+            var token = await client.GetAntiForgeryTokenAsync("/Account/Login");
+            var response = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(
+                new Dictionary<string, string>
+                {
+                    ["Username"] = "admin@gestpro.com",
+                    ["Password"] = GestProWebAppFactory.AdminPassword,
+                    ["__RequestVerificationToken"] = token
+                }));
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains("Conta bloqueada temporariamente", await response.Content.ReadAsStringAsync());
+            Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/Dashboard")).StatusCode);
+        }
+        finally
+        {
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var admin = await db.Users.SingleAsync(u => u.UsernameNormalized == GestProWebAppFactory.AdminUser);
+            admin.LockoutEnd = null;
+            await db.SaveChangesAsync();
+        }
     }
 
     [Fact]

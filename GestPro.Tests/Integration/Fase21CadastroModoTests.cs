@@ -95,7 +95,7 @@ public class Fase21CadastroModoTests
 
         // Sem aprovação, o login é recusado com a mensagem do modo.
         using var tentativa = NovoCliente(factory);
-        var negado = await EntrarAsync(tentativa, pendente.Username, Senha);
+        var negado = await EntrarAsync(tentativa, pendente.Email, Senha);
         Assert.Equal(HttpStatusCode.OK, negado.StatusCode);
         var html = WebUtility.HtmlDecode(await negado.Content.ReadAsStringAsync());
         Assert.Contains("aguardando aprovação de um administrador", html);
