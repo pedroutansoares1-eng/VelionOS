@@ -16,7 +16,7 @@ namespace GestPro.Services
     /// <summary>
     /// Resultado da autenticação. <see cref="Usuario"/> traz a entidade rastreada
     /// (com estado de lockout atualizado); é <see langword="null"/> apenas quando
-    /// o username não existe e a senha falhou.
+    /// o identificador não existe e a senha falhou.
     /// </summary>
     public sealed record ResultadoAutenticacao(ResultadoLogin Resultado, User? Usuario);
 
@@ -26,7 +26,7 @@ namespace GestPro.Services
         /// Verifica credenciais e aplica lockout de contas. As mensagens ao
         /// usuário e a trilha de auditoria ficam com quem chama.
         /// </summary>
-        Task<ResultadoAutenticacao> TentarAutenticarAsync(string username, string senha);
+        Task<ResultadoAutenticacao> TentarAutenticarAsync(string identificador, string senha);
     }
 
     public sealed class SignInService : ISignInService
@@ -41,17 +41,22 @@ namespace GestPro.Services
 
         public SignInService(AppDbContext context) => _context = context;
 
-        public async Task<ResultadoAutenticacao> TentarAutenticarAsync(string username, string senha)
+        public async Task<ResultadoAutenticacao> TentarAutenticarAsync(string identificador, string senha)
         {
-            var usernameKey = Normalization.Key(username);
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.UsernameNormalized == usernameKey);
+            var identificadorKey = Normalization.Key(identificador);
+            // Se um identificador coincidir com o username de uma conta e o
+            // e-mail de outra, o username prevalece para evitar trocar de conta.
+            var user = await _context.Users
+                .Where(u => u.UsernameNormalized == identificadorKey || u.EmailNormalized == identificadorKey)
+                .OrderByDescending(u => u.UsernameNormalized == identificadorKey)
+                .FirstOrDefaultAsync();
             if (user?.LockoutEnabled == true && user.LockoutEnd > DateTime.UtcNow)
             {
                 return new(ResultadoLogin.Bloqueado, user);
             }
 
             // BCrypt roda mesmo quando o usuário não existe (hash dummy), para
-            // igualar o tempo de resposta e evitar enumeração de usernames.
+            // igualar o tempo de resposta e evitar enumeração de contas.
             var validPassword = BCrypt.Net.BCrypt.Verify(senha, user?.PasswordHash ?? DummyPasswordHash)
                 && user != null;
             if (validPassword && !user!.EmailConfirmado)

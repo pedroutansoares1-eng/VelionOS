@@ -5,8 +5,8 @@ namespace GestPro.ViewModels
 {
     public class LoginViewModel
     {
-        [Required(ErrorMessage = "Informe o nome de usuário")]
-        [Display(Name = "Usuário")]
+        [Required(ErrorMessage = "Informe o usuário ou e-mail")]
+        [Display(Name = "Usuário ou e-mail")]
         public string Username { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Informe a senha")]
