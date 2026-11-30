@@ -49,6 +49,28 @@ public class Fase14RelatoriosTests
     private Task<int> PrimeiroClienteAsync()
         => WithDbAsync(db => db.Customers.OrderBy(c => c.Id).Select(c => c.Id).FirstAsync());
 
+    private async Task<(string Username, string Password)> CriarVendedorAsync()
+    {
+        var sufixo = Guid.NewGuid().ToString("N")[..8];
+        const string senha = "Venda#Teste2026";
+        await WithDbAsync(async db =>
+        {
+            db.Users.Add(new User
+            {
+                Username = $"vend{sufixo}",
+                Email = $"vend{sufixo}@exemplo.com",
+                FullName = "Vendedor de Relatório",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(senha),
+                Role = "Vendedor",
+                EmailConfirmado = true
+            });
+            await db.SaveChangesAsync();
+            return true;
+        });
+
+        return ($"vend{sufixo}", senha);
+    }
+
     private static async Task<HttpResponseMessage> PostFormAsync(HttpClient client, string caminho, Dictionary<string, string> campos)
     {
         campos["__RequestVerificationToken"] = await client.GetAntiForgeryTokenAsync("/Orders/Create");
@@ -200,6 +222,74 @@ public class Fase14RelatoriosTests
         var planilha = await LerPlanilhaAsync(await client.GetAsync("/Reports/ExportFinancialExcel?type=Saída"));
 
         Assert.False(PlanilhaContem(planilha, descricao), "Uma entrada não pode sair no relatório filtrado por saídas.");
+    }
+
+    [Fact]
+    public async Task ExportFinancialExcel_VendedoresVeemSomenteTransacoesDosPropriosPedidos_AdminVeTudo()
+    {
+        var vendedorA = await VendedorAsync();
+        var novoVendedor = await CriarVendedorAsync();
+        var vendedorB = await _factory.GetAuthenticatedClientAsync(novoVendedor.Username, novoVendedor.Password);
+        var admin = await AdminAsync();
+        var descricoes = await WithDbAsync(async db =>
+        {
+            var vendedorAId = await db.Users.Where(u => u.Username == GestProWebAppFactory.VendedorUser)
+                .Select(u => u.Id).SingleAsync();
+            var vendedorBId = await db.Users.Where(u => u.Username == novoVendedor.Username)
+                .Select(u => u.Id).SingleAsync();
+            var adminId = await db.Users.Where(u => u.Username == GestProWebAppFactory.AdminUser)
+                .Select(u => u.Id).SingleAsync();
+            var sufixo = Guid.NewGuid().ToString("N")[..8];
+            var clientes = new[]
+            {
+                new Customer { Name = $"Cliente Relatório A {sufixo}", Phone = "11999991111" },
+                new Customer { Name = $"Cliente Relatório B {sufixo}", Phone = "11999992222" },
+                new Customer { Name = $"Cliente Relatório Admin {sufixo}", Phone = "11999993333" }
+            };
+            db.Customers.AddRange(clientes);
+            await db.SaveChangesAsync();
+
+            var pedidos = new[]
+            {
+                new Order { OrderNumber = $"REL-A-{sufixo}", CustomerId = clientes[0].Id, UserId = vendedorAId, Status = "Pendente", OrderDate = DateTime.UtcNow, TotalAmount = 100m },
+                new Order { OrderNumber = $"REL-B-{sufixo}", CustomerId = clientes[1].Id, UserId = vendedorBId, Status = "Pendente", OrderDate = DateTime.UtcNow, TotalAmount = 200m },
+                new Order { OrderNumber = $"REL-ADM-{sufixo}", CustomerId = clientes[2].Id, UserId = adminId, Status = "Pendente", OrderDate = DateTime.UtcNow, TotalAmount = 300m }
+            };
+            db.Orders.AddRange(pedidos);
+            await db.SaveChangesAsync();
+
+            var transacoes = new[]
+            {
+                $"Relatorio vendedor A {sufixo}",
+                $"Relatorio vendedor B {sufixo}",
+                $"Relatorio admin {sufixo}",
+                $"Relatorio sem pedido {sufixo}"
+            };
+            db.FinancialTransactions.AddRange(
+                new FinancialTransaction { Description = transacoes[0], Type = "Entrada", Category = "Vendas", Amount = 10m, Date = DateTime.UtcNow, OrderId = pedidos[0].Id, CustomerId = clientes[0].Id },
+                new FinancialTransaction { Description = transacoes[1], Type = "Entrada", Category = "Vendas", Amount = 20m, Date = DateTime.UtcNow, OrderId = pedidos[1].Id, CustomerId = clientes[1].Id },
+                new FinancialTransaction { Description = transacoes[2], Type = "Entrada", Category = "Vendas", Amount = 30m, Date = DateTime.UtcNow, OrderId = pedidos[2].Id, CustomerId = clientes[2].Id },
+                new FinancialTransaction { Description = transacoes[3], Type = "Saída", Category = "Outros", Amount = 40m, Date = DateTime.UtcNow, CustomerId = clientes[0].Id });
+            await db.SaveChangesAsync();
+            return transacoes;
+        });
+
+        var planilhaA = await LerPlanilhaAsync(await vendedorA.GetAsync("/Reports/ExportFinancialExcel"));
+        var planilhaB = await LerPlanilhaAsync(await vendedorB.GetAsync("/Reports/ExportFinancialExcel"));
+        var planilhaAdmin = await LerPlanilhaAsync(await admin.GetAsync("/Reports/ExportFinancialExcel"));
+
+        Assert.True(PlanilhaContem(planilhaA, descricoes[0]));
+        Assert.False(PlanilhaContem(planilhaA, descricoes[1]));
+        Assert.False(PlanilhaContem(planilhaA, descricoes[2]));
+        Assert.False(PlanilhaContem(planilhaA, descricoes[3]));
+
+        Assert.True(PlanilhaContem(planilhaB, descricoes[1]));
+        Assert.False(PlanilhaContem(planilhaB, descricoes[0]));
+        Assert.False(PlanilhaContem(planilhaB, descricoes[2]));
+        Assert.False(PlanilhaContem(planilhaB, descricoes[3]));
+
+        foreach (var descricao in descricoes)
+            Assert.True(PlanilhaContem(planilhaAdmin, descricao));
     }
 
     // ---------- PDF de pedido ----------

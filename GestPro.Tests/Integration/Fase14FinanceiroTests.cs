@@ -49,6 +49,28 @@ public class Fase14FinanceiroTests
     private Task<int> PrimeiroClienteAsync()
         => WithDbAsync(db => db.Customers.OrderBy(c => c.Id).Select(c => c.Id).FirstAsync());
 
+    private async Task<(string Username, string Password)> CriarVendedorAsync()
+    {
+        var sufixo = Guid.NewGuid().ToString("N")[..8];
+        const string senha = "Venda#Teste2026";
+        await WithDbAsync(async db =>
+        {
+            db.Users.Add(new User
+            {
+                Username = $"vend{sufixo}",
+                Email = $"vend{sufixo}@exemplo.com",
+                FullName = "Vendedor de Teste",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(senha),
+                Role = "Vendedor",
+                EmailConfirmado = true
+            });
+            await db.SaveChangesAsync();
+            return true;
+        });
+
+        return ($"vend{sufixo}", senha);
+    }
+
     private static async Task<HttpResponseMessage> PostFormAsync(
         HttpClient client, string caminho, Dictionary<string, string> campos, string? caminhoDoToken = null)
     {
@@ -424,6 +446,85 @@ public class Fase14FinanceiroTests
     /// </remarks>
     private static int _dia;
     private static DateTime ProximoDia() => new DateTime(2031, 1, 1).AddDays(Interlocked.Increment(ref _dia));
+
+    [Fact]
+    public async Task FinanceiroEVendedores_DevedoresETransacoes_SaoEscopadosPorPedidoEAdminVeTudo()
+    {
+        var vendedorA = await VendedorAsync();
+        var novoVendedor = await CriarVendedorAsync();
+        var vendedorB = await _factory.GetAuthenticatedClientAsync(novoVendedor.Username, novoVendedor.Password);
+        var admin = await AdminAsync();
+        var dados = await WithDbAsync(async db =>
+        {
+            var vendedorAId = await db.Users.Where(u => u.Username == GestProWebAppFactory.VendedorUser)
+                .Select(u => u.Id).SingleAsync();
+            var vendedorBId = await db.Users.Where(u => u.Username == novoVendedor.Username)
+                .Select(u => u.Id).SingleAsync();
+            var adminId = await db.Users.Where(u => u.Username == GestProWebAppFactory.AdminUser)
+                .Select(u => u.Id).SingleAsync();
+            var sufixo = Guid.NewGuid().ToString("N")[..8];
+            var clientes = new[]
+            {
+                new Customer { Name = $"Cliente Financeiro A {sufixo}", Phone = "11999991111" },
+                new Customer { Name = $"Cliente Financeiro B {sufixo}", Phone = "11999992222" },
+                new Customer { Name = $"Cliente Financeiro Admin {sufixo}", Phone = "11999993333" }
+            };
+            db.Customers.AddRange(clientes);
+            await db.SaveChangesAsync();
+
+            var pedidos = new[]
+            {
+                new Order { OrderNumber = $"FIN-A-{sufixo}", CustomerId = clientes[0].Id, UserId = vendedorAId, Status = "Pendente", OrderDate = DateTime.UtcNow, TotalAmount = 111m },
+                new Order { OrderNumber = $"FIN-B-{sufixo}", CustomerId = clientes[1].Id, UserId = vendedorBId, Status = "Pendente", OrderDate = DateTime.UtcNow, TotalAmount = 222m },
+                new Order { OrderNumber = $"FIN-ADM-{sufixo}", CustomerId = clientes[2].Id, UserId = adminId, Status = "Pendente", OrderDate = DateTime.UtcNow, TotalAmount = 333m }
+            };
+            db.Orders.AddRange(pedidos);
+            await db.SaveChangesAsync();
+
+            var descricoes = new[]
+            {
+                $"Transacao vendedor A {sufixo}",
+                $"Transacao vendedor B {sufixo}",
+                $"Transacao admin {sufixo}",
+                $"Transacao sem pedido {sufixo}"
+            };
+            db.FinancialTransactions.AddRange(
+                new FinancialTransaction { Description = descricoes[0], Type = "Entrada", Category = "Vendas", Amount = 11m, Date = DateTime.UtcNow, OrderId = pedidos[0].Id, CustomerId = clientes[0].Id },
+                new FinancialTransaction { Description = descricoes[1], Type = "Entrada", Category = "Vendas", Amount = 22m, Date = DateTime.UtcNow, OrderId = pedidos[1].Id, CustomerId = clientes[1].Id },
+                new FinancialTransaction { Description = descricoes[2], Type = "Entrada", Category = "Vendas", Amount = 33m, Date = DateTime.UtcNow, OrderId = pedidos[2].Id, CustomerId = clientes[2].Id },
+                new FinancialTransaction { Description = descricoes[3], Type = "Saída", Category = "Outros", Amount = 44m, Date = DateTime.UtcNow, CustomerId = clientes[0].Id });
+            await db.SaveChangesAsync();
+
+            return (Clientes: clientes.Select(c => c.Name).ToArray(), Descricoes: descricoes);
+        });
+
+        var financeiroA = await vendedorA.GetStringAsync("/Financial");
+        var devedoresA = await vendedorA.GetStringAsync("/Financial/Debtors");
+        var financeiroB = await vendedorB.GetStringAsync("/Financial");
+        var devedoresB = await vendedorB.GetStringAsync("/Financial/Debtors");
+        var financeiroAdmin = await admin.GetStringAsync("/Financial");
+        var devedoresAdmin = await admin.GetStringAsync("/Financial/Debtors");
+
+        Assert.Contains(dados.Descricoes[0], financeiroA);
+        Assert.DoesNotContain(dados.Descricoes[1], financeiroA);
+        Assert.DoesNotContain(dados.Descricoes[2], financeiroA);
+        Assert.DoesNotContain(dados.Descricoes[3], financeiroA);
+        Assert.Contains(dados.Clientes[0], devedoresA);
+        Assert.DoesNotContain(dados.Clientes[1], devedoresA);
+        Assert.DoesNotContain(dados.Clientes[2], devedoresA);
+
+        Assert.Contains(dados.Descricoes[1], financeiroB);
+        Assert.DoesNotContain(dados.Descricoes[0], financeiroB);
+        Assert.DoesNotContain(dados.Descricoes[2], financeiroB);
+        Assert.DoesNotContain(dados.Clientes[0], devedoresB);
+        Assert.Contains(dados.Clientes[1], devedoresB);
+        Assert.DoesNotContain(dados.Clientes[2], devedoresB);
+
+        foreach (var descricao in dados.Descricoes)
+            Assert.Contains(descricao, financeiroAdmin);
+        foreach (var cliente in dados.Clientes)
+            Assert.Contains(cliente, devedoresAdmin);
+    }
 
     /// <summary>
     /// Insere lançamentos no dia informado, longe do seed (que usa datas

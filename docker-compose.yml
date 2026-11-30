@@ -1,6 +1,6 @@
 # Vélion OS — execução local/produção em um host único.
 #
-#   cp .env.example .env      # preencha as três senhas obrigatórias
+#   cp .env.example .env      # preencha senhas e o certificado PFX de produção
 #   docker compose up --build -d
 #   curl -fsS http://localhost:8080/health
 #
@@ -38,6 +38,8 @@ services:
       DATABASE_URL: "Host=db;Database=velion;Username=velion;Password=${POSTGRES_PASSWORD};SSL Mode=Disable"
       GESTPRO_ADMIN_PASSWORD: "${GESTPRO_ADMIN_PASSWORD:?defina GESTPRO_ADMIN_PASSWORD no .env}"
       GESTPRO_VENDEDOR_PASSWORD: "${GESTPRO_VENDEDOR_PASSWORD:?defina GESTPRO_VENDEDOR_PASSWORD no .env}"
+      GESTPRO_DATAPROTECTION_CERT_BASE64: "${GESTPRO_DATAPROTECTION_CERT_BASE64:?defina GESTPRO_DATAPROTECTION_CERT_BASE64 no .env}"
+      GESTPRO_DATAPROTECTION_CERT_PASSWORD: "${GESTPRO_DATAPROTECTION_CERT_PASSWORD:-}"
       # Host público usado nos links de e-mail. Sem ele o sistema sobe, mas não
       # gera link de confirmação/recuperação (falha fechada contra host falso).
       App__PublicUrl: "${APP_PUBLIC_URL:-http://localhost:8080}"
