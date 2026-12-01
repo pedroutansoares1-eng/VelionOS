@@ -2450,6 +2450,11 @@
   .active\:scale-\[0\.99\]:active {
     scale: 0.99;
   }
+  @media (width >= 1400px) {
+    .min-\[1400px\]\:flex {
+      display: flex;
+    }
+  }
   @media (width >= 40rem) {
     .sm\:flex {
       display: flex;
@@ -2569,12 +2574,6 @@
     .lg\:block {
       display: block;
     }
-    .lg\:flex {
-      display: flex;
-    }
-    .lg\:hidden {
-      display: none;
-    }
     .lg\:w-auto {
       width: auto;
     }
@@ -2618,6 +2617,9 @@
   @media (width >= 80rem) {
     .xl\:flex {
       display: flex;
+    }
+    .xl\:hidden {
+      display: none;
     }
   }
 }

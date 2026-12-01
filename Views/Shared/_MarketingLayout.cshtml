@@ -2,7 +2,7 @@
     // Port fiel 1:1 da marcação Stich "Sovereign Slate" — Tailwind compilado (src/tw.css).
     var active = ViewData["ActiveNav"] as string ?? "";
     string NavClass(string key) => active == key
-        ? "text-primary font-bold bg-surface-container-low rounded-xl px-space-md py-space-xs"
+        ? "text-primary font-bold bg-surface-container-low rounded-xl px-space-sm py-space-xs"
         : "text-on-surface-variant hover:text-on-surface transition-colors py-space-xs px-space-sm";
 }
 <!DOCTYPE html>
@@ -32,32 +32,32 @@
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased">
 <header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-    <div class="h-20 max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop flex items-center justify-between gap-gutter">
-        <div class="flex items-center gap-space-md">
+    <div class="h-20 max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop flex items-center justify-between gap-4">
+        <div class="flex shrink-0 items-center gap-space-md">
             <a asp-controller="Home" asp-action="Index" class="flex items-center gap-space-sm" aria-label="Vértice Negócios — início">
                 <img alt="Logotipo Vértice Negócios" class="h-8 w-auto object-contain" src="~/logo-vertice.svg" />
                 <span class="font-title-md text-title-md text-primary tracking-tight">Vértice Negócios</span>
             </a>
         </div>
-        <nav class="hidden lg:flex items-center gap-gutter" aria-label="Navegação principal">
-            <a class="font-label-lg text-label-lg @NavClass("home")" asp-controller="Home" asp-action="Index">Início</a>
-            <a class="font-label-lg text-label-lg @NavClass("services")" href="/servicos">Serviços &amp; Soluções</a>
-            <a class="font-label-lg text-label-lg @NavClass("about")" href="/sobre">Sobre Nós</a>
-            <a class="font-label-lg text-label-lg @NavClass("cases")" href="/casos">Casos de Sucesso</a>
-            <a class="font-label-lg text-label-lg @NavClass("contact")" href="/contato">Contato</a>
+        <nav class="hidden xl:flex shrink-0 items-center gap-2 whitespace-nowrap" aria-label="Navegação principal">
+            <a class="font-label-lg text-label-lg whitespace-nowrap @NavClass("home")" asp-controller="Home" asp-action="Index">Início</a>
+            <a class="font-label-lg text-label-lg whitespace-nowrap @NavClass("services")" href="/servicos">Serviços &amp; Soluções</a>
+            <a class="font-label-lg text-label-lg whitespace-nowrap @NavClass("about")" href="/sobre">Sobre Nós</a>
+            <a class="font-label-lg text-label-lg whitespace-nowrap @NavClass("cases")" href="/casos">Casos de Sucesso</a>
+            <a class="font-label-lg text-label-lg whitespace-nowrap @NavClass("contact")" href="/contato">Contato</a>
         </nav>
-        <div class="flex items-center gap-gutter-sm">
-            <div class="hidden xl:flex flex-col text-right">
+        <div class="flex shrink-0 items-center gap-3">
+            <div class="hidden min-[1400px]:flex shrink-0 flex-col text-right whitespace-nowrap">
                 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Canal Executivo</span>
                 <a href="tel:08007204000" class="font-headline-sm text-headline-sm text-on-surface font-semibold">0800 720 4000</a>
             </div>
-            <a class="hidden md:inline-flex items-center justify-center min-h-[44px] px-space-lg rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container transition-colors" href="/contato">Fale com um Especialista</a>
+            <a class="hidden md:inline-flex shrink-0 items-center justify-center min-h-[44px] px-space-lg rounded-xl bg-primary text-on-primary font-label-lg text-label-lg whitespace-nowrap shadow-sm hover:bg-primary-container transition-colors" href="/contato">Fale com um Especialista</a>
             <a href="/Account/Login" class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg px-space-xs sm:px-space-sm text-primary font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-low transition-colors"
                aria-label="Acessar o Portal do Cliente" title="Portal do Cliente">
                 <span class="sm:hidden">Entrar</span>
                 <span class="hidden sm:inline">Portal do Cliente</span>
             </a>
-            <details class="lg:hidden relative">
+            <details class="xl:hidden relative">
                 <summary class="list-none cursor-pointer p-2 rounded-lg hover:bg-surface-container-low" aria-label="Abrir menu">
                     <span class="material-symbols-outlined text-[24px] text-on-surface">menu</span>
                 </summary>
