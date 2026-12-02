@@ -1,24 +1,21 @@
 @{
-    // Port fiel 1:1 da marcação Stich "Sovereign Slate" — Tailwind compilado (src/tw.css).
+    // Design system "Sovereign Slate" — Vélion Gerenciamento de Negócios (Tailwind compilado em src/tw.css).
     var active = ViewData["ActiveNav"] as string ?? "";
     string NavClass(string key) => active == key
-        ? "text-primary font-bold bg-surface-container-low rounded-xl px-space-sm py-space-xs"
-        : "text-on-surface-variant hover:text-on-surface transition-colors py-space-xs px-space-sm";
+        ? "text-primary font-semibold py-space-xs transition-colors"
+        : "text-on-surface-variant hover:text-on-surface transition-colors py-space-xs font-medium";
 }
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] — Vértice Negócios</title>
-    <meta name="description" content="@(ViewData["Description"] ?? "Consultoria estratégica e gestão de negócios para pequenas e médias empresas: finanças, processos, governança e crescimento sustentável.")" />
+    <title>@ViewData["Title"] — Vélion | Governança &amp; Gestão</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "Governança prática e gestão financeira para empresas em crescimento sustentável: controladoria, fluxo de caixa, processos e conselho.")" />
     <meta name="theme-color" content="#faf8ff" />
-    <meta property="og:title" content="@ViewData["Title"] — Vértice Negócios" />
-    <meta property="og:description" content="@(ViewData["Description"] ?? "Estratégia clara e resultados sustentáveis para o crescimento da sua empresa.")" />
+    <meta property="og:title" content="@ViewData["Title"] — Vélion | Governança &amp; Gestão" />
+    <meta property="og:description" content="@(ViewData["Description"] ?? "Governança prática e gestão financeira para empresas em crescimento sustentável.")" />
     <meta property="og:type" content="website" />
-    @* og:url nunca vem do header Host: um cliente pode apontá-lo para o próprio
-       domínio (Open Graph spoofing / cache poisoning). Quando App:PublicUrl está
-       configurada ele manda; sem ela o og:url não é emitido. *@
     @* og:url nunca vem do header Host (spoofing): só o middleware define OgUrl. *@
     <meta property="og:url" content="@(Context.Items["OgUrl"] as string ?? string.Empty)" />
     <link rel="preload" href="~/fonts/hkg-700-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -27,97 +24,114 @@
     <link rel="stylesheet" href="~/css/tw.css" asp-append-version="true" />
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <script type="application/ld+json" nonce="@Context.Items["CspNonce"]">
-    {"@@context":"https://schema.org","@@type":"ProfessionalService","name":"Vértice Negócios","slogan":"Estratégia clara e resultados sustentáveis para o crescimento da sua empresa"}
+    {"@@context":"https://schema.org","@@type":"ProfessionalService","name":"Vélion Gerenciamento de Negócios","slogan":"Governança prática e gestão financeira para empresas em crescimento sustentável"}
     </script>
 </head>
-<body class="bg-background font-body-md text-on-surface antialiased">
-<header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-    <div class="h-20 max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop flex items-center justify-between gap-4">
-        <div class="flex shrink-0 items-center gap-space-md">
-            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-space-sm" aria-label="Vértice Negócios — início">
-                <img alt="Logotipo Vértice Negócios" class="h-8 w-auto object-contain" src="~/logo-vertice.svg" />
-                <span class="font-title-md text-title-md text-primary tracking-tight">Vértice Negócios</span>
+<body class="bg-surface font-body-md text-on-surface antialiased">
+<header class="fixed top-0 left-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-20 max-w-7xl mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop flex items-center justify-between gap-gutter">
+        <div class="flex items-center gap-space-md">
+            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-space-sm" aria-label="Vélion — início">
+                <img alt="Logotipo Vélion" class="h-8 w-auto object-contain" src="~/logo-vertice.svg" />
+                <span class="font-title-md text-title-md text-on-surface tracking-tight font-bold">Vélion</span>
             </a>
+            <span class="hidden xl:inline-block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant/70 pl-space-xs border-l border-outline-variant/40">Governança &amp; Gestão</span>
         </div>
-        <nav class="hidden xl:flex shrink-0 items-center gap-2 whitespace-nowrap" aria-label="Navegação principal">
-            <a class="font-label-lg text-label-lg whitespace-nowrap @NavClass("home")" asp-controller="Home" asp-action="Index">Início</a>
-            <a class="font-label-lg text-label-lg whitespace-nowrap @NavClass("services")" href="/servicos">Serviços &amp; Soluções</a>
-            <a class="font-label-lg text-label-lg whitespace-nowrap @NavClass("about")" href="/sobre">Sobre Nós</a>
-            <a class="font-label-lg text-label-lg whitespace-nowrap @NavClass("cases")" href="/casos">Casos de Sucesso</a>
-            <a class="font-label-lg text-label-lg whitespace-nowrap @NavClass("contact")" href="/contato">Contato</a>
+        <nav class="hidden lg:flex items-center gap-space-lg" aria-label="Navegação principal">
+            <a class="font-label-md text-label-md @NavClass("home")" asp-controller="Home" asp-action="Index">Início</a>
+            <a class="font-label-md text-label-md @NavClass("services")" href="/servicos">Soluções &amp; Especialidades</a>
+            <a class="font-label-md text-label-md @NavClass("about")" href="/sobre">Metodologia &amp; Sobre</a>
+            <a class="font-label-md text-label-md @NavClass("cases")" href="/casos">Casos de Sucesso</a>
+            <a class="font-label-md text-label-md @NavClass("contact")" href="/contato">Contato</a>
         </nav>
-        <div class="flex shrink-0 items-center gap-3">
-            <div class="hidden min-[1400px]:flex shrink-0 flex-col text-right whitespace-nowrap">
-                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Canal Executivo</span>
-                <a href="tel:08007204000" class="font-headline-sm text-headline-sm text-on-surface font-semibold">0800 720 4000</a>
-            </div>
-            <a class="hidden md:inline-flex shrink-0 items-center justify-center min-h-[44px] px-space-lg rounded-xl bg-primary text-on-primary font-label-lg text-label-lg whitespace-nowrap shadow-sm hover:bg-primary-container transition-colors" href="/contato">Fale com um Especialista</a>
-            <a href="/Account/Login" class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg px-space-xs sm:px-space-sm text-primary font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-low transition-colors"
+        <div class="flex items-center gap-space-sm sm:gap-space-md">
+            <a href="/Account/Login" class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg px-space-sm sm:px-space-md text-on-surface hover:text-primary font-label-md text-label-md whitespace-nowrap transition-colors"
                aria-label="Acessar o Portal do Cliente" title="Portal do Cliente">
                 <span class="sm:hidden">Entrar</span>
                 <span class="hidden sm:inline">Portal do Cliente</span>
             </a>
-            <details class="xl:hidden relative">
+            <a class="hidden md:inline-flex items-center justify-center min-h-[44px] px-space-md rounded-lg bg-primary text-on-primary font-label-md text-label-md shadow-[0_2px_8px_-2px_rgba(0,104,93,0.3)] hover:bg-primary-container transition-all whitespace-nowrap" href="/Account/Register">Criar Conta</a>
+            <details class="lg:hidden relative">
                 <summary class="list-none cursor-pointer p-2 rounded-lg hover:bg-surface-container-low" aria-label="Abrir menu">
                     <span class="material-symbols-outlined text-[24px] text-on-surface">menu</span>
                 </summary>
                 <nav class="absolute right-0 top-12 w-64 rounded-xl bg-surface-container-lowest shadow-lg border border-surface-container-high p-space-md flex flex-col gap-1" aria-label="Menu mobile">
-                    <a class="font-label-lg text-label-lg @NavClass("home")" asp-controller="Home" asp-action="Index">Início</a>
-                    <a class="font-label-lg text-label-lg @NavClass("services")" href="/servicos">Serviços &amp; Soluções</a>
-                    <a class="font-label-lg text-label-lg @NavClass("about")" href="/sobre">Sobre Nós</a>
-                    <a class="font-label-lg text-label-lg @NavClass("cases")" href="/casos">Casos de Sucesso</a>
-                    <a class="font-label-lg text-label-lg @NavClass("contact")" href="/contato">Contato</a>
+                    <a class="font-label-md text-label-md px-space-sm py-space-xs rounded-lg @NavClass("home")" asp-controller="Home" asp-action="Index">Início</a>
+                    <a class="font-label-md text-label-md px-space-sm py-space-xs rounded-lg @NavClass("services")" href="/servicos">Soluções &amp; Especialidades</a>
+                    <a class="font-label-md text-label-md px-space-sm py-space-xs rounded-lg @NavClass("about")" href="/sobre">Metodologia &amp; Sobre</a>
+                    <a class="font-label-md text-label-md px-space-sm py-space-xs rounded-lg @NavClass("cases")" href="/casos">Casos de Sucesso</a>
+                    <a class="font-label-md text-label-md px-space-sm py-space-xs rounded-lg @NavClass("contact")" href="/contato">Contato</a>
                     <hr class="border-surface-container-high my-1" />
-                    <a class="font-label-lg text-label-lg text-primary px-space-sm py-space-xs" href="/Account/Login">Entrar no Portal do Cliente</a>
+                    <a class="font-label-md text-label-md text-primary px-space-sm py-space-xs" href="/Account/Login">Entrar no Portal do Cliente</a>
+                    <a class="font-label-md text-label-md text-on-surface-variant px-space-sm py-space-xs" href="/Account/Register">Criar Conta</a>
                 </nav>
             </details>
         </div>
     </div>
 </header>
-<main class="w-full pt-20 bg-background min-h-screen">
+<main class="w-full pt-20 bg-surface min-h-screen">
     @RenderBody()
 </main>
-<footer class="w-full bg-surface-container-low pt-space-xl pb-space-lg">
-    <div class="max-w-[1440px] mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg pb-space-xl">
-            <div class="flex flex-col gap-space-md">
+<footer class="w-full bg-surface-container-low text-on-surface border-t border-surface-container-high/60">
+    <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter-lg">
+            <div class="lg:col-span-2 flex flex-col gap-space-md">
                 <div class="flex items-center gap-space-sm">
-                    <img src="~/logo-vertice.svg" alt="" class="h-8 w-auto" />
-                    <span class="font-headline-sm text-headline-sm text-primary font-bold">Vértice Negócios</span>
+                    <img src="~/logo-vertice.svg" alt="" class="h-7 w-auto object-contain" />
+                    <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Vélion</span>
                 </div>
-                <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">Consultoria de alto escalão especializada em gestão corporativa, finanças estruturadas e transformação estratégica sustentável para líderes e conselhos de administração.</p>
-                <div class="flex items-center gap-space-md pt-space-xs text-on-surface-variant">
-                    <span class="font-label-sm text-label-sm bg-surface-container px-space-sm py-space-xs rounded">Governança &amp; Risco</span>
-                    <span class="font-label-sm text-label-sm bg-surface-container px-space-sm py-space-xs rounded">Gestão</span>
+                <p class="font-body-sm text-body-sm text-on-surface-variant max-w-sm leading-relaxed">
+                    Liderança em gerenciamento estratégico de negócios, governança corporativa ativa e controladoria orientada a liquidez e previsibilidade.
+                </p>
+                <div class="flex flex-col gap-space-xs pt-space-xs font-body-sm text-body-sm text-on-surface-variant">
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-primary text-[18px]">location_on</span>
+                        <span>Av. Brigadeiro Faria Lima, 3477 - 12º andar, Itaim Bibi, São Paulo - SP</span>
+                    </div>
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-primary text-[18px]">mail</span>
+                        <a class="hover:text-primary transition-colors" href="mailto:contato@velion.com.br">contato@velion.com.br</a>
+                    </div>
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-primary text-[18px]">call</span>
+                        <a class="hover:text-primary transition-colors" href="tel:+551130408800">+55 (11) 3040-8800</a>
+                        <span>·</span>
+                        <a class="hover:text-primary transition-colors" href="tel:08007204000">0800 720 4000</a>
+                    </div>
                 </div>
             </div>
             <div class="flex flex-col gap-space-sm">
-                <h4 class="font-title-md text-title-md text-on-surface mb-space-xs">Soluções</h4>
-                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Gestão Estratégica</a>
-                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Finanças &amp; Lucratividade</a>
-                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Processos &amp; Produtividade</a>
-                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Estratégia de Crescimento</a>
+                <span class="font-label-lg text-label-lg text-on-surface">Soluções</span>
+                <nav class="flex flex-col gap-space-xs" aria-label="Soluções">
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Controladoria &amp; DRE</a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Projeção de NCG &amp; Caixa</a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Governança &amp; Alçadas</a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/servicos">Otimização de Custos</a>
+                </nav>
             </div>
             <div class="flex flex-col gap-space-sm">
-                <h4 class="font-title-md text-title-md text-on-surface mb-space-xs">Institucional</h4>
-                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/sobre">Sobre a Vértice</a>
-                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/casos">Casos de Sucesso</a>
-                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/contato">Contato &amp; Diagnóstico</a>
-                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/termos">Termos de Uso</a>
+                <span class="font-label-lg text-label-lg text-on-surface">Institucional</span>
+                <nav class="flex flex-col gap-space-xs" aria-label="Institucional">
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/sobre">Metodologia &amp; Sobre</a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/casos">Casos de Sucesso</a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/contato">Contato &amp; Diagnóstico</a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/Account/Login">Entrar no Portal do Cliente</a>
+                </nav>
             </div>
             <div class="flex flex-col gap-space-sm">
-                <h4 class="font-title-md text-title-md text-on-surface mb-space-xs">Atendimento &amp; Localização</h4>
-                <p class="font-body-md text-body-md text-on-surface-variant">Av. Brigadeiro Faria Lima, 3477 - Itaim Bibi, São Paulo - SP</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">(11) 3040-8800 | <a href="tel:08007204000" class="hover:text-primary">0800 720 4000</a></p>
-                <p class="font-body-md text-body-md text-primary font-semibold">WhatsApp Corporativo: <a href="https://wa.me/5511988224000" target="_blank" rel="noopener" class="hover:text-primary">11 98822-4000</a></p>
-                <p class="font-body-sm text-body-sm text-on-surface-variant">Segunda a Sexta, das 08h às 18h</p>
+                <span class="font-label-lg text-label-lg text-on-surface">Privacidade &amp; LGPD</span>
+                <nav class="flex flex-col gap-space-xs" aria-label="Privacidade e Termos">
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/privacidade">Política de Privacidade</a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/termos">Termos de Uso</a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="/contato">Canal Corporativo &amp; NDA</a>
+                </nav>
             </div>
         </div>
-        <div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
-            <p>© @DateTime.Now.Year Vértice Negócios Consultoria Estratégica. Todos os direitos reservados.</p>
-            <div class="flex items-center gap-space-lg">
-                <a class="hover:text-primary transition-colors" href="/privacidade">Política de Privacidade</a>
-                <a class="hover:text-primary transition-colors" href="/Account/Login">Entrar no Portal do Cliente</a>
+        <div class="mt-space-xl pt-space-md border-t border-surface-container-high flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
+            <span>© @DateTime.Now.Year Vélion Gerenciamento de Negócios. Todos os direitos reservados.</span>
+            <div class="flex items-center gap-space-md">
+                <a class="font-label-sm text-label-sm hover:text-primary transition-colors" href="/privacidade">Conformidade LGPD</a>
+                <a class="font-label-sm text-label-sm hover:text-primary transition-colors" href="/termos">Compliance &amp; Ética</a>
             </div>
         </div>
     </div>
