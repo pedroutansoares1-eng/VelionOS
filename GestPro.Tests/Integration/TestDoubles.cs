@@ -60,7 +60,6 @@ public sealed class CapturingEmailSender : IEmailSender
 {
     private readonly List<CapturedEmail> _confirmations = new();
     private readonly List<CapturedEmail> _passwordResets = new();
-    private readonly List<CapturedEmail> _loginVerificationCodes = new();
 
     /// <summary>
     /// Faz os próximos envios falharem, como um servidor SMTP fora do ar.
@@ -82,11 +81,6 @@ public sealed class CapturingEmailSender : IEmailSender
         get { lock (_passwordResets) return _passwordResets.ToList(); }
     }
 
-    public IReadOnlyList<CapturedEmail> LoginVerificationCodes
-    {
-        get { lock (_loginVerificationCodes) return _loginVerificationCodes.ToList(); }
-    }
-
     public Task SendConfirmationAsync(string recipient, string confirmationLink, CancellationToken cancellationToken = default)
     {
         if (FalharNoEnvio) throw new InvalidOperationException("SMTP indisponível (dublê).");
@@ -100,14 +94,6 @@ public sealed class CapturingEmailSender : IEmailSender
         if (FalharNoEnvio) throw new InvalidOperationException("SMTP indisponível (dublê).");
 
         lock (_passwordResets) _passwordResets.Add(new CapturedEmail(recipient, resetLink));
-        return Task.CompletedTask;
-    }
-
-    public Task SendLoginVerificationCodeAsync(string recipient, string code, CancellationToken cancellationToken = default)
-    {
-        if (FalharNoEnvio) throw new InvalidOperationException("SMTP indisponível (dublê).");
-
-        lock (_loginVerificationCodes) _loginVerificationCodes.Add(new CapturedEmail(recipient, code));
         return Task.CompletedTask;
     }
 
@@ -126,14 +112,6 @@ public sealed class CapturingEmailSender : IEmailSender
         lock (_passwordResets)
         {
             return _passwordResets.LastOrDefault(e => e.Recipient.Equals(recipient, StringComparison.OrdinalIgnoreCase))?.Link;
-        }
-    }
-
-    public string? LastLoginVerificationCodeFor(string recipient)
-    {
-        lock (_loginVerificationCodes)
-        {
-            return _loginVerificationCodes.LastOrDefault(e => e.Recipient.Equals(recipient, StringComparison.OrdinalIgnoreCase))?.Link;
         }
     }
 }

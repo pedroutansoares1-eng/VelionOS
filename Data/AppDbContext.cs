@@ -18,7 +18,6 @@ namespace GestPro.Data
         public DbSet<Payment> Payments { get; set; } = null!;
         public DbSet<FinancialTransaction> FinancialTransactions { get; set; } = null!;
         public DbSet<EmailConfirmationToken> EmailConfirmationTokens { get; set; } = null!;
-        public DbSet<LoginVerificationChallenge> LoginVerificationChallenges { get; set; } = null!;
         public DbSet<NotaFiscal> NotasFiscais { get; set; } = null!;
         public DbSet<ContactLead> ContactLeads { get; set; } = null!;
 
@@ -107,11 +106,6 @@ namespace GestPro.Data
             modelBuilder.Entity<EmailConfirmationToken>()
                 .HasOne(t => t.User).WithMany(u => u.EmailConfirmationTokens)
                 .HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<LoginVerificationChallenge>().HasIndex(c => c.ChallengeTokenHash).IsUnique();
-            modelBuilder.Entity<LoginVerificationChallenge>().HasIndex(c => c.UserId);
-            modelBuilder.Entity<LoginVerificationChallenge>()
-                .HasOne<User>().WithMany()
-                .HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<NotaFiscal>().HasIndex(n => new { n.Numero, n.Serie }).IsUnique();
             modelBuilder.Entity<NotaFiscal>().HasIndex(n => n.PedidoId).IsUnique();
             modelBuilder.Entity<NotaFiscal>()

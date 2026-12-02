@@ -33,7 +33,7 @@ papel, trilha de auditoria de valores e foco em operação real.
 | **Notas fiscais** | Emissão para pedido concluído (numeração e série com retry sob concorrência), cancelamento e DANFE em PDF. |
 | **Relatórios** | Exportação de pedidos e financeiro em Excel; pedidos, devedores e nota fiscal em PDF. |
 | **Usuários** | Dois papéis (Admin e Vendedor), cadastro com confirmação de e-mail, bloqueio por tentativas, redefinição de senha e troca de senha. |
-| **Conta** | Registro com confirmação por e-mail, login por usuário ou e-mail com código de verificação, sessão com expiração configurável e "lembrar de mim". |
+| **Conta** | Registro com confirmação por e-mail, login por usuário ou e-mail, sessão com expiração configurável e "lembrar de mim". |
 
 ## Capturas
 
@@ -72,10 +72,9 @@ export GESTPRO_VENDEDOR_PASSWORD='outra-senha-forte'
 dotnet run
 ```
 
-Configure um transporte de e-mail (SMTP ou Brevo, abaixo), abra
-`http://localhost:5255` (perfil `http` do `launchSettings.json`) e entre com
-`admin` ou `vendedor` e a senha que você definiu. Cada login por senha exige um
-código enviado ao e-mail confirmado da conta.
+Abra `http://localhost:5255` (perfil `http` do `launchSettings.json`) e entre com
+`admin` ou `vendedor` e a senha que você definiu (configure um transporte de
+e-mail abaixo caso queira enviar links reais de confirmação ou redefinição).
 
 Observações:
 
@@ -95,8 +94,8 @@ Observações:
 | `admin` | Admin | `admin@gestpro.com` |
 | `vendedor` | Vendedor | `vendedor@gestpro.com` |
 
-Os e-mails são o destino inicial dos códigos de login e também podem ser usados
-como identificador; podem ser trocados em **Usuários**.
+Os e-mails também podem ser usados como identificador no login e para
+recuperação de senha; podem ser trocados em **Usuários**.
 
 ## Rodar com Docker Compose
 
@@ -162,8 +161,8 @@ acesso:
 | Valor | Como libera | Quando usar |
 |---|---|---|
 | `confirmacaoemail` (padrão) | link de confirmação por e-mail (24 h, uso único) | há SMTP de saída disponível |
-| `aprovacaoadmin` | o cadastro nasce **Pendente** e um administrador libera em **Usuários → ✓** | cadastro sem confirmação por link; o código de login ainda exige transporte de e-mail |
-| `aberto` | entra imediatamente após o cadastro | cadastro interno, sem link de confirmação; o código de login ainda exige transporte de e-mail |
+| `aprovacaoadmin` | o cadastro nasce **Pendente** e um administrador libera em **Usuários → ✓** | cadastro sem confirmação por link (e-mail fica só para recuperação de senha) |
+| `aberto` | entra imediatamente após o cadastro | cadastro interno, sem link de confirmação (e-mail fica só para recuperação de senha) |
 
 Qualquer outro valor — inclusive ausente — cai em `confirmacaoemail`: um erro de
 digitação na configuração não abre acesso sem verificação. O modo efetivo aparece
@@ -177,15 +176,12 @@ acesso esconde o "Reenviar email de confirmação".
 
 ### Envio de e-mail (SMTP ou API HTTP)
 
-Três fluxos dependem de e-mail: **código de login** (10 minutos, uso único, até
-3 reenvios com intervalo de 2 minutos), **confirmação de conta** (link válido
-por 24 h, uso único) e **redefinição de senha** (2 h, uso único). Todo login por
-senha exige e-mail confirmado e um código, independentemente do identificador
-(usuário ou e-mail) e do modo de cadastro. O código é protegido no banco e não
-é registrado em logs. No modo padrão (`confirmacaoemail`) a tela de acesso tem
-"Reenviar email de confirmação"; nos modos `aprovacaoadmin` e `aberto` o cadastro
-dispensa o link de confirmação, mas login por código e recuperação de senha
-continuam usando o transporte configurado.
+Dois fluxos dependem de e-mail: **confirmação de conta** (link válido por 24 h,
+uso único) e **redefinição de senha** (2 h, uso único). No modo padrão
+(`confirmacaoemail`) o login exige conta com e-mail confirmado e a tela de
+acesso oferece "Reenviar email de confirmação"; nos modos `aprovacaoadmin` e
+`aberto` o cadastro dispensa o link de confirmação, mas a recuperação de senha
+continua usando o transporte configurado.
 
 Dois transportes, escolhidos por `Email__Provider`:
 
@@ -318,8 +314,7 @@ Decisões que sustentam o resto:
 ## Segurança
 
 - Senhas com **BCrypt**; tokens de confirmação e redefinição guardados apenas
-  como **hash**; códigos de login protegidos com Data Protection; tudo com
-  validade e uso único.
+  como **hash**, com validade e uso único.
 - **Antiforgery global** em métodos não idempotentes, **rate limiting** por IP e
   **lockout** por tentativas de login.
 - **CSP** restritiva com nonce + endpoint de relatório; headers
