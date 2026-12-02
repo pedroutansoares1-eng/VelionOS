@@ -7,7 +7,6 @@ namespace GestPro.Services
     {
         Task SendConfirmationAsync(string recipient, string confirmationLink, CancellationToken cancellationToken = default);
         Task SendPasswordResetAsync(string recipient, string resetLink, CancellationToken cancellationToken = default);
-        Task SendLoginVerificationCodeAsync(string recipient, string code, CancellationToken cancellationToken = default);
     }
 
     /// <summary>
@@ -53,25 +52,6 @@ namespace GestPro.Services
                 "Se você não solicitou esta alteração, ignore este e-mail — sua senha permanece inalterada.",
                 "Link de recuperação",
                 cancellationToken);
-
-        public async Task SendLoginVerificationCodeAsync(
-            string recipient, string code, CancellationToken cancellationToken = default)
-        {
-            if (!Configurado)
-            {
-                // Nunca registrar o código: ao contrário de links de teste, ele é
-                // uma credencial de uso único e curta.
-                _logger.LogWarning("Código de verificação de login não enviado: serviço de e-mail não configurado.");
-                throw new InvalidOperationException("O serviço de e-mail não está configurado.");
-            }
-
-            await EnviarPeloTransporteAsync(
-                recipient,
-                "Código de verificação de login - Vélion OS",
-                $"Seu código de verificação é: {code}\n\nEle expira em 10 minutos e só pode ser usado uma vez. " +
-                "Se você não tentou entrar, ignore esta mensagem.",
-                cancellationToken);
-        }
 
         private async Task EnviarAsync(
             string recipient, string subject, string body, string linkLabel, CancellationToken cancellationToken)

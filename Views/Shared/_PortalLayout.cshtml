@@ -16,7 +16,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] — Vértice | Portal do Cliente</title>
+    <title>@ViewData["Title"] — Vélion | Portal do Cliente</title>
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
 
@@ -46,8 +46,8 @@
         <a class="pt-brand" asp-controller="Portal" asp-action="Index">
             <img class="pt-brand-mark" src="~/logo-vertice.svg" alt="" width="34" height="34" />
             <span class="pt-brand-text">
-                <strong>Vértice</strong>
-                <small>Negócios</small>
+                <strong>Vélion</strong>
+                <small>Gerenciamento</small>
             </span>
         </a>
 
@@ -75,6 +75,12 @@
             <a class="@NavClass("dossier")" aria-current="@NavCurrent("dossier")" asp-controller="Portal" asp-action="Dossier">
                 <i class="fa-solid fa-file-invoice"></i> Dossiê Executivo
             </a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Dashboard" asp-action="Index">
+                    <i class="fa-solid fa-arrow-left"></i> Voltar ao Vélion OS
+                </a>
+            }
         </nav>
 
         <div class="pt-sidebar-foot">
@@ -130,7 +136,7 @@
            acessível (header/main/nav existiam). *@
         <footer class="pt-footer">
             <div class="pt-content" style="max-width:none">
-                <span>Vértice Negócios · Portal do Cliente — conteúdo de demonstração.</span>
+                <span>Vélion Gerenciamento de Negócios · Portal do Cliente — ambiente demonstrativo.</span>
                 <span class="pt-footer-links">
                     <a asp-controller="Home" asp-action="Privacy">Privacidade</a>
                     <a asp-controller="Home" asp-action="Terms">Termos</a>

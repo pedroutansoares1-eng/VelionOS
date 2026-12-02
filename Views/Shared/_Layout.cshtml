@@ -146,7 +146,7 @@
             <div class="nav-section-title">Menu Principal</div>
             <nav class="nav flex-column">
                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")" href="@Url.Action("Index", "Dashboard")">
-                    <i class="fa-solid fa-grid-2 me-2"></i> Dashboard
+                    <i class="fa-solid fa-table-cells-large me-2"></i> Dashboard
                 </a>
                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Customers" ? "active" : "")" href="@Url.Action("Index", "Customers")">
                     <i class="fa-solid fa-users me-2"></i> Clientes

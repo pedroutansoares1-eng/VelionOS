@@ -162,6 +162,32 @@ public class Fase14FinanceiroTests
         Assert.Equal(0m, pedido.BalanceDue);
     }
 
+    [Theory]
+    [InlineData("Cartão de Crédito", "Cartão")]
+    [InlineData("Cartão de Débito", "Cartão")]
+    [InlineData("Boleto Bancário", "Boleto")]
+    [InlineData("Transferência Bancária", "Transferência")]
+    public async Task AddPayment_MetodoDescritivo_NormalizaParaCanonicoEAtualizaSaldo(string enviado, string esperado)
+    {
+        var client = await AdminAsync();
+        var id = await CriarPedidoAsync(client, NovoNumero(), 100m);
+
+        var resposta = await PostFormAsync(client, "/Financial/AddPayment", new Dictionary<string, string>
+        {
+            ["orderId"] = id.ToString(),
+            ["amount"] = "50.00",
+            ["paymentMethod"] = enviado
+        });
+
+        Assert.Equal(HttpStatusCode.Redirect, resposta.StatusCode);
+
+        var pedido = await WithDbAsync(db => db.Orders.SingleAsync(o => o.Id == id));
+        Assert.Equal(50m, pedido.AmountPaid);
+
+        var pagamento = await WithDbAsync(db => db.Payments.SingleAsync(p => p.OrderId == id));
+        Assert.Equal(esperado, pagamento.PaymentMethod);
+    }
+
     [Fact]
     public async Task AddPayment_ValorMenorOuIgualAZero_RecusaSemAlterarOSaldo()
     {
@@ -432,6 +458,31 @@ public class Fase14FinanceiroTests
 
         AssertAcessoNegado(resposta);
         Assert.True(await WithDbAsync(db => db.FinancialTransactions.AnyAsync(t => t.Id == id)));
+    }
+
+    [Fact]
+    public async Task DeleteTransaction_VinculadoAPedido_RecusaSemExcluir()
+    {
+        var client = await AdminAsync();
+        var orderId = await CriarPedidoAsync(client, NovoNumero(), 100m);
+
+        await PostFormAsync(client, "/Financial/AddPayment", new Dictionary<string, string>
+        {
+            ["orderId"] = orderId.ToString(),
+            ["amount"] = "40.00",
+            ["paymentMethod"] = "Pix"
+        });
+
+        var txId = await WithDbAsync(db => db.FinancialTransactions
+            .Where(t => t.OrderId == orderId)
+            .Select(t => t.Id)
+            .SingleAsync());
+
+        var resposta = await PostFormAsync(client, $"/Financial/DeleteTransaction/{txId}", new Dictionary<string, string>());
+
+        Assert.Equal(HttpStatusCode.Redirect, resposta.StatusCode);
+        Assert.True(await WithDbAsync(db => db.FinancialTransactions.AnyAsync(t => t.Id == txId)));
+        Assert.Equal(40m, await WithDbAsync(db => db.Orders.Where(o => o.Id == orderId).Select(o => o.AmountPaid).SingleAsync()));
     }
 
     // ---------- filtros da tela ----------

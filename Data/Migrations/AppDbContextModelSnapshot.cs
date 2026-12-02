@@ -204,57 +204,6 @@ namespace GestPro.Data.Migrations
                     b.ToTable("FinancialTransactions");
                 });
 
-            modelBuilder.Entity("GestPro.Models.LoginVerificationChallenge", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Attempts")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("ChallengeTokenHash")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("LastSentAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("ProtectedCode")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("ResendCount")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("SecurityStamp")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("UsedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ChallengeTokenHash")
-                        .IsUnique();
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("LoginVerificationChallenges");
-                });
-
             modelBuilder.Entity("GestPro.Models.NotaFiscal", b =>
                 {
                     b.Property<int>("Id")
@@ -560,15 +509,6 @@ namespace GestPro.Data.Migrations
                     b.Navigation("Customer");
 
                     b.Navigation("Order");
-                });
-
-            modelBuilder.Entity("GestPro.Models.LoginVerificationChallenge", b =>
-                {
-                    b.HasOne("GestPro.Models.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("GestPro.Models.NotaFiscal", b =>

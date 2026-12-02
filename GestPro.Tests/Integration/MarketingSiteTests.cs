@@ -64,12 +64,14 @@ public class MarketingSiteTests
 
         Assert.Contains("<span class=\"sm:hidden\">Entrar</span>", html);
         Assert.Contains("<span class=\"hidden sm:inline\">Portal do Cliente</span>", html);
-        Assert.Contains("hidden xl:flex shrink-0 items-center gap-2 whitespace-nowrap", html);
-        Assert.Contains("href=\"/servicos\">Serviços &amp; Soluções</a>", html);
-        Assert.Contains("href=\"/sobre\">Sobre Nós</a>", html);
+        Assert.Contains("hidden lg:flex items-center gap-space-lg", html);
+        Assert.Contains("aria-label=\"Navegação principal\"", html);
+        Assert.Contains("href=\"/servicos\">Soluções &amp; Especialidades</a>", html);
+        Assert.Contains("href=\"/sobre\">Metodologia &amp; Sobre</a>", html);
         Assert.Contains("href=\"/casos\">Casos de Sucesso</a>", html);
-        Assert.Contains("hidden min-[1400px]:flex shrink-0 flex-col text-right whitespace-nowrap", html);
-        Assert.Contains("<details class=\"xl:hidden relative\">", html);
+        Assert.Contains("href=\"/contato\">Contato</a>", html);
+        Assert.Contains("<details class=\"lg:hidden relative\">", html);
+        Assert.Contains("aria-label=\"Menu mobile\"", html);
         Assert.Contains("Entrar no Portal do Cliente", html);
         Assert.Contains("Já é cliente?", html);
         Assert.Contains(">Entrar no portal</a>", html);

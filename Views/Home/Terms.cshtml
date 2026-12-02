@@ -1,85 +1,60 @@
 @{
     Layout = "_MarketingLayout";
     ViewData["Title"] = "Termos de Uso";
-    ViewData["Description"] = "Condições de uso do site e do Portal do Cliente da Vértice Negócios.";
+    ViewData["Description"] = "Condições de uso do site e do Portal do Cliente da Vélion Gerenciamento de Negócios.";
 }
 
-<section class="mk-section" style="padding-top:3.2rem">
-    <div class="mk-container" style="max-width:900px">
-        <span class="mk-kicker">Institucional</span>
-        <h1 style="font-size:clamp(2rem,4vw,2.8rem);margin:.4rem 0 .6rem">Termos de Uso</h1>
-        <p class="lead" style="color:var(--mk-muted);max-width:730px">
-            Condições aplicáveis ao uso deste site e do Portal do Cliente da Vértice Negócios.
-        </p>
-        <p class="mb-0" style="font-size:.78rem;color:var(--mk-muted)">
-            Última atualização: 22 de outubro de 2026
+<section class="w-full py-space-xl bg-surface">
+    <div class="max-w-4xl mx-auto px-margin-mobile md:px-margin">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold block">Institucional</span>
+        <h1 class="font-display text-display-mobile lg:text-display text-on-surface tracking-tight mt-space-xs">Termos de Uso</h1>
+        <p class="font-body-lg text-body-lg text-on-surface-variant mt-space-sm">
+            Condições aplicáveis ao uso deste site e do Portal do Cliente da Vélion.
         </p>
 
-        <div class="card card-custom p-4 p-md-5 mt-4">
-            <h2 class="h5 fw-bold">1. Aceitação</h2>
-            <p class="mb-0">
-                Ao acessar este site ou o Portal do Cliente, você concorda com estes termos. Se não concordar,
-                não utilize os serviços digitais da Vértice Negócios.
-            </p>
-
-            <h2 class="h5 fw-bold mt-4">2. Uso permitido</h2>
-            <p class="mb-0">
-                O conteúdo é disponibilizado para consulta e contratação dos serviços da Vértice. É proibido
-                tentar acessar áreas restritas sem autorização, interferir na segurança do ambiente, extrair
-                dados em massa ou utilizar o site para fins ilícitos.
-            </p>
-
-            <h2 class="h5 fw-bold mt-4">3. Portal do Cliente</h2>
-            <p class="mb-0">
-                O acesso ao portal é pessoal e intransferível. Você é responsável por manter suas credenciais
-                em sigilo e por comunicar imediatamente qualquer uso não autorizado. Documentos e relatórios
-                disponibilizados no portal são confidenciais e destinados exclusivamente à organização contratante.
-            </p>
-
-            <h2 class="h5 fw-bold mt-4">4. Propriedade intelectual</h2>
-            <p class="mb-0">
-                Marca, textos, metodologias, layouts, relatórios e demais materiais são de propriedade da
-                Vértice Negócios ou de seus licenciantes. Nenhuma disposição destes termos transfere direitos
-                de propriedade intelectual ao usuário.
-            </p>
-
-            <h2 class="h5 fw-bold mt-4">5. Informações e resultados</h2>
-            <p class="mb-0">
-                Conteúdos publicados no site têm caráter informativo e não constituem aconselhamento jurídico,
-                contábil, tributário ou de investimento. Resultados apresentados em casos são contextuais e não
-                representam garantia de desempenho futuro.
-            </p>
-
-            <h2 class="h5 fw-bold mt-4">6. Limitação de responsabilidade</h2>
-            <p class="mb-0">
-                Empregamos esforços razoáveis para manter o site disponível e correto, mas não garantimos
-                operação ininterrupta ou ausência de erros. Na medida permitida pela lei, a Vértice não responde
-                por danos indiretos decorrentes do uso do site ou de indisponibilidades técnicas.
-            </p>
-
-            <h2 class="h5 fw-bold mt-4">7. Privacidade</h2>
-            <p class="mb-0">
-                O tratamento de dados pessoais é descrito na
-                <a asp-controller="Home" asp-action="Privacy">Política de Privacidade</a>, que integra estes termos.
-            </p>
-
-            <h2 class="h5 fw-bold mt-4">8. Alterações e foro</h2>
-            <p class="mb-0">
-                Podemos atualizar estes termos a qualquer momento; a data no topo indica a versão vigente.
-                Aplica-se a legislação brasileira, com foro na Comarca de São Paulo/SP, salvo disposição legal
-                em contrário.
-            </p>
-
-            <h2 class="h5 fw-bold mt-4">9. Contato</h2>
-            <p class="mb-0">
-                Dúvidas sobre estes termos: <a href="mailto:contato@@verticenegocios.com.br">contato@@verticenegocios.com.br</a>
-                ou (11) 3040-8800.
-            </p>
+        <div class="mt-space-lg bg-surface-container-lowest rounded-xl p-space-lg md:p-space-xl shadow-sm border border-surface-container-high/60 space-y-space-md font-body-md text-body-md text-on-surface-variant">
+            <div>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">1. Aceitação</h2>
+                <p>Ao acessar este site ou o Portal do Cliente, você concorda com estes termos. Se não concordar, não utilize os serviços digitais da Vélion.</p>
+            </div>
+            <div>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">2. Uso permitido</h2>
+                <p>O conteúdo é disponibilizado para consulta e contratação dos serviços da Vélion. É proibido tentar acessar áreas restritas sem autorização, interferir na segurança do ambiente ou extrair dados em massa.</p>
+            </div>
+            <div>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">3. Portal do Cliente</h2>
+                <p>O acesso ao portal é pessoal e intransferível. O usuário é responsável por manter suas credenciais em sigilo e comunicar qualquer uso não autorizado.</p>
+            </div>
+            <div>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">4. Propriedade intelectual</h2>
+                <p>Marca, textos, metodologias, layouts e relatórios são de propriedade da Vélion ou de seus licenciantes. Nenhuma disposição destes termos transfere direitos de propriedade intelectual.</p>
+            </div>
+            <div>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">5. Informações e resultados</h2>
+                <p>Conteúdos publicados no site têm caráter informativo e não constituem aconselhamento jurídico, contábil ou tributário isolado. Resultados apresentados em estudos de caso são contextuais.</p>
+            </div>
+            <div>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">6. Limitação de responsabilidade</h2>
+                <p>Empregamos esforços razoáveis para manter o site disponível, mas não garantimos operação ininterrupta. Na medida permitida pela lei, a Vélion não responde por danos indiretos decorrentes de indisponibilidades técnicas.</p>
+            </div>
+            <div>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">7. Privacidade</h2>
+                <p>O tratamento de dados pessoais é descrito na <a class="text-primary font-semibold hover:underline" asp-controller="Home" asp-action="Privacy">Política de Privacidade</a>, que integra estes termos.</p>
+            </div>
+            <div>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">8. Foro e contato</h2>
+                <p>Aplica-se a legislação brasileira, com foro na Comarca de São Paulo/SP. Dúvidas: <a class="text-primary font-semibold hover:underline" href="mailto:contato@velion.com.br">contato@velion.com.br</a> ou (11) 3040-8800.</p>
+            </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-2 mt-4">
-            <a class="btn-mk-primary" asp-controller="Home" asp-action="Contact">Falar com um especialista <i class="fa-solid fa-arrow-right"></i></a>
-            <a class="btn-mk-ghost" asp-controller="Home" asp-action="Index">Voltar ao início</a>
+        <div class="flex flex-wrap gap-space-md mt-space-lg">
+            <a class="inline-flex items-center justify-center min-h-[44px] px-space-lg rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors gap-space-xs" asp-controller="Home" asp-action="Contact">
+                <span>Falar com um especialista</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a class="inline-flex items-center justify-center min-h-[44px] px-space-lg rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" asp-controller="Home" asp-action="Index">
+                Voltar ao início
+            </a>
         </div>
     </div>
 </section>
