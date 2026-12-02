@@ -179,14 +179,6 @@ namespace GestPro.Controllers
 
             // Mesma disciplina de Type/Category no CreateTransaction: o método de
             // pagamento não pode vir como texto livre do formulário.
-            if (!AllowedPaymentMethods.Contains(paymentMethod))
-            {
-                TempData["ErrorMessage"] = "Método de pagamento inválido.";
-                return RedirectToAction("Details", "Orders", new { id = orderId });
-            }
-
-            // Mesma disciplina de Type/Category no CreateTransaction: o método de
-            // pagamento não pode vir como texto livre do formulário.
             var metodoCanônico = NormalizarMetodo(paymentMethod);
             if (metodoCanônico == null)
             {
@@ -227,6 +219,7 @@ namespace GestPro.Controllers
 
                 if (updated == 0)
                 {
+                    await tx.RollbackAsync();
                     var cancelado = await _context.Orders
                         .AnyAsync(o => o.Id == orderId && o.Status == OrderStatus.Cancelado);
                     TempData["ErrorMessage"] = cancelado
@@ -296,6 +289,14 @@ namespace GestPro.Controllers
             if (transaction == null)
             {
                 TempData["ErrorMessage"] = "Lançamento não encontrado.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Lançamentos originados de baixa de pagamento mantêm vínculo com
+            // OrderId; excluí-los isoladamente dessincronizaria Orders.AmountPaid.
+            if (transaction.OrderId.HasValue)
+            {
+                TempData["ErrorMessage"] = "Não é possível excluir um lançamento vinculado a pagamento de pedido.";
                 return RedirectToAction(nameof(Index));
             }
 

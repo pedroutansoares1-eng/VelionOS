@@ -38,7 +38,11 @@ namespace GestPro.Controllers
         {
             var query = ScopedNotas().Include(n => n.Cliente).AsQueryable();
             if (int.TryParse(numero, out var n)) query = query.Where(x => x.Numero == n);
-            if (!string.IsNullOrWhiteSpace(cliente)) query = query.Where(x => x.Cliente.Name.Contains(cliente));
+            if (!string.IsNullOrWhiteSpace(cliente))
+            {
+                var termoCliente = cliente.Trim().ToLower();
+                query = query.Where(x => x.Cliente.Name.ToLower().Contains(termoCliente));
+            }
             if (inicio.HasValue) query = query.Where(x => x.DataEmissao >= inicio.Value.ToUniversalTime());
             if (fim.HasValue) query = query.Where(x => x.DataEmissao < fim.Value.Date.AddDays(1).ToUniversalTime());
             if (!string.IsNullOrWhiteSpace(status)) query = query.Where(x => x.Status == status);
@@ -112,7 +116,7 @@ namespace GestPro.Controllers
                 .Include(n => n.Pedido).ThenInclude(o => o!.Items)
                 .SingleOrDefaultAsync(n => n.Id == id);
             if (nf == null || nf.Pedido == null) return NotFound();
-            var pdf = Document.Create(doc => doc.Page(page => { page.Size(PageSizes.A4); page.Margin(30); page.DefaultTextStyle(x => x.FontFamily("Lato").FontSize(10)); page.Header().Column(c => { c.Item().Text("GestPro - DANFE SIMPLIFICADO").FontSize(18).Bold(); c.Item().Text($"NF {nf.Numero} | Série {nf.Serie} | {nf.Status}"); c.Item().Text($"Chave de acesso: {nf.ChaveAcesso}"); }); page.Content().Column(c => { c.Item().PaddingVertical(10).Text($"Destinatário: {nf.Cliente.Name} | CPF/CNPJ: {nf.Cliente.CpfCnpj ?? "N/A"}"); c.Item().Table(t => { t.ColumnsDefinition(cols => { cols.RelativeColumn(4); cols.RelativeColumn(1); cols.RelativeColumn(2); cols.RelativeColumn(2); }); t.Header(h => { h.Cell().Text("Descrição").Bold(); h.Cell().Text("Qtd").Bold(); h.Cell().Text("Unitário").Bold(); h.Cell().Text("Total").Bold(); }); foreach (var item in nf.Pedido.Items) { t.Cell().Text(item.Description); t.Cell().Text(item.Quantity.ToString()); t.Cell().Text($"R$ {item.UnitPrice:N2}"); t.Cell().Text($"R$ {item.TotalPrice:N2}"); } }); c.Item().PaddingTop(15).AlignRight().Column(x => { x.Item().Text($"Valor total: R$ {nf.ValorTotal:N2}").Bold(); x.Item().Text($"ICMS: R$ {nf.ValorICMS:N2}"); x.Item().Text($"IPI: R$ {nf.ValorIPI:N2}"); x.Item().Text($"PIS: R$ {nf.ValorPIS:N2}"); x.Item().Text($"COFINS: R$ {nf.ValorCOFINS:N2}"); }); }); page.Footer().AlignCenter().Text("Documento interno simplificado - futura integração SEFAZ/NF-e via certificado digital A1"); })).GeneratePdf();
+            var pdf = Document.Create(doc => doc.Page(page => { page.Size(PageSizes.A4); page.Margin(30); page.DefaultTextStyle(x => x.FontFamily("Lato").FontSize(10)); page.Header().Column(c => { c.Item().Text("Vélion OS - DANFE SIMPLIFICADO").FontSize(18).Bold(); c.Item().Text($"NF {nf.Numero} | Série {nf.Serie} | {nf.Status}"); c.Item().Text($"Chave de acesso: {nf.ChaveAcesso}"); }); page.Content().Column(c => { c.Item().PaddingVertical(10).Text($"Destinatário: {nf.Cliente.Name} | CPF/CNPJ: {nf.Cliente.CpfCnpj ?? "N/A"}"); c.Item().Table(t => { t.ColumnsDefinition(cols => { cols.RelativeColumn(4); cols.RelativeColumn(1); cols.RelativeColumn(2); cols.RelativeColumn(2); }); t.Header(h => { h.Cell().Text("Descrição").Bold(); h.Cell().Text("Qtd").Bold(); h.Cell().Text("Unitário").Bold(); h.Cell().Text("Total").Bold(); }); foreach (var item in nf.Pedido.Items) { t.Cell().Text(item.Description); t.Cell().Text(item.Quantity.ToString()); t.Cell().Text($"R$ {item.UnitPrice:N2}"); t.Cell().Text($"R$ {item.TotalPrice:N2}"); } }); c.Item().PaddingTop(15).AlignRight().Column(x => { x.Item().Text($"Valor total: R$ {nf.ValorTotal:N2}").Bold(); x.Item().Text($"ICMS: R$ {nf.ValorICMS:N2}"); x.Item().Text($"IPI: R$ {nf.ValorIPI:N2}"); x.Item().Text($"PIS: R$ {nf.ValorPIS:N2}"); x.Item().Text($"COFINS: R$ {nf.ValorCOFINS:N2}"); }); }); page.Footer().AlignCenter().Text("Documento interno simplificado - futura integração SEFAZ/NF-e via certificado digital A1"); })).GeneratePdf();
             return File(pdf, "application/pdf", $"DANFE-{nf.Numero}.pdf");
         }
     }
