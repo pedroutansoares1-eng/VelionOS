@@ -1,7 +1,7 @@
 {
-  "name": "sitte-de-negocios",
+  "name": "velionos",
   "version": "1.0.0",
-  "description": "Sistema de gestão comercial em ASP.NET Core MVC: clientes, pedidos, financeiro, notas fiscais e relatórios em uma instância só — com controle de acesso por papel, trilha de auditoria de valores e foco em operação real.",
+  "description": "VélionOS — ERP open-source local-first em ASP.NET Core MVC para gestão comercial, estoque, pedidos, financeiro, PDV e relatórios.",
   "scripts": {
     "build": "tailwindcss -i src/tw.css -o wwwroot/css/tw.css"
   },
@@ -10,8 +10,8 @@
     "url": "git+https://github.com/pedroutansoares1-eng/VelionOS.git"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Pedro Soares e contribuidores do VélionOS",
+  "license": "MIT",
   "type": "module",
   "bugs": {
     "url": "https://github.com/pedroutansoares1-eng/VelionOS/issues"

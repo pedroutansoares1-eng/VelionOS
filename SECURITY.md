@@ -1,43 +1,53 @@
-# Segurança de Dependências
+# Política de Segurança
 
-## Como reportar um problema de segurança
+A segurança do **VélionOS** e das pessoas que o utilizam é levada a sério. Agradecemos o reporte responsável de vulnerabilidades para que possamos corrigi-las antes de qualquer divulgação pública.
 
-Não abra issue pública para vulnerabilidades. Envie a descrição, o passo a passo
-de reprodução e o impacto esperado para **VelionOS@protonmail.com**. A triagem e
-a resposta são feitas por esse canal.
+## Como reportar uma vulnerabilidade
+
+**Não abra uma issue pública para vulnerabilidades de segurança.**
+
+1. **Canal preferencial — GitHub Security Advisories:**
+   Acesse a aba **Security** -> **Advisories** -> **Report a vulnerability** neste repositório para enviar o relato de forma privada aos mantenedores.
+2. **Canal alternativo — Contato direto com os mantenedores:**
+   Caso não consiga utilizar o GitHub Security Advisories, envie os detalhes para **VelionOS@protonmail.com**.
+
+Inclua no relato, sempre que possível:
+
+- Descrição clara da vulnerabilidade e do componente afetado;
+- Passo a passo para reprodução (ou prova de conceito);
+- Impacto esperado e cenário de exploração;
+- Versão, branch ou commit em que o problema foi observado.
+
+Os mantenedores farão a triagem privada, validarão a correção e coordenarão a divulgação de um advisory após a publicação do patch.
 
 ## Auditoria de Dependências
 
-Execute mensalmente, e também antes de releases, os comandos abaixo:
+Recomenda-se executar periodicamente, e antes de releases, a verificação de pacotes NuGet vulneráveis:
 
-```powershell
-dotnet list package --vulnerable
+```bash
 dotnet list package --vulnerable --include-transitive
 dotnet list package --outdated
 dotnet build
 dotnet test
 ```
 
-Para preservar o relatório da auditoria em arquivo local:
+Para salvar um relatório local temporário fora do controle de versão:
 
-```powershell
+```bash
 dotnet list package --vulnerable --include-transitive > vulnerabilidades.txt
 ```
 
-O arquivo é um artefato de execução e fica fora do repositório (está no
-`.gitignore`): ele descreve o ambiente de quem rodou o comando, não o estado do
-código, e dentro do repositório envelhece sem que ninguém perceba.
+> `vulnerabilidades.txt` é ignorado pelo `.gitignore` para evitar que relatórios específicos de um instante envelheçam no repositório.
 
-Dependências vulneráveis devem ser atualizadas para a versão patch segura indicada pelo advisory do NuGet ou GitHub. Dependências transitivas vulneráveis podem ser fixadas diretamente no arquivo `.csproj` após verificar compatibilidade e executar build e testes.
+Dependências vulneráveis devem ser atualizadas para a versão corrigida indicada pelo advisory do NuGet ou GitHub. Dependências transitivas vulneráveis podem ser fixadas diretamente no arquivo `.csproj` após validar compatibilidade com build e suíte de testes.
 
-## CI recomendado
+## Integração no CI
 
-Se o projeto passar a usar GitHub Actions, adicione uma etapa para verificar pacotes vulneráveis e falhar o build quando o comando retornar vulnerabilidades críticas ou altas:
+O workflow de CI (`.github/workflows/ci.yml`) executa a checagem de pacotes vulneráveis:
 
 ```yaml
 - name: Vulnerable packages check
-  run: |
-    dotnet list package --vulnerable --include-transitive
+  run: dotnet list package --vulnerable --include-transitive
 ```
 
-A saída deve ser revisada porque o comando do NuGet pode informar a existência de vulnerabilidades sem, por si só, classificar automaticamente a política de severidade do pipeline.
+A saída deve ser revisada pelos mantenedores porque o comando do NuGet lista vulnerabilidades conhecidas sem classificar automaticamente a política de severidade do pipeline.
