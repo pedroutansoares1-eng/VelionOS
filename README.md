@@ -1,8 +1,9 @@
-# Vélion OS
+# VélionOS
 
-Sistema de gestão comercial em ASP.NET Core MVC: clientes, pedidos, financeiro,
-notas fiscais e relatórios em uma instância só — com controle de acesso por
-papel, trilha de auditoria de valores e foco em operação real.
+Sistema de gestão comercial, financeira e fiscal em ASP.NET Core MVC: site
+público, portal do cliente, clientes, pedidos, financeiro, notas fiscais e
+relatórios em uma instância só — com controle de acesso por papel, trilha de
+auditoria de valores e foco em operação real.
 
 > **Licença proprietária.** Todos os direitos reservados — ver [LICENSE](LICENSE).
 > O acesso ao repositório não concede direito de uso, cópia ou distribuição.
@@ -26,14 +27,16 @@ papel, trilha de auditoria de valores e foco em operação real.
 
 | Módulo | O que resolve |
 |---|---|
-| **Painel** | Indicadores do período (faturamento, pedidos abertos, recebido, a receber), gráficos de status e de fluxo de caixa, pedidos recentes e alertas de cobrança. |
-| **Clientes** | Cadastro de pessoa física e jurídica com validação real de CPF/CNPJ, consulta opcional de CNPJ na base pública (receitaws), histórico de pedidos e saldo devedor. |
-| **Pedidos** | Itens com quantidade e preço, cálculo de total com teto de valor, seis status (Pendente, Em produção, Pronto, Concluído, Entregue, Cancelado), pagamentos parciais e saldo. |
-| **Financeiro** | Lançamentos de entrada/saída, registro de pagamento por pedido, fluxo de caixa e lista de devedores com aging. |
-| **Notas fiscais** | Emissão para pedido concluído (numeração e série com retry sob concorrência), cancelamento e DANFE em PDF. |
-| **Relatórios** | Exportação de pedidos e financeiro em Excel; pedidos, devedores e nota fiscal em PDF. |
-| **Usuários** | Dois papéis (Admin e Vendedor), cadastro com confirmação de e-mail, bloqueio por tentativas, redefinição de senha e troca de senha. |
-| **Conta** | Registro com confirmação por e-mail, login por usuário ou e-mail, sessão com expiração configurável e "lembrar de mim". |
+| **Site público (`Home`)** | Páginas institucionais (`/`, `/servicos`, `/sobre`, `/casos`, `/contato`, `/privacidade`, `/termos`) apresentando os módulos do VélionOS e captura sanitizada de leads (`ContactLeads`) com retenção automática de 24 meses (`ContactLeadRetentionService`). |
+| **Portal do cliente (`Portal`)** | Área autenticada (`/portal`, `/portal/projetos`, `/portal/documentos`, `/portal/consultoria`, `/portal/dossie`) protegida pela policy `PortalCliente` (`Admin` e `Cliente`). |
+| **Painel (`Dashboard`)** | Indicadores do período (faturamento, pedidos abertos, recebido, a receber), gráficos de status e de fluxo de caixa, pedidos recentes e alertas de cobrança. |
+| **Clientes (`Customers`)** | Cadastro PF/PJ com validação real de CPF/CNPJ, consulta opcional na ReceitaWS com cache em memória de 24 h (`ReceitaService`), histórico de pedidos e saldo devedor. |
+| **Pedidos (`Orders`)** | Numeração sequencial `PED-0001+` com retry sob concorrência, múltiplos itens com recálculo de total no servidor e teto de valor, seis status (`OrderStatus`), pagamentos parciais e isolamento por vendedor. |
+| **Financeiro (`Financial`)** | Lançamentos de entrada/saída com whitelist de tipos e categorias, baixa atômica de pagamento (`AddPayment` com normalização canônica de método), fluxo de caixa e lista de devedores (`/Financial/Debtors`). |
+| **Notas fiscais (`NotasFiscais`)** | Emissão para pedido concluído (numeração e série com retry sob concorrência), cancelamento por `Admin` com justificativa e DANFE em PDF via QuestPDF. |
+| **Relatórios (`Reports`)** | Exportação de pedidos e financeiro em Excel (`ClosedXML` `.xlsx`); pedidos, devedores e DANFE em PDF (`QuestPDF` `.pdf`). |
+| **Busca (`Search`)** | Busca global (`/Search`) por pedidos e clientes respeitando o isolamento de vendedor. |
+| **Usuários e Conta (`Users` / `Account`)** | Papéis `Admin`, `Vendedor` e `Cliente`, login direto por usuário ou e-mail (`AccountController.Login` + `SignInService`) com BCrypt, lockout e validação contínua de `SecurityStamp`, além de cadastro configurável (`ConfirmacaoEmail`, `AprovacaoAdmin`, `Aberto`), redefinição por link e troca de senha. |
 
 ## Capturas
 
@@ -52,20 +55,25 @@ papel, trilha de auditoria de valores e foco em operação real.
 ## Stack
 
 - **.NET 10 / ASP.NET Core MVC** (Razor, sem SPA)
-- **EF Core 10** com **SQLite** (desenvolvimento) e **PostgreSQL** (produção)
-- **Bootstrap 5**, **Chart.js**, **Font Awesome** e **IMask** servidos localmente
-- **BCrypt.Net-Next** para senha, **ClosedXML** para Excel, **QuestPDF** para PDF
-- **xUnit** + `Microsoft.AspNetCore.Mvc.Testing` (testes de integração em SQLite)
-- **CSP com nonce**, antiforgery global, rate limiting por IP e health check
+- **EF Core 10** com **PostgreSQL 17** (`Npgsql.EntityFrameworkCore.PostgreSQL`, padrão em produção e Docker Compose) e **SQLite** (padrão em desenvolvimento e testes, configurado com `PRAGMA journal_mode = WAL` no startup e `SqlitePragmaConnectionInterceptor` aplicando `busy_timeout = 15000` e `synchronous = NORMAL` em toda conexão aberta)
+- **Tailwind CSS v4** (`src/tw.css` compilado para `wwwroot/css/tw.css` via `npm run build`) no site público, com fontes auto-hospedadas (`wwwroot/css/fonts.css`, `wwwroot/fonts/`)
+- **Bootstrap 5**, **Chart.js**, **Font Awesome**, **IMask** e `wwwroot/css/portal.css` servidos localmente no painel operacional e no Portal do Cliente (sem CDN; `landing.css` e `marketing.css` foram removidos)
+- **BCrypt.Net-Next** para senhas, **ClosedXML** para Excel, **QuestPDF** para PDF e **DnsClient** para validação de domínio de e-mail
+- **xUnit** + `Microsoft.AspNetCore.Mvc.Testing` (**454 testes** em `GestPro.Tests`)
+- **CSP com nonce**, antiforgery global, rate limiting particionado por IP e `(IP, usuário)` e health checks (`/health` e `/health/live`)
 
 ## Rodar localmente
 
-Requisitos: [.NET SDK 10](https://dotnet.microsoft.com/download) (o projeto usa
-`net10.0`) e, opcionalmente, Docker para o Postgres.
+Requisitos: [.NET SDK 10](https://dotnet.microsoft.com/download) (`net10.0`),
+opcionalmente [Node.js](https://nodejs.org/) (apenas se for alterar `src/tw.css` e
+rodar `npm run build`) e Docker para o PostgreSQL.
 
 ```bash
 git clone <url-do-repositório>
-cd Sitte-de-negocios
+cd VelionOS
+
+# Opcional — apenas ao alterar src/tw.css:
+npm install && npm run build
 
 export GESTPRO_ADMIN_PASSWORD='uma-senha-forte'
 export GESTPRO_VENDEDOR_PASSWORD='outra-senha-forte'
@@ -79,8 +87,9 @@ e-mail abaixo caso queira enviar links reais de confirmação ou redefinição).
 Observações:
 
 - Em `Development` o banco é um **SQLite local** (`gestpro.db`) criado no primeiro
-  start, com migrações aplicadas automaticamente e **dados de demonstração**
-  (clientes, pedidos e lançamentos fictícios).
+  start, com migrações aplicadas automaticamente, `PRAGMA journal_mode = WAL`,
+  `busy_timeout = 15000` (`SqlitePragmaConnectionInterceptor`) e **dados de
+  demonstração** (clientes, pedidos e lançamentos fictícios).
 - As duas variáveis de senha são **obrigatórias no primeiro start**: é com elas
   que o seed cria os dois usuários iniciais.
 - Para começar sem dados de demonstração, rode com
@@ -267,6 +276,8 @@ e-mail. Falha vira log com status e mensagem do Brevo — nunca com a chave.
 ## Testes e cobertura
 
 ```bash
+npm run build # opcional, apenas ao alterar src/tw.css
+
 dotnet build
 
 dotnet test GestPro.Tests/GestPro.Tests.csproj
@@ -276,25 +287,31 @@ dotnet test GestPro.Tests/GestPro.Tests.csproj \
 python3 scripts/coverage_gate.py
 ```
 
-- A suíte é de **integração de ponta a ponta** (HTTP + banco), com dublês apenas
-  para SMTP e consulta de CNPJ.
+- A suíte reúne **454 testes** em `GestPro.Tests` (integração de ponta a ponta
+  HTTP + banco, testes unitários de regras/validação e smoke de migrations SQLite),
+  com dublês apenas para envio de e-mail e consulta na ReceitaWS.
 - O piso de cobertura é **ratchet**: `scripts/coverage_gate.py` compara o total
-  com o piso versionado (hoje 84% de linhas) e falha se regredir.
+  com o piso versionado (hoje **84.0%** de linhas) e falha se regredir.
 - O CI (`.github/workflows/ci.yml`) roda build, testes, cobertura, checagem de
   pacotes vulneráveis e `dotnet ef migrations has-pending-model-changes`.
 
 ## Arquitetura
 
 ```
-Controllers/    fluxo HTTP (MVC), autorização por papel, antiforgery
-Models/         entidades e o catálogo de status do pedido (OrderStatus)
+Controllers/    12 controllers MVC (Account, CspReport, Customers, Dashboard,
+                Financial, Home, NotasFiscais, Orders, Portal, Reports, Search, Users)
+Models/         entidades (inclui ContactLead), view models de erro/contato e OrderStatus
 ViewModels/     contratos das telas + DataAnnotations
 Validation/     regras e mensagens compartilhadas (ValidationRules, atributos)
-Services/       e-mail, CNPJ, notas fiscais, consultas de devedores, health
-Data/           DbContext, migrações (PostgreSQL), seed e normalização
-Views/          Razor, com Bootstrap/Chart.js servidos localmente
-GestPro.Tests/  testes de integração, dublês e teste do gate de cobertura
-scripts/        gate de cobertura e gerador do favicon
+Services/       e-mail (SMTP/Brevo), SignInService, ReceitaService (cache 24h),
+                NotaFiscalEmissorService, DebtorQueries, ContactLeadRetentionService, health
+Data/           AppDbContext, AppDbContextFactory (Npgsql), DbInitializer (WAL + seed),
+                SqlitePragmaConnectionInterceptor, ConexaoPostgres, Normalization e Migrations
+Views/          Razor (Views/Home/, Views/Portal/, Views/Account/, painel operacional)
+src/            entrada Tailwind CSS v4 (tw.css)
+wwwroot/        css/tw.css, css/fonts.css, css/portal.css, css/site.css, fonts/ e lib/ locais
+GestPro.Tests/  454 testes (Integration/, SmokeSqliteMigrationsTests, TestDoubles, etc.)
+scripts/        gate de cobertura (coverage_gate.py) e gerador do favicon
 ```
 
 Decisões que sustentam o resto:
@@ -305,35 +322,53 @@ Decisões que sustentam o resto:
   mensagens e atributos compartilhados; mensagens com número têm teste de
   coerência contra a constante real.
 - **Escrita sempre validada no servidor**: os formulários não dependem de
-  validação de cliente para aceitar ou recusar dados.
-- **Sem CDN em produção**: CSS/JS locais e CSP com nonce por requisição, o que
-  também permite `report-uri` para auditar violações.
-- **Migrações no startup com retry**: vários pods podem subir juntos; a corrida
-  é tratada como normal, não como falha de boot.
+  validação de cliente para aceitar ou recusar dados; `OrdersController`
+  recalcula totais no servidor e `FinancialController.AddPayment` atualiza
+  `AmountPaid` atomicamente com normalização canônica do método de pagamento.
+- **Sem CDN em produção**: CSS/JS/fontes locais (`tw.css`, `fonts.css`,
+  `portal.css`, `site.css`, `lib/`) e CSP com nonce por requisição, permitindo
+  `report-uri /CspReport` para auditar violações.
+- **Migrações no startup com retry e histórico forward**: vários pods podem
+  subir juntos; a corrida é tratada em `DbInitializer.MigrateWithRetry`.
+  As migrations são scaffoldeadas contra PostgreSQL (`AppDbContextFactory`),
+  incluindo a criação e posterior remoção de `LoginVerificationChallenges`
+  (`20261130195151_AddLoginVerificationChallenges` seguida de
+  `20261202212023_DropLoginVerificationChallenges`).
+- **Concorrência no SQLite**: `DbInitializer` habilita `PRAGMA journal_mode = WAL`
+  e `SqlitePragmaConnectionInterceptor` aplica `PRAGMA busy_timeout = 15000` e
+  `PRAGMA synchronous = NORMAL` em toda conexão aberta.
 
 ## Segurança
 
-- Senhas com **BCrypt**; tokens de confirmação e redefinição guardados apenas
-  como **hash**, com validade e uso único.
-- **Antiforgery global** em métodos não idempotentes, **rate limiting** por IP e
-  **lockout** por tentativas de login.
-- **CSP** restritiva com nonce + endpoint de relatório; headers
+- Senhas com **BCrypt** (`SignInService` com hash dummy contra enumeração por
+  timing); tokens de confirmação (24 h) e redefinição de senha (2 h) guardados
+  apenas como **hash**, com uso único.
+- **Antiforgery global** em métodos não idempotentes, **rate limiting**
+  particionado por `(IP, usuário)` no login e por IP nos demais endpoints
+  públicos/sensíveis, e **lockout** por tentativas inválidas.
+- **CSP** restritiva com nonce + endpoint de relatório (`/CspReport`); headers
   `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
   `Permissions-Policy` e COOP/CORP.
-- **Chaves de proteção de dados** no banco (opcionalmente cifradas por
-  certificado) e sessão invalidada por `SecurityStamp` ao trocar senha.
+- **Chaves de proteção de dados** no banco (cifradas por certificado PFX em
+  produção) e sessão invalidada por `SecurityStamp` ao trocar/redefinir senha
+  ou editar usuário.
 - **Links de e-mail** só com host fixo (`App__PublicUrl`), nunca com o `Host` da
   requisição — evita roubo de token por host header injection.
+- **Leads de contato** sanitizados no servidor antes de persistir em
+  `ContactLeads` e expurgados automaticamente após 24 meses pelo
+  `ContactLeadRetentionService`.
 - Detalhes, versões suportadas e como reportar: [SECURITY.md](SECURITY.md).
 
 ## Limitações conhecidas
 
 - **Uma empresa por instância** (single-tenant): não há `TenantId` nem
-  isolamento multiempresa.
+  isolamento multiempresa; o Portal do Cliente restringe acesso por papel
+  (`PortalCliente` para `Admin`/`Cliente`) sobre dados de demonstração.
 - A **nota fiscal** é o registro interno (numeração, série, DANFE em PDF); não há
   transmissão para SEFAZ nem assinatura digital.
-- **SQLite** serve para desenvolvimento e uso individual; concorrência de escrita
-  e backup pedem PostgreSQL.
+- **SQLite** com `WAL` e `busy_timeout = 15000` atende bem desenvolvimento e
+  instância única concorrente; múltiplas instâncias e backup contínuo pedem
+  PostgreSQL.
 - Pedidos com status **fora do catálogo** (gravados antes da fase 19) não são
   migrados: o painel os ignora e a edição passa a exigir um status válido.
 - O piso de cobertura é de **linhas**; cobertura de ramos é acompanhada, mas não
