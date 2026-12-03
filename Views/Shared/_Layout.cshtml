@@ -25,7 +25,7 @@
         </button>
 
         <a class="d-flex align-items-center gap-2 text-decoration-none me-4 me-lg-5" href="@Url.Action("Index", "Dashboard")">
-            <img src="~/logo-vertice.svg" alt="" width="34" height="34" class="rounded-3" />
+            <img src="~/logo-velion.svg" alt="" width="34" height="34" class="rounded-3" />
             <span class="fw-bold fs-5 text-main letter-spacing-tight">Vélion<span class="text-primary">OS</span></span>
         </a>
 
@@ -159,14 +159,6 @@
                 </a>
                 <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Debtors" ? "active" : "")" href="@Url.Action("Debtors", "Financial")">
                     <i class="fa-solid fa-user-minus me-2"></i> Clientes Devedores
-                </a>
-
-                <div class="nav-section-title mt-2">Portal &amp; Site</div>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Portal" ? "active" : "")" href="@Url.Action("Index", "Portal")">
-                    <i class="fa-solid fa-briefcase me-2"></i> Portal do Cliente
-                </a>
-                <a class="nav-link" href="@Url.Action("Index", "Home")" target="_blank" rel="noopener">
-                    <i class="fa-solid fa-arrow-up-right-from-square me-2"></i> Site institucional
                 </a>
 
                 @if (User.IsInRole("Admin"))

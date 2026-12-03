@@ -49,10 +49,9 @@ public class SmokeSqliteMigrationsTests
             Assert.True(db.OrderItems.Count() >= 1);
             Assert.True(db.Payments.Count() >= 1);
             Assert.True(db.FinancialTransactions.Count() >= 1);
-            // NotasFiscais/ContactLeads não têm seed: o que importa é a query
-            // rodar contra o dialeto, sem erro de coluna/tipo.
+            // NotasFiscais não têm seed: o que importa é a query rodar contra o
+            // dialeto, sem erro de coluna/tipo.
             _ = db.NotasFiscais.Count();
-            _ = db.ContactLeads.Count();
         }
         finally { File.Delete(path); }
     }

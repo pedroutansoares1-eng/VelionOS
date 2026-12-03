@@ -1,402 +1,196 @@
 # VélionOS
 
-Sistema de gestão comercial, financeira e fiscal em ASP.NET Core MVC: site
-público, portal do cliente, clientes, pedidos, financeiro, notas fiscais e
-relatórios em uma instância só — com controle de acesso por papel, trilha de
-auditoria de valores e foco em operação real.
+ERP open-source **local-first** em ASP.NET Core MVC para gestão comercial, controle financeiro e emissão de DANFE simplificado em PDF — pensado para rodar direto no seu computador (SQLite em modo WAL com onboarding em `/Setup`, sem Docker e sem variáveis obrigatórias) ou, opcionalmente, como servidor self-hosted com **Docker Compose + PostgreSQL 17**.
 
-> **Licença proprietária.** Todos os direitos reservados — ver [LICENSE](LICENSE).
-> O acesso ao repositório não concede direito de uso, cópia ou distribuição.
+> **Open Source — Licença MIT.** Consulte [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) e [SECURITY.md](SECURITY.md).
+
+---
 
 ## Sumário
 
-- [O que o sistema faz](#o-que-o-sistema-faz)
-- [Capturas](#capturas)
-- [Stack](#stack)
-- [Rodar localmente](#rodar-localmente)
-- [Rodar com Docker Compose](#rodar-com-docker-compose)
-- [Configuração](#configuração)
-- [Testes e cobertura](#testes-e-cobertura)
-- [Arquitetura](#arquitetura)
-- [Segurança](#segurança)
-- [Limitações conhecidas](#limitações-conhecidas)
-- [Deploy](#deploy)
-- [Contato](#contato)
+- [Visão Geral e Capturas de Tela](#visão-geral-e-capturas-de-tela)
+- [Funcionalidades](#funcionalidades)
+- [Como Rodar Localmente](#como-rodar-localmente)
+- [Self-Hosted Opcional (Docker Compose + PostgreSQL 17)](#self-hosted-opcional-docker-compose--postgresql-17)
+- [Stack e Arquitetura Atual](#stack-e-arquitetura-atual)
+- [Testes e Cobertura](#testes-e-cobertura)
+- [Segurança e Limitações Conhecidas](#segurança-e-limitações-conhecidas)
+- [Contribuição, Segurança e Licença](#contribuição-segurança-e-licença)
 
-## O que o sistema faz
+---
 
-| Módulo | O que resolve |
+## Visão Geral e Capturas de Tela
+
+| Onboarding inicial (`/Setup`) | Painel operacional (`Dashboard`) |
 |---|---|
-| **Site público (`Home`)** | Páginas institucionais (`/`, `/servicos`, `/sobre`, `/casos`, `/contato`, `/privacidade`, `/termos`) apresentando os módulos do VélionOS e captura sanitizada de leads (`ContactLeads`) com retenção automática de 24 meses (`ContactLeadRetentionService`). |
-| **Portal do cliente (`Portal`)** | Área autenticada (`/portal`, `/portal/projetos`, `/portal/documentos`, `/portal/consultoria`, `/portal/dossie`) protegida pela policy `PortalCliente` (`Admin` e `Cliente`). |
-| **Painel (`Dashboard`)** | Indicadores do período (faturamento, pedidos abertos, recebido, a receber), gráficos de status e de fluxo de caixa, pedidos recentes e alertas de cobrança. |
-| **Clientes (`Customers`)** | Cadastro PF/PJ com validação real de CPF/CNPJ, consulta opcional na ReceitaWS com cache em memória de 24 h (`ReceitaService`), histórico de pedidos e saldo devedor. |
-| **Pedidos (`Orders`)** | Numeração sequencial `PED-0001+` com retry sob concorrência, múltiplos itens com recálculo de total no servidor e teto de valor, seis status (`OrderStatus`), pagamentos parciais e isolamento por vendedor. |
-| **Financeiro (`Financial`)** | Lançamentos de entrada/saída com whitelist de tipos e categorias, baixa atômica de pagamento (`AddPayment` com normalização canônica de método), fluxo de caixa e lista de devedores (`/Financial/Debtors`). |
-| **Notas fiscais (`NotasFiscais`)** | Emissão para pedido concluído (numeração e série com retry sob concorrência), cancelamento por `Admin` com justificativa e DANFE em PDF via QuestPDF. |
-| **Relatórios (`Reports`)** | Exportação de pedidos e financeiro em Excel (`ClosedXML` `.xlsx`); pedidos, devedores e DANFE em PDF (`QuestPDF` `.pdf`). |
-| **Busca (`Search`)** | Busca global (`/Search`) por pedidos e clientes respeitando o isolamento de vendedor. |
-| **Usuários e Conta (`Users` / `Account`)** | Papéis `Admin`, `Vendedor` e `Cliente`, login direto por usuário ou e-mail (`AccountController.Login` + `SignInService`) com BCrypt, lockout e validação contínua de `SecurityStamp`, além de cadastro configurável (`ConfirmacaoEmail`, `AprovacaoAdmin`, `Aberto`), redefinição por link e troca de senha. |
+| ![Setup inicial](docs/screenshots/setup.png) | ![Painel](docs/screenshots/painel.png) |
 
-## Capturas
-
-| Painel | Pedidos |
+| Pedidos (`Orders`) | Financeiro (`Financial`) |
 |---|---|
-| ![Painel](docs/screenshots/painel.png) | ![Pedidos](docs/screenshots/pedidos.png) |
+| ![Pedidos](docs/screenshots/pedidos.png) | ![Financeiro](docs/screenshots/financeiro.png) |
 
-| Clientes | Financeiro |
+| Clientes (`Customers`) | Notas Fiscais (`NotasFiscais`) |
 |---|---|
-| ![Clientes](docs/screenshots/clientes.png) | ![Financeiro](docs/screenshots/financeiro.png) |
+| ![Clientes](docs/screenshots/clientes.png) | ![Notas Fiscais](docs/screenshots/notas-fiscais.png) |
 
-| Login | Página inicial |
-|---|---|
-| ![Login](docs/screenshots/login.png) | ![Página inicial](docs/screenshots/home.png) |
+| Login (`Account/Login`) |
+|---|
+| ![Login](docs/screenshots/login.png) |
 
-## Stack
+---
 
-- **.NET 10 / ASP.NET Core MVC** (Razor, sem SPA)
-- **EF Core 10** com **PostgreSQL 17** (`Npgsql.EntityFrameworkCore.PostgreSQL`, padrão em produção e Docker Compose) e **SQLite** (padrão em desenvolvimento e testes, configurado com `PRAGMA journal_mode = WAL` no startup e `SqlitePragmaConnectionInterceptor` aplicando `busy_timeout = 15000` e `synchronous = NORMAL` em toda conexão aberta)
-- **Tailwind CSS v4** (`src/tw.css` compilado para `wwwroot/css/tw.css` via `npm run build`) no site público, com fontes auto-hospedadas (`wwwroot/css/fonts.css`, `wwwroot/fonts/`)
-- **Bootstrap 5**, **Chart.js**, **Font Awesome**, **IMask** e `wwwroot/css/portal.css` servidos localmente no painel operacional e no Portal do Cliente (sem CDN; `landing.css` e `marketing.css` foram removidos)
-- **BCrypt.Net-Next** para senhas, **ClosedXML** para Excel, **QuestPDF** para PDF e **DnsClient** para validação de domínio de e-mail
-- **xUnit** + `Microsoft.AspNetCore.Mvc.Testing` (**454 testes** em `GestPro.Tests`)
-- **CSP com nonce**, antiforgery global, rate limiting particionado por IP e `(IP, usuário)` e health checks (`/health` e `/health/live`)
+## Funcionalidades
 
-## Rodar localmente
+- **Clientes (`Customers`)**: cadastro PF/PJ com validação real de CPF/CNPJ (`ValidadorDocumento`), consulta opcional na ReceitaWS com cache em memória de 24 h (`ReceitaService`), histórico de pedidos e saldo devedor consolidado.
+- **Pedidos (`Orders`)**: numeração sequencial `PED-0001+` com retry sob concorrência, múltiplos itens por pedido com recálculo de total no servidor e teto de valor (`ValidationRules`), catálogo único de seis status (`OrderStatus`), pagamentos parciais e isolamento automático por vendedor.
+- **Financeiro (`Financial`)**: lançamentos de entrada e saída com whitelist de tipos e categorias, baixa atômica de pagamento (`AddPayment` com normalização canônica de método), fluxo de caixa e carteira de devedores (`/Financial/Debtors` via `DebtorQueries`).
+- **Notas Fiscais (`NotasFiscais`)**: emissão interna para pedidos concluídos (numeração e série com retry sob concorrência em `NotaFiscalEmissorService`), cancelamento por `Admin` com justificativa e geração de **DANFE simplificado em PDF** via QuestPDF.
+- **Relatórios (`Reports`)**: exportação de pedidos e lançamentos financeiros em Excel (`ClosedXML` `.xlsx`) e geração de relatórios de pedidos, devedores e DANFE em PDF (`QuestPDF` `.pdf`).
+- **Busca Global (`Search`)**: pesquisa unificada em `/Search` por pedidos e clientes respeitando o isolamento de vendedor.
+- **Usuários & Autenticação (`Setup` / `Account` / `Users`)**: papéis `Admin` e `Vendedor`, onboarding inicial `/Setup` no modo local (criação do primeiro administrador com carga opcional de dados de demonstração), login direto sem 2FA (`AccountController.Login` + `SignInService`) com **BCrypt**, lockout e validação contínua de `SecurityStamp`, além de cadastro configurável (`ConfirmacaoEmail`, `AprovacaoAdmin`, `Aberto`), redefinição de senha por link e troca de senha.
 
-Requisitos: [.NET SDK 10](https://dotnet.microsoft.com/download) (`net10.0`),
-opcionalmente [Node.js](https://nodejs.org/) (apenas se for alterar `src/tw.css` e
-rodar `npm run build`) e Docker para o PostgreSQL.
+---
+
+## Como Rodar Localmente
+
+No modo **Local-First**, o VélionOS inicia sem Docker, sem `.env` e sem configuração prévia de SMTP ou certificados.
+
+### Opção 1: Pelo código-fonte
+
+Pré-requisitos: **[.NET 10 SDK](https://dotnet.microsoft.com/download)** (`net10.0`) e **[Node.js / npm](https://nodejs.org/)** (apenas se precisar recompilar o Tailwind CSS).
 
 ```bash
-git clone <url-do-repositório>
+git clone https://github.com/pedroutansoares1-eng/VelionOS.git
 cd VelionOS
-
-# Opcional — apenas ao alterar src/tw.css:
-npm install && npm run build
-
-export GESTPRO_ADMIN_PASSWORD='uma-senha-forte'
-export GESTPRO_VENDEDOR_PASSWORD='outra-senha-forte'
-dotnet run
+dotnet run -- --local
 ```
 
-Abra `http://localhost:5255` (perfil `http` do `launchSettings.json`) e entre com
-`admin` ou `vendedor` e a senha que você definiu (configure um transporte de
-e-mail abaixo caso queira enviar links reais de confirmação ou redefinição).
+Ao subir em modo local:
 
-Observações:
+1. O servidor escuta em `http://127.0.0.1:5255` (ou escolhe automaticamente uma porta livre caso a `5255` esteja ocupada) e **abre o navegador padrão** via `LocalBrowserLauncher` (exceto em ambientes headless ou com `--no-browser`).
+2. O banco **SQLite** em modo `WAL` (`SqlitePragmaConnectionInterceptor` aplicando `busy_timeout = 15000` e `synchronous = NORMAL` em cada conexão aberta) é criado e migrado em `LocalApplicationData/VelionOS/velion.db` (ou na pasta informada em `VELION_DATA_DIR`).
+3. Na primeira execução (sem usuários cadastrados), o acesso redireciona direto para **`/Setup`**, onde você cria a conta de `Admin` e decide se deseja carregar a base de demonstração.
 
-- Em `Development` o banco é um **SQLite local** (`gestpro.db`) criado no primeiro
-  start, com migrações aplicadas automaticamente, `PRAGMA journal_mode = WAL`,
-  `busy_timeout = 15000` (`SqlitePragmaConnectionInterceptor`) e **dados de
-  demonstração** (clientes, pedidos e lançamentos fictícios).
-- As duas variáveis de senha são **obrigatórias no primeiro start**: é com elas
-  que o seed cria os dois usuários iniciais.
-- Para começar sem dados de demonstração, rode com
-  `ASPNETCORE_ENVIRONMENT=Production` e um `ConnectionStrings__Default` (ou
-  `DATABASE_URL`) apontando para o banco — o seed cria só os usuários.
+### Opção 2: Executável standalone (single-file)
 
-### Contas iniciais
+Você pode gerar binários autocontidos com `-p:VelionLocalDefault=true`, `PublishSingleFile=true` e `IncludeNativeLibrariesForSelfExtract=true` (o script compila o Tailwind CSS via `npm run build` antes de publicar):
 
-| Usuário | Papel | E-mail |
-|---|---|---|
-| `admin` | Admin | `admin@gestpro.com` |
-| `vendedor` | Vendedor | `vendedor@gestpro.com` |
+```bash
+./scripts/publish-local.sh              # gera linux-x64, win-x64 e osx-arm64 em artifacts/local/
+./scripts/publish-local.sh linux-x64    # ou escolha um RID: linux-x64 | win-x64 | osx-arm64
+```
 
-Os e-mails também podem ser usados como identificador no login e para
-recuperação de senha; podem ser trocados em **Usuários**.
+Como `VelionLocalDefault=true` é embutido no assembly, o binário gerado já inicia em modo Local-First sem precisar passar `--local`.
 
-## Rodar com Docker Compose
+### Flags e variáveis do modo local
 
-Sobe o app e um PostgreSQL 17 com volume persistente:
+| Flag / Variável | Comportamento |
+|---|---|
+| `--local` | Ativa explicitamente o modo Local-First (também aceito via `App__Modo=Local` ou `VELION_LOCAL=1`/`true`). |
+| `--server` | Força o modo Web/Server padrão, mesmo em executáveis compilados com `VelionLocalDefault=true` (ou `App__Modo=Web`). |
+| `--no-browser` | Impede a abertura automática do navegador ao iniciar em modo local. |
+| `--port <N>` | Define a porta HTTP local (`http://127.0.0.1:<N>`), também aceito como `--port=<N>`. |
+| `VELION_DATA_DIR` | Sobrescreve o diretório onde `velion.db` é salvo (padrão: `LocalApplicationData/VelionOS`). |
+
+---
+
+## Self-Hosted Opcional (Docker Compose + PostgreSQL 17)
+
+Para operar em rede/servidor próprio com múltiplos usuários e banco **PostgreSQL 17**, utilize `docker-compose.yml` e `.env.example`:
 
 ```bash
 cp .env.example .env
-# edite .env com as senhas, o PFX de Data Protection em base64 e a senha dele
-# (se houver); mantenha o arquivo local fora do repositório e protegido
+# Preencha no .env: POSTGRES_PASSWORD, GESTPRO_ADMIN_PASSWORD,
+# GESTPRO_VENDEDOR_PASSWORD e GESTPRO_DATAPROTECTION_CERT_BASE64
 docker compose up --build -d
 curl -fsS http://localhost:8080/health
 ```
 
-- O app aplica as migrações no startup e cria os usuários iniciais na primeira
-  execução.
-- `GESTPRO_SEED_DEMO=true` no `.env` inclui a base fictícia de demonstração.
-- `docker compose logs -f app` acompanha o log; `docker compose down` preserva o
-  volume e `down -v` apaga os dados.
-- A imagem de produção é publicada em
-  `ghcr.io/<owner>/gestpro:latest` (e `:sha-<commit>` para rollback) pelo
-  workflow de deploy.
+- O container `db` executa `postgres:17-alpine` com volume persistente (`db`); `docker compose down` preserva os dados e `down -v` apaga o volume.
+- O container `app` aplica as migrations automaticamente no boot (`DbInitializer.Initialize`) e cria os usuários iniciais (`admin` e `vendedor`).
+- Principais variáveis suportadas (veja `.env.example` para detalhes):
+  - **Obrigatórias em produção (modo servidor):** `ConnectionStrings__Default` ou `DATABASE_URL` (suporta URI `postgresql://...` normalizada por `ConexaoPostgres`), `GESTPRO_DATAPROTECTION_CERT_BASE64` (`.pfx` para cifrar chaves de sessão em repouso) e `GESTPRO_ADMIN_PASSWORD` / `GESTPRO_VENDEDOR_PASSWORD` no primeiro start.
+  - **E-mail e cadastro:** `App__PublicUrl` (fail-closed contra host header injection em links de confirmação/reset), `Cadastro__Modo` (`confirmacaoemail`, `aprovacaoadmin` ou `aberto`), `Email__Provider` (`brevo` via API HTTP ou `smtp` via STARTTLS 587) e credenciais `Brevo__*` / `Smtp__*`.
+  - **Operação:** `GESTPRO_SEED_DEMO=true` (dados fictícios para avaliação), `GESTPRO_SESSION_HOURS` (1–720, padrão 8) e `Trust__ProxyHeaders=true` (apenas atrás de proxy confiável sem IP fixo).
 
-## Configuração
+---
 
-Variáveis lidas pelo app (todas por ambiente — nada de segredo em arquivo):
+## Stack e Arquitetura Atual
 
-| Variável | Obrigatória | Para que serve |
-|---|---|---|
-| `ConnectionStrings__Default` ou `DATABASE_URL` | produção | Connection string. Aceita o formato URI (`postgresql://…`), convertido automaticamente, ou `Host=…;SSL Mode=Require`. Com `Host=...` usa PostgreSQL; vazia em desenvolvimento cai no SQLite `gestpro.db`. |
-| `GESTPRO_ADMIN_PASSWORD` | 1º start | Senha do usuário `admin` criado pelo seed. |
-| `GESTPRO_VENDEDOR_PASSWORD` | 1º start | Senha do usuário `vendedor` criado pelo seed. |
-| `App__PublicUrl` | produção | Host público dos links de e-mail. Sem ele, os links **não são gerados** (falha fechada contra host header injection). |
-| `GESTPRO_SEED_DEMO` | não | `true` inclui clientes/pedidos fictícios fora de Development. |
-| `GESTPRO_SESSION_HOURS` | não | Expiração da sessão em horas (padrão 8; aceita 1–720). |
-| `GESTPRO_DATAPROTECTION_CERT_BASE64` | produção | Certificado `.pfx` em base64 que criptografa as chaves de sessão em repouso no banco. **Obrigatório em produção** — o boot falha sem ele. Armazene o valor no gerenciador de segredos do provedor ou em `.env` local protegido; nunca versione o segredo. |
-| `GESTPRO_DATAPROTECTION_CERT_PASSWORD` | se necessário | Senha do PFX, quando o certificado estiver protegido. Armazene-a como segredo; não versione o valor. |
-| `Smtp__Host`, `Smtp__Port`, `Smtp__User`, `Smtp__Password`, `Smtp__From` | não | Envio por SMTP (STARTTLS). Sem transporte configurado o cadastro conclui e avisa que o e-mail não saiu. |
-| `Email__Provider` | não | `smtp` ou `brevo`. Sem valor, usa Brevo quando `Brevo__ApiKey` existe; senão SMTP. |
-| `Brevo__ApiKey`, `Brevo__From`, `Brevo__FromName` | não | Envio pela API HTTP do Brevo (HTTPS 443) — funciona onde SMTP de saída é bloqueado. `Brevo__From` cai em `Smtp__From` quando ausente. |
-| `Cadastro__Modo` | não | Como o cadastro público libera acesso: `confirmacaoemail` (padrão), `aprovacaoadmin` ou `aberto`. Ver [Cadastro de usuários](#cadastro-de-usuários). |
+- **Runtime & Web:** .NET 10 (`net10.0`), ASP.NET Core MVC (Razor, sem SPA)
+- **Persistência:** EF Core 10 com **SQLite** (WAL + `SqlitePragmaConnectionInterceptor` no modo local e desenvolvimento/testes) e **PostgreSQL 17** (`Npgsql.EntityFrameworkCore.PostgreSQL` para self-hosting)
+- **Frontend & Assets Locais:** Tailwind CSS v4 (`src/tw.css` -> `wwwroot/css/tw.css` via `npm run build`), Bootstrap 5, Chart.js, Font Awesome, IMask e fontes auto-hospedadas em `wwwroot/fonts/` (sem CDN)
+- **Bibliotecas:** `BCrypt.Net-Next`, `ClosedXML` (`.xlsx`), `QuestPDF` (`.pdf`), `DnsClient` (validação de domínio de e-mail)
 
-### Proxy e IP real do cliente
+```text
+Controllers/    12 controllers MVC (Account, CspReport, Customers, Dashboard, Financial,
+                Home, NotasFiscais, Orders, Reports, Search, Setup, Users)
+Models/         Entidades e modelos de domínio (Customer, Order, OrderItem, OrderStatus,
+                Payment, FinancialTransaction, NotaFiscal, User, EmailConfirmationToken,
+                ErrorViewModel, StatusCodeViewModel)
+ViewModels/     Contratos das telas e DataAnnotations (inclui SetupViewModel)
+Validation/     Regras compartilhadas (ValidationRules)
+Formatting/     Leitura/formatação monetária independente de locale (Moeda)
+ModelBinding/   MoedaModelBinder
+Extensions/     ClaimsPrincipalExtensions
+Services/       AppModeOptions, LocalBrowserLauncher, SignInService, ReceitaService,
+                NotaFiscalEmissorService, DebtorQueries, Dominio (Roles/Statuses),
+                PoliticaDeCadastro, EmailSender/BrevoEmailSender, DatabaseHealthCheck,
+                SecurityStampCache, SessaoConfig, ValidadorDocumento/ValidadorEmail
+Data/           AppDbContext, AppDbContextFactory (Npgsql), DbInitializer,
+                SqlitePragmaConnectionInterceptor, ConexaoPostgres, DbErrors,
+                Normalization e Migrations/ (inclui 20261203032020_DropContactLeads)
+Views/          Razor Views (Setup/, Account/, Customers/, Dashboard/, Financial/,
+                Home/, NotasFiscais/, Orders/, Search/, Users/, Shared/)
+src/            Entrada Tailwind CSS v4 (tw.css)
+wwwroot/        css/ (tw.css, fonts.css, site.css), fonts/, js/, lib/,
+                logo-velion.svg, favicon.ico, favicon.svg, robots.txt
+GestPro.Tests/  433 testes automatizados (unitários, integração HTTP+DB e smoke SQLite)
+scripts/        publish-local.sh, coverage_gate.py, gerar_favicon.py
+.github/        workflows/ci.yml, ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md
+```
 
-O app descobre o IP real do cliente pelos headers `X-Forwarded-For/Proto/Host`
-(para rate limiting por IP, log de auditoria e redirect HTTPS). Esse IP só vale
-se vindo de um proxy confiável:
+---
 
-- **Padrão**: só o loopback é aceito. Se seu proxy tem IPs fixos, adicione-os a
-  `KnownProxies`/`KnownNetworks` no `ForwardedHeadersOptions` (procure
-  `UseForwardedHeaders` no `Program.cs`).
-- **`Trust__ProxyHeaders=true`**: aceita `X-Forwarded-For` de qualquer origem;
-  use apenas em PaaS com proxy de IPs dinâmicos (Render, Heroku). **Nunca** deixe o cliente alcançar o app direto nesse modo: ele falsificaria o
-  IP e furaria rate limits e logs.
-
-Sem confiança nem proxy conhecido, todas as requisições parecem vir do próprio
-proxy e todos os usuários compartilham as mesmas partições de rate limiter.
-
-### Cadastro de usuários
-
-`Cadastro__Modo` decide como uma conta criada na tela de registro passa a ter
-acesso:
-
-| Valor | Como libera | Quando usar |
-|---|---|---|
-| `confirmacaoemail` (padrão) | link de confirmação por e-mail (24 h, uso único) | há SMTP de saída disponível |
-| `aprovacaoadmin` | o cadastro nasce **Pendente** e um administrador libera em **Usuários → ✓** | cadastro sem confirmação por link (e-mail fica só para recuperação de senha) |
-| `aberto` | entra imediatamente após o cadastro | cadastro interno, sem link de confirmação (e-mail fica só para recuperação de senha) |
-
-Qualquer outro valor — inclusive ausente — cai em `confirmacaoemail`: um erro de
-digitação na configuração não abre acesso sem verificação. O modo efetivo aparece
-no log de boot (`Modo de cadastro: ...`).
-
-Nos três modos o nome de usuário é gerado a partir do e-mail e mostrado na tela
-de login logo após o cadastro (ele não vai em nenhum e-mail). Contas criadas pelo
-administrador em **Usuários** já nascem liberadas, e a aprovação serve também
-para contas antigas presas em "confirme seu email". Em `aprovacaoadmin` a tela de
-acesso esconde o "Reenviar email de confirmação".
-
-### Envio de e-mail (SMTP ou API HTTP)
-
-Dois fluxos dependem de e-mail: **confirmação de conta** (link válido por 24 h,
-uso único) e **redefinição de senha** (2 h, uso único). No modo padrão
-(`confirmacaoemail`) o login exige conta com e-mail confirmado e a tela de
-acesso oferece "Reenviar email de confirmação"; nos modos `aprovacaoadmin` e
-`aberto` o cadastro dispensa o link de confirmação, mas a recuperação de senha
-continua usando o transporte configurado.
-
-Dois transportes, escolhidos por `Email__Provider`:
-
-| Transporte | Como autentica | Quando usar |
-|---|---|---|
-| `brevo` | `Brevo__ApiKey`, HTTPS 443 | hospedagem que bloqueia SMTP de saída (Render Free, Heroku) ou com IP de saída dinâmico |
-| `smtp` | login + SMTP key, STARTTLS 587 | servidor próprio/VPS, ou provedor com IP fixo autorizado |
-
-Sem `Email__Provider`, a presença de `Brevo__ApiKey` decide (API HTTP vence). O
-transporte efetivo aparece no log de boot: `Envio de e-mail: Brevo (configurado)`.
-
-O link é montado a partir de `App__PublicUrl`. Sem ela em produção, o envio falha
-fechado — de propósito, para não usar o `Host` da requisição (host header
-injection). Em `Development`, sem transporte configurado, o link é **escrito no
-log** em vez de enviado, o que permite testar o fluxo inteiro sem provedor:
+## Testes e Cobertura
 
 ```bash
-grep -A3 "Link de confirmação" <log-da-aplicação>
-```
+# Opcional — ao alterar classes utilitárias ou src/tw.css
+npm install && npm run build
 
-#### Exemplo com Brevo
-
-1. **Remetente** — *Senders, Domains & Dedicated IPs → Senders → Add a sender* e
-   confirme o e-mail. Para produção, autentique um **domínio próprio** (DKIM +
-   SPF no Brevo): enviar "de" `@gmail.com` ou `@protonmail.com` através de outro
-   relay não alinha SPF/DKIM e tende a cair em spam.
-2. **Credenciais** — *SMTP & API → SMTP*: copie o **login** (ex.:
-   `9xxxxx001@smtp-brevo.com`) e gere uma **SMTP key** (`xsmtpsib-…`). A **API
-   key não serve** para SMTP.
-3. **IP autorizado** — o Brevo bloqueia IPs não listados em *Authorized IPs*.
-   Libere o IP de saída; IP residencial muda com o tempo e o envio passa a
-   falhar com `525 Unauthorized IP address`.
-4. **Configuração**:
-
-```env
-SMTP_HOST=smtp-relay.brevo.com
-SMTP_PORT=587
-SMTP_USER=SEU_SMTP_LOGIN
-SMTP_PASSWORD=SUA_SMTP_KEY
-SMTP_FROM="Vélion OS <nao-responda@seudominio.com>"
-APP_PUBLIC_URL=https://seudominio.com
-```
-
-| Sintoma no log | Causa |
-|---|---|
-| `525 Unauthorized IP address` | IP de saída fora da lista autorizada do Brevo |
-| `535 Authentication failed` | API key no lugar da SMTP key, ou login incorreto |
-| `550 sender not verified` | `Smtp__From` não é um remetente verificado |
-| timeout ou erro de TLS | porta 465 (TLS implícito); o cliente do app usa STARTTLS na 587 |
-
-`Smtp__From` aceita nome de exibição (`Vélion OS <...>`). A falha de envio nunca
-derruba o cadastro: a conta é criada e a tela avisa que o e-mail não saiu.
-
-#### Brevo por API HTTP (recomendado sem SMTP)
-
-Mesma conta do Brevo, outra porta: HTTPS 443, sem allowlist de IP. É o caminho
-para hospedagem gratuita que bloqueia 25/465/587.
-
-1. *SMTP & API → API Keys* → **Create a new API key** (`xkeysib-…`). É uma chave
-   diferente da SMTP key.
-2. O remetente precisa estar verificado (mesma regra do SMTP).
-3. **Configuração**:
-
-```env
-Email__Provider=brevo
-Brevo__ApiKey=xkeysib-...
-Brevo__From=nao-responda@seudominio.com
-Brevo__FromName=Vélion OS
-APP_PUBLIC_URL=https://seudominio.com
-```
-
-O envio usa `POST https://api.brevo.com/v3/smtp/email` com timeout de 10 s. Um
-`429` (limite de taxa) é repetido **uma vez**; `5xx` não é repetido de propósito,
-porque a API não tem chave de idempotência e a repetição poderia duplicar o
-e-mail. Falha vira log com status e mensagem do Brevo — nunca com a chave.
-
-| Sintoma no log | Causa |
-|---|---|
-| `401 Unauthorized` | chave revogada ou copiada incompleta |
-| `400 sender not valid` | `Brevo__From` não é remetente verificado |
-| `429 Too Many Requests` | limite diário/por segundo do plano; o app repete uma vez e desiste |
-
-## Testes e cobertura
-
-```bash
-npm run build # opcional, apenas ao alterar src/tw.css
-
+# Build e execução dos 433 testes
 dotnet build
-
 dotnet test GestPro.Tests/GestPro.Tests.csproj
 
+# Coleta de cobertura e verificação do piso (84.0% de linhas)
 dotnet test GestPro.Tests/GestPro.Tests.csproj \
+  --no-restore --verbosity normal \
   --collect:"XPlat Code Coverage" --settings coverlet.runsettings
 python3 scripts/coverage_gate.py
+
+# Verificação de drift de migrations EF Core (contra AppDbContextFactory / Npgsql)
+dotnet tool restore
+dotnet ef migrations has-pending-model-changes --project .
 ```
 
-- A suíte reúne **454 testes** em `GestPro.Tests` (integração de ponta a ponta
-  HTTP + banco, testes unitários de regras/validação e smoke de migrations SQLite),
-  com dublês apenas para envio de e-mail e consulta na ReceitaWS.
-- O piso de cobertura é **ratchet**: `scripts/coverage_gate.py` compara o total
-  com o piso versionado (hoje **84.0%** de linhas) e falha se regredir.
-- O CI (`.github/workflows/ci.yml`) roda build, testes, cobertura, checagem de
-  pacotes vulneráveis e `dotnet ef migrations has-pending-model-changes`.
+- A suíte em `GestPro.Tests` soma **433 testes** (integração HTTP + banco com `GestProWebAppFactory`, `LocalModeSetupTests`, testes unitários de regras/segurança e smoke de migrations SQLite).
+- O gate `scripts/coverage_gate.py` aplica ratchet no piso mínimo de cobertura de linhas (**84.0%**).
+- O workflow de CI (`.github/workflows/ci.yml`) executa restore, build, testes com Coverlet, `coverage_gate.py`, auditoria `dotnet list package --vulnerable --include-transitive` e `dotnet ef migrations has-pending-model-changes --project .`.
 
-## Arquitetura
+---
 
-```
-Controllers/    12 controllers MVC (Account, CspReport, Customers, Dashboard,
-                Financial, Home, NotasFiscais, Orders, Portal, Reports, Search, Users)
-Models/         entidades (inclui ContactLead), view models de erro/contato e OrderStatus
-ViewModels/     contratos das telas + DataAnnotations
-Validation/     regras e mensagens compartilhadas (ValidationRules, atributos)
-Services/       e-mail (SMTP/Brevo), SignInService, ReceitaService (cache 24h),
-                NotaFiscalEmissorService, DebtorQueries, ContactLeadRetentionService, health
-Data/           AppDbContext, AppDbContextFactory (Npgsql), DbInitializer (WAL + seed),
-                SqlitePragmaConnectionInterceptor, ConexaoPostgres, Normalization e Migrations
-Views/          Razor (Views/Home/, Views/Portal/, Views/Account/, painel operacional)
-src/            entrada Tailwind CSS v4 (tw.css)
-wwwroot/        css/tw.css, css/fonts.css, css/portal.css, css/site.css, fonts/ e lib/ locais
-GestPro.Tests/  454 testes (Integration/, SmokeSqliteMigrationsTests, TestDoubles, etc.)
-scripts/        gate de cobertura (coverage_gate.py) e gerador do favicon
-```
+## Segurança e Limitações Conhecidas
 
-Decisões que sustentam o resto:
+- **Proteções ativas:** senhas com **BCrypt** (e hash dummy contra enumeração por timing), tokens de confirmação/redefinição armazenados apenas como hash de uso único, antiforgery global (`AutoValidateAntiforgeryTokenAttribute`), rate limiting por IP e por `(IP, usuário)`, CSP restritiva com nonce por requisição e endpoint de relatório (`/CspReport`), validação contínua de `SecurityStamp` e falha fechada em links de e-mail (`App__PublicUrl`).
+- **Single-tenant:** cada instância atende uma única empresa (não há isolamento multi-tenant por `TenantId`).
+- **Nota fiscal interna:** gera numeração, série e DANFE simplificado em PDF, sem transmissão para SEFAZ nem assinatura digital A1/A3.
+- **SQLite vs PostgreSQL:** SQLite em modo `WAL` (`busy_timeout = 15000`) atende operação local e instância única; múltiplas réplicas simultâneas exigem PostgreSQL.
 
-- **Catálogo único de status** (`Models/OrderStatus.cs`): controllers, views,
-  validação e gráficos saem da mesma lista. Não existe string de status solta.
-- **Regras de validação em um lugar** (`Validation/ValidationRules.cs`): limites,
-  mensagens e atributos compartilhados; mensagens com número têm teste de
-  coerência contra a constante real.
-- **Escrita sempre validada no servidor**: os formulários não dependem de
-  validação de cliente para aceitar ou recusar dados; `OrdersController`
-  recalcula totais no servidor e `FinancialController.AddPayment` atualiza
-  `AmountPaid` atomicamente com normalização canônica do método de pagamento.
-- **Sem CDN em produção**: CSS/JS/fontes locais (`tw.css`, `fonts.css`,
-  `portal.css`, `site.css`, `lib/`) e CSP com nonce por requisição, permitindo
-  `report-uri /CspReport` para auditar violações.
-- **Migrações no startup com retry e histórico forward**: vários pods podem
-  subir juntos; a corrida é tratada em `DbInitializer.MigrateWithRetry`.
-  As migrations são scaffoldeadas contra PostgreSQL (`AppDbContextFactory`),
-  incluindo a criação e posterior remoção de `LoginVerificationChallenges`
-  (`20261130195151_AddLoginVerificationChallenges` seguida de
-  `20261202212023_DropLoginVerificationChallenges`).
-- **Concorrência no SQLite**: `DbInitializer` habilita `PRAGMA journal_mode = WAL`
-  e `SqlitePragmaConnectionInterceptor` aplica `PRAGMA busy_timeout = 15000` e
-  `PRAGMA synchronous = NORMAL` em toda conexão aberta.
+---
 
-## Segurança
+## Contribuição, Segurança e Licença
 
-- Senhas com **BCrypt** (`SignInService` com hash dummy contra enumeração por
-  timing); tokens de confirmação (24 h) e redefinição de senha (2 h) guardados
-  apenas como **hash**, com uso único.
-- **Antiforgery global** em métodos não idempotentes, **rate limiting**
-  particionado por `(IP, usuário)` no login e por IP nos demais endpoints
-  públicos/sensíveis, e **lockout** por tentativas inválidas.
-- **CSP** restritiva com nonce + endpoint de relatório (`/CspReport`); headers
-  `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
-  `Permissions-Policy` e COOP/CORP.
-- **Chaves de proteção de dados** no banco (cifradas por certificado PFX em
-  produção) e sessão invalidada por `SecurityStamp` ao trocar/redefinir senha
-  ou editar usuário.
-- **Links de e-mail** só com host fixo (`App__PublicUrl`), nunca com o `Host` da
-  requisição — evita roubo de token por host header injection.
-- **Leads de contato** sanitizados no servidor antes de persistir em
-  `ContactLeads` e expurgados automaticamente após 24 meses pelo
-  `ContactLeadRetentionService`.
-- Detalhes, versões suportadas e como reportar: [SECURITY.md](SECURITY.md).
-
-## Limitações conhecidas
-
-- **Uma empresa por instância** (single-tenant): não há `TenantId` nem
-  isolamento multiempresa; o Portal do Cliente restringe acesso por papel
-  (`PortalCliente` para `Admin`/`Cliente`) sobre dados de demonstração.
-- A **nota fiscal** é o registro interno (numeração, série, DANFE em PDF); não há
-  transmissão para SEFAZ nem assinatura digital.
-- **SQLite** com `WAL` e `busy_timeout = 15000` atende bem desenvolvimento e
-  instância única concorrente; múltiplas instâncias e backup contínuo pedem
-  PostgreSQL.
-- Pedidos com status **fora do catálogo** (gravados antes da fase 19) não são
-  migrados: o painel os ignora e a edição passa a exigir um status válido.
-- O piso de cobertura é de **linhas**; cobertura de ramos é acompanhada, mas não
-  bloqueia o merge.
-
-## Deploy
-
-Passo a passo de produção (Neon/PostgreSQL, provedor com Docker, backup e
-verificação pós-deploy): [DEPLOY.md](DEPLOY.md). O passo a passo específico do
-Render — incluindo health check, variáveis e diagnóstico de falhas — está em
-[DEPLOY.md §7](DEPLOY.md#7-deploy-no-render-passo-a-passo).
-
-Resumo:
-
-1. Configure `DATABASE_URL`, `App__PublicUrl`, as senhas do seed e o transporte
-   de e-mail (`Email__Provider` + `Brevo__ApiKey` ou `Smtp__*`) no painel do
-   provedor. Sem SMTP de saída, use `Cadastro__Modo=aprovacaoadmin`.
-2. Publique a imagem (`main` publica `ghcr.io/<owner>/gestpro:latest`) ou use
-   `docker compose up -d`.
-3. Confira `/health` (200 = banco acessível) e os logs de migração.
-   Para o health check do provedor, prefira `/health/live` (200 enquanto o
-   processo está de pé, sem consultar o banco) e monitore `/health` por fora —
-   assim um banco que está acordando não reinicia a aplicação.
-4. Teste login, cadastro de cliente e um pedido; reinicie e confirme que os
-   dados persistem.
-
-## Contato
-
-Licenciamento, suporte e segurança: **VelionOS@protonmail.com**.
-
-Para vulnerabilidades, ver [SECURITY.md](SECURITY.md) — não abra issue pública.
+- **Como contribuir:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Código de conduta:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Política de segurança e reporte de vulnerabilidades:** [SECURITY.md](SECURITY.md) (não abra issue pública para vulnerabilidades)
+- **Licença:** distribuído sob a **Licença MIT** — veja [LICENSE](LICENSE).

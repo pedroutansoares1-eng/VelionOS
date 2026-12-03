@@ -1,35 +1,69 @@
 ﻿@model ErrorViewModel
 @{
     var autenticado = User.Identity?.IsAuthenticated ?? false;
-    Layout = autenticado ? "_Layout" : "_MarketingLayout";
+    Layout = null;
     ViewData["Title"] = "Algo deu errado";
+    var destinoPrincipal = autenticado ? "/Dashboard" : "/Account/Login";
 }
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Algo deu errado — VelionOS</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link href="~/css/fonts.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/tw.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body class="bg-surface font-body-md text-on-surface min-h-screen flex flex-col justify-between antialiased">
+<header class="w-full py-space-lg flex justify-center items-center">
+    <a href="@destinoPrincipal" class="flex items-center gap-space-sm">
+        <img alt="Logotipo VelionOS" class="h-9 w-auto object-contain" src="~/logo-velion.svg" />
+        <div class="flex flex-col">
+            <span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold leading-none">VelionOS</span>
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Gestão Comercial &amp; Financeira</span>
+        </div>
+    </a>
+</header>
 
-@* Página servida por UseExceptionHandler em produção. Era o template padrão do
-   ASP.NET, em inglês e mandando "trocar para o ambiente Development" — instrução
-   de desenvolvedor na cara de quem usa o sistema. *@
-<div class="mk-container" style="max-width:760px;padding-top:3rem;padding-bottom:4rem">
-    <div class="card card-custom p-4 p-md-5 text-center">
-        <div class="mb-3"><i class="fa-solid fa-triangle-exclamation text-warning fs-1"></i></div>
-        <h1 class="h4 fw-bold text-main mb-2">Algo deu errado ao processar esta página</h1>
-        <p class="text-muted mb-2">
+<main class="w-full flex-1 flex items-center justify-center px-margin-mobile md:px-margin py-space-lg">
+    <div class="w-full max-w-xl bg-surface-container-lowest rounded-xl p-space-lg md:p-space-xl border border-outline-variant/80 text-center">
+        <div class="mx-auto mb-space-md w-14 h-14 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px]" aria-hidden="true">warning</span>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg text-on-surface mb-space-xs">Algo deu errado ao processar esta página</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant mb-2">
             O problema foi registrado. Se ele continuar acontecendo, informe o código abaixo ao suporte.
         </p>
         @if (Model.ShowRequestId)
         {
-            <p class="text-muted small mb-4">Código do erro: <code>@Model.RequestId</code></p>
+            <p class="font-body-sm text-body-sm text-outline mb-space-lg">Código do erro: <code class="font-mono text-on-surface">@Model.RequestId</code></p>
         }
 
-        <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <div class="flex flex-wrap gap-space-sm justify-center mt-space-md">
             @if (autenticado)
             {
-                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary px-4">Ir para o painel</a>
+                <a href="/Dashboard" class="min-h-[44px] px-space-lg inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold transition-colors">
+                    Ir para o painel
+                </a>
             }
             else
             {
-                <a asp-controller="Account" asp-action="Login" class="btn btn-primary px-4">Entrar</a>
+                <a href="/Account/Login" class="min-h-[44px] px-space-lg inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold transition-colors">
+                    Entrar
+                </a>
             }
-            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary px-4">Página inicial</a>
+            <a href="@destinoPrincipal" class="min-h-[44px] px-space-lg inline-flex items-center justify-center rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/70 text-on-surface font-label-md text-label-md font-semibold transition-colors">
+                Página inicial
+            </a>
         </div>
     </div>
-</div>
+</main>
+
+<footer class="w-full bg-surface-container-low border-t border-outline-variant/60">
+    <div class="max-w-7xl mx-auto px-6 py-3.5 text-center">
+        <span class="font-body-sm text-body-sm text-on-surface-variant">© @DateTime.Now.Year VelionOS.</span>
+    </div>
+</footer>
+</body>
+</html>

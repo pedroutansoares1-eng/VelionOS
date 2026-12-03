@@ -19,12 +19,6 @@ namespace GestPro.Data
         public DbSet<FinancialTransaction> FinancialTransactions { get; set; } = null!;
         public DbSet<EmailConfirmationToken> EmailConfirmationTokens { get; set; } = null!;
         public DbSet<NotaFiscal> NotasFiscais { get; set; } = null!;
-        public DbSet<ContactLead> ContactLeads { get; set; } = null!;
-
-        // ContactLead: sem índice. O único índice que existia (CreatedAtUtc) não
-        // tinha nenhuma query leitora — não há listagem de leads no sistema, só
-        // inserção — então era custo puro de escrita. Quando a listagem/purge de
-        // retenção entrar, o índice volta junto dela.
 
         /// <summary>
         /// Chaves do Data Protection persistidas no banco. Sem isso cada restart

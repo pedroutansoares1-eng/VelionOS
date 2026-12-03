@@ -1,0 +1,196 @@
+@model GestPro.ViewModels.SetupViewModel
+@{
+    // Design system "Mineral Slate" — Configuração Inicial Local (primeiro acesso em /Setup).
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Configuração inicial — VelionOS | Instância Local</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preload" href="~/fonts/hkg-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link href="~/css/fonts.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/tw.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between">
+<main class="w-full flex-1 flex flex-col">
+    <div class="w-full flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-53px)]">
+        <!-- Painel Institucional Arquitetônico (lg:w-5/12 unificado com Login/Register) -->
+        <aside class="w-full lg:w-5/12 bg-[#14191b] text-white p-8 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
+            <div class="flex flex-col gap-6">
+                <div class="flex items-center gap-3">
+                    <img alt="Logotipo VelionOS" class="w-9 h-9 object-contain" src="~/logo-velion.svg" />
+                    <div class="flex flex-col">
+                        <span class="font-title-md text-title-md font-bold tracking-tight text-white leading-none">VelionOS</span>
+                        <span class="text-[11px] uppercase tracking-wider text-white/65 font-medium mt-1">Instância Local · Primeiro Acesso</span>
+                    </div>
+                </div>
+                <div class="pt-4 border-t border-white/10">
+                    <span class="font-label-sm text-label-sm uppercase tracking-widest text-[#7fc3b8] font-semibold block mb-2">Configuração Inicial</span>
+                    <h2 class="font-headline-lg text-headline-lg font-bold text-white tracking-tight leading-snug">
+                        Configure o primeiro administrador local do sistema.
+                    </h2>
+                    <p class="mt-3 text-white/75 font-body-md text-body-md leading-relaxed">
+                        Esta instância roda localmente na sua máquina, sem depender de servidores externos ou configurações manuais de ambiente.
+                    </p>
+                </div>
+            </div>
+
+            <div class="my-8 border-t border-b border-white/10 divide-y divide-white/10">
+                <div class="py-3.5 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[#7fc3b8] text-[20px] shrink-0 mt-0.5" aria-hidden="true">admin_panel_settings</span>
+                    <div>
+                        <p class="font-semibold text-white text-sm">Administrador principal</p>
+                        <p class="text-xs text-white/70 mt-0.5">Esta tela aparece apenas na primeira inicialização para criar a conta gestora com acesso completo.</p>
+                    </div>
+                </div>
+                <div class="py-3.5 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[#7fc3b8] text-[20px] shrink-0 mt-0.5" aria-hidden="true">dataset</span>
+                    <div>
+                        <p class="font-semibold text-white text-sm">Dados de exemplo opcionais</p>
+                        <p class="text-xs text-white/70 mt-0.5">Você pode iniciar com clientes, pedidos e movimentações de exemplo ou começar com a base limpa.</p>
+                    </div>
+                </div>
+                <div class="py-3.5 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[#7fc3b8] text-[20px] shrink-0 mt-0.5" aria-hidden="true">lock</span>
+                    <div>
+                        <p class="font-semibold text-white text-sm">Armazenamento local</p>
+                        <p class="text-xs text-white/70 mt-0.5">Os cadastros, pedidos, lançamentos e senhas protegidas permanecem salvos no seu computador.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-white/65">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px] text-[#7fc3b8]" aria-hidden="true">computer</span>
+                    <span>Execução local · Acesso imediato após concluir</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Lado Direito: Formulário de Setup Inicial -->
+        <section class="w-full lg:w-7/12 bg-surface-container-lowest p-6 sm:p-10 lg:p-14 flex flex-col justify-center items-center">
+            <div class="w-full max-w-xl">
+                <div class="flex items-center justify-between mb-6 pb-4 border-b border-outline-variant/60">
+                    <span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-semibold">Passo Único</span>
+                    <span class="font-label-sm text-label-sm text-on-surface-variant">Criação do Administrador</span>
+                </div>
+
+                <div class="space-y-1.5 mb-6">
+                    <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Configurar conta do administrador</h1>
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Defina os dados de acesso do primeiro administrador para entrar no painel gerencial.
+                    </p>
+                </div>
+
+                <form class="space-y-4" asp-controller="Setup" asp-action="Index" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-error font-body-sm text-body-sm" role="alert"></div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="FullName">Nome completo</label>
+                        <div class="relative flex items-center">
+                            <span class="material-symbols-outlined absolute left-3.5 text-outline pointer-events-none text-[20px]" aria-hidden="true">person</span>
+                            <input asp-for="FullName" autocomplete="name" class="w-full h-12 pl-11 pr-4 bg-surface border border-outline-variant text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all" placeholder="Seu nome completo" required autofocus />
+                        </div>
+                        <span asp-validation-for="FullName" class="text-error font-label-sm text-label-sm"></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between">
+                                <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="Username">Usuário</label>
+                                <span class="text-label-sm text-outline font-normal">4 a 20 caracteres</span>
+                            </div>
+                            <div class="relative flex items-center">
+                                <span class="material-symbols-outlined absolute left-3.5 text-outline pointer-events-none text-[20px]" aria-hidden="true">badge</span>
+                                <input asp-for="Username" autocomplete="username" class="w-full h-12 pl-11 pr-4 bg-surface border border-outline-variant text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all" placeholder="admin" required />
+                            </div>
+                            <span asp-validation-for="Username" class="text-error font-label-sm text-label-sm"></span>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="Email">E-mail</label>
+                            <div class="relative flex items-center">
+                                <span class="material-symbols-outlined absolute left-3.5 text-outline pointer-events-none text-[20px]" aria-hidden="true">alternate_email</span>
+                                <input asp-for="Email" type="email" autocomplete="email" class="w-full h-12 pl-11 pr-4 bg-surface border border-outline-variant text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all" placeholder="admin@empresa.local" required />
+                            </div>
+                            <span asp-validation-for="Email" class="text-error font-label-sm text-label-sm"></span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between">
+                                <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="Password">Senha</label>
+                                <span class="text-label-sm text-outline font-normal">Mín. 8 dígitos</span>
+                            </div>
+                            <div class="relative flex items-center">
+                                <span class="material-symbols-outlined absolute left-3.5 text-outline pointer-events-none text-[20px]" aria-hidden="true">key</span>
+                                <input id="setup-pass" asp-for="Password" autocomplete="new-password" class="w-full h-12 pl-11 pr-11 bg-surface border border-outline-variant text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all" placeholder="Crie uma senha forte" required />
+                                <button aria-label="Mostrar ou ocultar senha" class="absolute right-3 p-1.5 text-outline hover:text-on-surface transition-colors focus:outline-none" id="toggle-setup-pass" type="button">
+                                    <span class="material-symbols-outlined text-[20px]" id="toggle-setup-pass-icon">visibility</span>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-error font-label-sm text-label-sm"></span>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="ConfirmPassword">Confirmar senha</label>
+                            <div class="relative flex items-center">
+                                <span class="material-symbols-outlined absolute left-3.5 text-outline pointer-events-none text-[20px]" aria-hidden="true">shield</span>
+                                <input id="setup-confirm-pass" asp-for="ConfirmPassword" autocomplete="new-password" class="w-full h-12 pl-11 pr-11 bg-surface border border-outline-variant text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all" placeholder="Repita a senha" required />
+                                <button aria-label="Mostrar ou ocultar confirmação" class="absolute right-3 p-1.5 text-outline hover:text-on-surface transition-colors focus:outline-none" id="toggle-setup-confirm" type="button">
+                                    <span class="material-symbols-outlined text-[20px]" id="toggle-setup-confirm-icon">visibility</span>
+                                </button>
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-error font-label-sm text-label-sm"></span>
+                        </div>
+                    </div>
+
+                    <div class="p-space-md rounded-xl bg-surface border border-outline-variant/70">
+                        <label class="flex items-start gap-3 cursor-pointer select-none">
+                            <input type="checkbox" asp-for="LoadDemoData" class="mt-0.5 w-4 h-4 rounded text-primary focus:ring-primary/20 cursor-pointer accent-[#00685d] border-outline-variant shrink-0" />
+                            <span class="flex flex-col">
+                                <span class="font-label-md text-label-md text-on-surface font-semibold">Carregar dados de exemplo para testar o sistema</span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant">Inclui clientes, pedidos e movimentações financeiras de demonstração para explorar o sistema imediatamente.</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <button class="w-full min-h-[50px] bg-primary hover:bg-primary-container text-on-primary rounded-xl font-label-lg text-label-lg font-semibold flex items-center justify-center gap-3 transition-colors mt-2" type="submit">
+                        <span>Concluir configuração e entrar</span>
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>
+<footer class="w-full bg-surface-container-low border-t border-outline-variant/60">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        <span class="font-body-sm text-body-sm text-on-surface-variant">© @DateTime.Now.Year VelionOS · Execução Local.</span>
+        <span class="font-label-sm text-label-sm text-on-surface-variant">Configuração inicial de uso único</span>
+    </div>
+</footer>
+<script nonce="@Context.Items["CspNonce"]">
+    (function () {
+        var togglePass = function (btnId, inputId, iconId) {
+            var btn = document.getElementById(btnId);
+            var input = document.getElementById(inputId);
+            var icon = document.getElementById(iconId);
+            if (!btn || !input || !icon) return;
+            btn.addEventListener('click', function () {
+                var mostrar = input.type === 'password';
+                input.type = mostrar ? 'text' : 'password';
+                icon.textContent = mostrar ? 'visibility_off' : 'visibility';
+            });
+        };
+        togglePass('toggle-setup-pass', 'setup-pass', 'toggle-setup-pass-icon');
+        togglePass('toggle-setup-confirm', 'setup-confirm-pass', 'toggle-setup-confirm-icon');
+    })();
+</script>
+</body>
+</html>

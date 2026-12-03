@@ -14,6 +14,17 @@ namespace GestPro.Data
             SeedInitialUsers(context, includeDemoData, logger);
         }
 
+        /// <summary>
+        /// Prepara o banco (migrações, legado SQLite e modo WAL) sem semear usuários.
+        /// Usado no modo Local-First para permitir que o primeiro administrador seja
+        /// criado via <c>/Setup</c>.
+        /// </summary>
+        public static Task MigrateAndPrepareAsync(AppDbContext context, ILogger? logger = null)
+        {
+            MigrateWithRetry(context, logger);
+            return Task.CompletedTask;
+        }
+
         // Backfill do security stamp: usuarios criados antes da coluna existir
         // ficam com "" (default da migracao). Cada um recebe um GUID proprio para
         // que a rotacao de senha derrube sessoes de verdade.
@@ -83,7 +94,7 @@ namespace GestPro.Data
                 // explicitamente: em Producao a base comeca vazia de proposito.
                 if (!includeDemoData) return;
 
-                SeedDemoData(context, admin, vendedor);
+                SeedDemoDataAsync(context, admin.Id, vendedor.Id).GetAwaiter().GetResult();
             }
             catch (DbUpdateException ex) when (DbErrors.IsDuplicateKeyViolation(ex))
             {
@@ -94,8 +105,19 @@ namespace GestPro.Data
             }
         }
 
-        private static void SeedDemoData(AppDbContext context, User admin, User vendedor)
+        /// <summary>
+        /// Insere clientes, pedidos, pagamentos e lançamentos financeiros de
+        /// demonstração de forma idempotente (não faz nada se já existirem clientes).
+        /// </summary>
+        public static Task SeedDemoDataAsync(AppDbContext context, int ownerUserId) =>
+            SeedDemoDataAsync(context, ownerUserId, secondaryUserId: null);
+
+        private static async Task SeedDemoDataAsync(AppDbContext context, int ownerUserId, int? secondaryUserId)
         {
+            if (await context.Customers.AnyAsync()) return;
+
+            var sellerId = secondaryUserId ?? ownerUserId;
+
             // Seed sample customers
             var c1 = new Customer
             {
@@ -131,14 +153,14 @@ namespace GestPro.Data
             };
 
             context.Customers.AddRange(c1, c2, c3);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
 
             // Seed sample orders
             var o1 = new Order
             {
                 OrderNumber = "PED-0001",
                 CustomerId = c1.Id,
-                UserId = admin.Id,
+                UserId = ownerUserId,
                 OrderDate = DateTime.UtcNow.AddDays(-15),
                 Status = OrderStatus.Entregue,
                 TotalAmount = 1500.00m,
@@ -152,7 +174,7 @@ namespace GestPro.Data
             {
                 OrderNumber = "PED-0002",
                 CustomerId = c2.Id,
-                UserId = vendedor.Id,
+                UserId = sellerId,
                 OrderDate = DateTime.UtcNow.AddDays(-5),
                 Status = OrderStatus.EmProducao,
                 TotalAmount = 2400.00m,
@@ -167,7 +189,7 @@ namespace GestPro.Data
             {
                 OrderNumber = "PED-0003",
                 CustomerId = c3.Id,
-                UserId = admin.Id,
+                UserId = ownerUserId,
                 OrderDate = DateTime.UtcNow.AddDays(-2),
                 Status = OrderStatus.Pendente,
                 TotalAmount = 850.00m,
@@ -177,7 +199,7 @@ namespace GestPro.Data
             o3.Items.Add(new OrderItem { Description = "Manutenção Preventiva de Servidores", Quantity = 1, UnitPrice = 850.00m });
 
             context.Orders.AddRange(o1, o2, o3);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
 
             // Financial Transactions
             context.FinancialTransactions.AddRange(
@@ -220,7 +242,7 @@ namespace GestPro.Data
                     Notes = "Assinatura mensal de ferramentas"
                 }
             );
-            context.SaveChanges();
+            await context.SaveChangesAsync();
         }
 
         private static void MigrateWithRetry(AppDbContext context, ILogger? logger = null)

@@ -1,10 +1,17 @@
 bin/
 obj/
+publish/
+artifacts/
+node_modules/
 *.db
 *.db-shm
 *.db-wal
 .env
 appsettings.Production.json
+
+# Ferramentas de agente e pacotes de contexto locais
+.claude/
+repomix-output.xml
 
 # Relatório local de auditoria de pacotes (saída do `dotnet list package`)
 vulnerabilidades.txt
@@ -18,5 +25,4 @@ coverage.cobertura.xml
 tools/visual-gate/node_modules/
 tools/visual-gate/out/
 .auth/
-tools/visual-gate/out/
 tools/visual-gate/tools/visual-gate/

@@ -1,52 +1,21 @@
-LICENÇA PROPRIETÁRIA — VÉLION OS
+MIT License
 
-Copyright (c) 2026 Vélion OS. Todos os direitos reservados.
+Copyright (c) 2026 Pedro Soares e contribuidores do VélionOS
 
-Este software, incluindo código-fonte, documentação, layout, textos, marca e
-demais arquivos deste repositório (em conjunto, "Software"), é propriedade
-exclusiva de Vélion OS e está protegido pelas leis de direito autoral e pelos
-tratados internacionais aplicáveis.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-1. Sem concessão de licença
-   O acesso a este repositório, ao Software em execução ou à sua documentação
-   não concede, por si só, qualquer licença ou direito de uso, cópia,
-   modificação, tradução, distribuição, sublicenciamento, cessão, venda,
-   locação ou exploração comercial do Software, no todo ou em parte.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-2. Autorização prévia
-   Qualquer uso depende de autorização prévia e por escrito de Vélion OS,
-   concedida em instrumento próprio. Sem esse instrumento, é vedado, entre
-   outros atos:
-   a) copiar, reproduzir ou arquivar o Software fora dos limites necessários
-      para a sua avaliação autorizada;
-   b) modificar, adaptar, traduzir ou criar obras derivadas;
-   c) redistribuir, publicar, sublicenciar, vender ou disponibilizar o Software
-      a terceiros;
-   d) remover ou alterar avisos de copyright, marca ou autoria;
-   e) utilizar o Software para prestar serviço a terceiros, com ou sem
-      remuneração, sem autorização específica.
-
-3. Dependências de terceiros
-   O Software utiliza bibliotecas e componentes de terceiros, cada um regido
-   pela sua própria licença (por exemplo, ASP.NET Core/EF Core e Bootstrap sob
-   MIT, QuestPDF sob a licença do próprio projeto). Esta licença não altera nem
-   substitui as licenças desses componentes; em caso de conflito quanto a um
-   componente de terceiro, prevalece a licença do componente.
-
-4. Isenção de garantias
-   O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA" ("AS IS"), SEM
-   GARANTIAS DE QUALQUER NATUREZA, EXPRESSAS OU IMPLÍCITAS, INCLUINDO, SEM
-   LIMITAÇÃO, GARANTIAS DE COMERCIALIZAÇÃO, ADEQUAÇÃO A UM PROPÓSITO
-   ESPECÍFICO, TÍTULO E NÃO VIOLAÇÃO. NÃO HÁ GARANTIA DE OPERAÇÃO
-   ININTERRUPTA OU LIVRE DE ERROS.
-
-5. Limitação de responsabilidade
-   EM NENHUMA HIPÓTESE VÉLION OS, SEUS TITULARES, COLABORADORES OU
-   FORNECEDORES SERÃO RESPONSÁVEIS POR DANOS INDIRETOS, INCIDENTAIS,
-   ESPECIAIS, CONSEQUENCIAIS OU PUNITIVOS, NEM POR LUCROS CESSANTES, PERDA DE
-   DADOS OU INTERRUPÇÃO DE ATIVIDADE, DECORRENTES DO USO OU DA IMPOSSIBILIDADE
-   DE USO DO SOFTWARE, AINDA QUE AVISADOS DA POSSIBILIDADE DE TAIS DANOS.
-
-6. Contato
-   Para autorização de uso, avaliação comercial, suporte ou dúvidas sobre esta
-   licença: VelionOS@protonmail.com.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
