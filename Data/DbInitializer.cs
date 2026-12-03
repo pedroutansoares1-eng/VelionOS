@@ -237,6 +237,12 @@ namespace GestPro.Data
                     }
 
                     context.Database.Migrate();
+
+                    if (context.Database.IsSqlite())
+                    {
+                        EnableSqliteWal(context);
+                    }
+
                     return;
                 }
                 catch (Exception ex) when (attempt < maxAttempts)
@@ -286,6 +292,31 @@ namespace GestPro.Data
             // Data/Migrations, entao o registro era apenas um dado falso no historico e
             // nao influenciava Database.Migrate(). Removido; acima aplicamos apenas o
             // ALTER TABLE real que a base legada precisa.
+        }
+
+        private static void EnableSqliteWal(AppDbContext context)
+        {
+            var connection = context.Database.GetDbConnection();
+            var shouldClose = connection.State != ConnectionState.Open;
+            if (shouldClose)
+            {
+                connection.Open();
+            }
+
+            try
+            {
+                using var command = connection.CreateCommand();
+                // Em :memory:, SQLite retorna "memory" sem erro e segue funcionando.
+                command.CommandText = "PRAGMA journal_mode = WAL;";
+                command.ExecuteScalar();
+            }
+            finally
+            {
+                if (shouldClose)
+                {
+                    connection.Close();
+                }
+            }
         }
     }
 }
