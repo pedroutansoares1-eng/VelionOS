@@ -2,7 +2,7 @@
 @using GestPro.Services
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
-    // Design system "Sovereign Slate" — Login Executivo Vélion (split-screen limpo, sem botões falsos de SSO).
+    // Design system "Mineral Slate" — Acesso Vélion OS & Portal do Cliente (sem blobs/blur).
     Layout = null;
     var modoDeCadastro = PoliticaDeCadastro.Ler(Configuration);
 }
@@ -11,86 +11,81 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Entrar — Vélion | Gerenciamento de Negócios</title>
+    <title>Entrar — Vélion | Vélion OS &amp; Portal do Cliente</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="preload" href="~/fonts/hkg-700-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link href="~/css/fonts.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/tw.css" rel="stylesheet" asp-append-version="true" />
 </head>
-<body class="bg-background font-body-md text-on-surface min-h-screen flex flex-col justify-between antialiased">
-<main class="w-full flex-1 flex flex-col justify-center p-0">
-    <div class="w-full min-h-[calc(100vh-57px)] flex flex-col lg:flex-row">
-        <!-- Painel Institucional Escuro -->
-        <section class="lg:w-1/2 bg-gradient-to-br from-[#062420] via-[#0a332d] to-[#004d40] text-white p-8 lg:p-14 flex flex-col justify-between relative overflow-hidden">
-            <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[#6fd8c8]/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
-            <div class="absolute -left-20 bottom-0 w-80 h-80 rounded-full bg-[#008376]/15 blur-2xl pointer-events-none" aria-hidden="true"></div>
-            <div class="relative z-10">
-                <div class="flex items-center justify-between gap-4 mb-10">
-                    <a href="/" class="flex items-center gap-3.5 text-white hover:opacity-90 transition-opacity">
-                        <div class="w-11 h-11 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center p-1.5 shadow-sm">
-                            <img alt="Logotipo Vélion" class="w-full h-full object-contain" src="~/logo-vertice.svg" />
-                        </div>
+<body class="bg-surface font-body-md text-on-surface min-h-screen flex flex-col justify-between antialiased">
+<main class="w-full flex-1 flex flex-col">
+    <div class="w-full flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-53px)]">
+        <!-- Painel Institucional Arquitetônico (lg:w-5/12 unificado) -->
+        <aside class="w-full lg:w-5/12 bg-[#14191b] text-white p-8 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
+            <div class="flex flex-col gap-6">
+                <div class="flex items-center justify-between gap-4">
+                    <a href="/" class="flex items-center gap-3 text-white hover:opacity-90 transition-opacity">
+                        <img alt="Logotipo Vélion" class="w-9 h-9 object-contain" src="~/logo-vertice.svg" />
                         <div class="flex flex-col">
-                            <span class="font-title-md text-title-md font-semibold tracking-tight text-white leading-none">Vélion</span>
-                            <span class="text-[11px] uppercase tracking-wider text-white/70 font-medium mt-1">Gerenciamento de Negócios</span>
+                            <span class="font-title-md text-title-md font-bold tracking-tight text-white leading-none">Vélion</span>
+                            <span class="text-[11px] uppercase tracking-wider text-white/65 font-medium mt-1">Vélion OS &amp; Portal do Cliente</span>
                         </div>
                     </a>
-                    <a href="/" class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-white/80 hover:text-white transition-colors px-3 py-1.5 rounded-lg bg-white/10">
+                    <a href="/" class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-white/75 hover:text-white transition-colors px-3 py-1.5 rounded-lg border border-white/15">
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
-                        <span>Voltar ao site</span>
+                        <span>Site</span>
                     </a>
                 </div>
-                <div class="max-w-xl">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs text-white/90 font-medium mb-4">
-                        <span class="w-2 h-2 rounded-full bg-[#6fd8c8]" aria-hidden="true"></span>
-                        <span>Plataforma Corporativa</span>
-                    </span>
+                <div class="pt-4 border-t border-white/10">
+                    <span class="font-label-sm text-label-sm uppercase tracking-widest text-[#7fc3b8] font-semibold block mb-2">Acesso Corporativo</span>
                     <h2 class="font-headline-lg text-headline-lg font-bold text-white tracking-tight leading-snug">
-                        Controle e previsibilidade para o dia a dia da sua empresa.
+                        Operação financeira no Vélion OS e governança contínua no Portal do Cliente.
                     </h2>
-                    <p class="mt-4 text-white/80 font-body-lg text-body-lg leading-relaxed">
-                        Centralize clientes, pedidos, fluxo financeiro e notas fiscais com trilha de auditoria e controle de acesso por papel.
+                    <p class="mt-3 text-white/75 font-body-md text-body-md leading-relaxed">
+                        Ambiente unificado para pedidos, contas a receber, aging de clientes, pareceres dos sócios, atas de conselho e documentação societária.
                     </p>
                 </div>
-                <div class="mt-10 grid sm:grid-cols-3 gap-3.5">
-                    <div class="bg-white/10 border border-white/15 rounded-xl p-4 flex flex-col justify-between">
-                        <div class="w-8 h-8 rounded-lg bg-[#6fd8c8]/20 flex items-center justify-center text-[#6fd8c8] mb-3">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
-                        </div>
-                        <p class="font-semibold text-white text-sm">Fluxo de caixa</p>
-                        <span class="text-xs text-white/70 mt-0.5">Recebíveis e baixas em dia</span>
-                    </div>
-                    <div class="bg-white/10 border border-white/15 rounded-xl p-4 flex flex-col justify-between">
-                        <div class="w-8 h-8 rounded-lg bg-[#6fd8c8]/20 flex items-center justify-center text-[#6fd8c8] mb-3">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
-                        </div>
-                        <p class="font-semibold text-white text-sm">Pedidos ativos</p>
-                        <span class="text-xs text-white/70 mt-0.5">Prazos e saldos rastreados</span>
-                    </div>
-                    <div class="bg-white/10 border border-white/15 rounded-xl p-4 flex flex-col justify-between">
-                        <div class="w-8 h-8 rounded-lg bg-[#6fd8c8]/20 flex items-center justify-center text-[#6fd8c8] mb-3">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history_edu</span>
-                        </div>
-                        <p class="font-semibold text-white text-sm">Notas &amp; PDFs</p>
-                        <span class="text-xs text-white/70 mt-0.5">DANFE e relatórios em um clique</span>
-                    </div>
-                </div>
             </div>
-            <div class="relative z-10 pt-10 mt-8 border-t border-white/10 flex items-center justify-between text-xs text-white/75">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[16px] text-[#6fd8c8]" aria-hidden="true">verified_user</span>
-                    <span>Sessão assinada e protegida · Anti-força-bruta</span>
-                </div>
-                <span class="hidden sm:inline font-mono text-[11px] text-white/60">LGPD · BR</span>
-            </div>
-        </section>
 
-        <!-- Painel de Autenticação -->
-        <section class="lg:w-1/2 bg-surface flex flex-col justify-center items-center p-6 sm:p-10 lg:p-16">
+            <div class="my-8 border-t border-b border-white/10 divide-y divide-white/10">
+                <div class="py-3.5 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[#7fc3b8] text-[20px] shrink-0 mt-0.5" aria-hidden="true">account_balance_wallet</span>
+                    <div>
+                        <p class="font-semibold text-white text-sm">ERP Vélion OS</p>
+                        <p class="text-xs text-white/70 mt-0.5">Pedidos, recebíveis, baixas financeiras e relatórios operacionais.</p>
+                    </div>
+                </div>
+                <div class="py-3.5 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[#7fc3b8] text-[20px] shrink-0 mt-0.5" aria-hidden="true">folder_shared</span>
+                    <div>
+                        <p class="font-semibold text-white text-sm">Portal do Cliente</p>
+                        <p class="text-xs text-white/70 mt-0.5">Dossiê societário, atas D+5, cronograma de implantação e pareceres.</p>
+                    </div>
+                </div>
+                <div class="py-3.5 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[#7fc3b8] text-[20px] shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+                    <div>
+                        <p class="font-semibold text-white text-sm">Auditoria &amp; Controle de Acesso</p>
+                        <p class="text-xs text-white/70 mt-0.5">Sessões assinadas, hash BCrypt, perfis segregados e proteção anti-força-bruta.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-white/65">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px] text-[#7fc3b8]" aria-hidden="true">lock</span>
+                    <span>Sessão criptografada · LGPD</span>
+                </div>
+                <span class="font-mono text-[11px] uppercase tracking-wider">BR</span>
+            </div>
+        </aside>
+
+        <!-- Painel de Autenticação (lg:w-7/12 unificado) -->
+        <section class="w-full lg:w-7/12 bg-surface-container-lowest flex flex-col justify-center items-center p-6 sm:p-10 lg:p-14">
             <div class="w-full max-w-md">
                 @if (TempData["SuccessMessage"] != null)
                 {
-                    <div class="mb-6 p-3.5 rounded-xl bg-primary-fixed text-on-primary-fixed font-body-sm text-body-sm flex items-center gap-2">
+                    <div class="mb-6 p-3.5 rounded-xl bg-primary-fixed text-on-primary-fixed font-body-sm text-body-sm flex items-center gap-2" role="status">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
                         <span>@TempData["SuccessMessage"]</span>
                     </div>
@@ -103,8 +98,9 @@
                 }
 
                 <div class="mb-8">
-                    <h1 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">Bem-vindo de volta</h1>
-                    <p class="font-body-md text-body-md text-on-surface-variant mt-1.5">Acesse o sistema com suas credenciais autorizadas.</p>
+                    <span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-semibold block mb-1">Autenticação</span>
+                    <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Entrar na plataforma</h1>
+                    <p class="font-body-md text-body-md text-on-surface-variant mt-1">Informe suas credenciais do Vélion OS ou Portal do Cliente.</p>
                 </div>
 
                 <form class="space-y-4" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
@@ -113,7 +109,7 @@
 
                     <div class="space-y-1.5">
                         <label class="block font-label-md text-label-md text-on-surface font-semibold" asp-for="Username">Usuário ou e-mail</label>
-                        <div class="relative flex items-center rounded-xl bg-surface-container-lowest border border-surface-container-high focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all shadow-sm">
+                        <div class="relative flex items-center rounded-xl bg-surface border border-outline-variant focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
                             <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none" aria-hidden="true">person</span>
                             <input asp-for="Username" autocomplete="username" class="w-full min-h-[48px] bg-transparent pl-11 pr-4 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none" placeholder="Seu usuário ou e-mail corporativo" required autofocus />
                         </div>
@@ -125,7 +121,7 @@
                             <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="Password">Senha</label>
                             <a class="font-label-sm text-label-sm text-primary font-medium hover:underline transition-colors" href="@Url.Action("ForgotPassword", "Account")">Esqueceu a senha?</a>
                         </div>
-                        <div class="relative flex items-center rounded-xl bg-surface-container-lowest border border-surface-container-high focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all shadow-sm">
+                        <div class="relative flex items-center rounded-xl bg-surface border border-outline-variant focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
                             <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none" aria-hidden="true">lock</span>
                             <input id="corporate-pass" asp-for="Password" autocomplete="current-password" class="w-full min-h-[48px] bg-transparent pl-11 pr-11 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none" placeholder="••••••••••••" required />
                             <button aria-label="Mostrar ou ocultar senha" class="absolute right-3 text-outline hover:text-on-surface transition-colors p-1 cursor-pointer flex items-center" id="toggle-pass" type="button">
@@ -142,11 +138,11 @@
                         </label>
                         <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant">
                             <span class="material-symbols-outlined text-primary text-[16px]" aria-hidden="true">shield</span>
-                            <span>Login protegido</span>
+                            <span>Sessão protegida</span>
                         </span>
                     </div>
 
-                    <button class="w-full min-h-[48px] bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold rounded-xl px-5 flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] mt-2" type="submit">
+                    <button class="w-full min-h-[48px] bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold rounded-xl px-5 flex items-center justify-center gap-2 transition-colors mt-2" type="submit">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock_open</span>
                         <span>Entrar no Sistema</span>
                     </button>
@@ -154,17 +150,17 @@
 
                 @if (modoDeCadastro == ModoDeCadastro.ConfirmacaoEmail)
                 {
-                    <form asp-action="ResendConfirmation" method="post" class="mt-6 pt-5 border-t border-surface-container-high">
+                    <form asp-action="ResendConfirmation" method="post" class="mt-6 pt-5 border-t border-outline-variant/60">
                         @Html.AntiForgeryToken()
                         <label class="font-label-sm text-label-sm text-on-surface-variant block mb-1.5" for="resend-email">Não recebeu a confirmação?</label>
                         <div class="flex gap-2">
-                            <input id="resend-email" name="Email" type="email" required placeholder="E-mail de cadastro" class="min-h-[44px] flex-1 rounded-xl bg-surface-container-lowest border border-surface-container-high px-space-md font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none" />
-                            <button type="submit" class="min-h-[44px] px-space-md rounded-xl bg-surface-container-low hover:bg-surface-container font-label-sm text-label-sm font-semibold text-on-surface transition-colors">Reenviar</button>
+                            <input id="resend-email" name="Email" type="email" required placeholder="E-mail de cadastro" class="min-h-[44px] flex-1 rounded-xl bg-surface border border-outline-variant px-space-md font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none" />
+                            <button type="submit" class="min-h-[44px] px-space-md rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/70 font-label-sm text-label-sm font-semibold text-on-surface transition-colors">Reenviar</button>
                         </div>
                     </form>
                 }
 
-                <div class="mt-6 pt-5 border-t border-surface-container-high text-center">
+                <div class="mt-6 pt-5 border-t border-outline-variant/60 text-center">
                     <p class="font-body-md text-body-md text-on-surface-variant">
                         Novo usuário na equipe?
                         <a class="text-primary font-semibold hover:underline inline-block ml-1" href="@Url.Action("Register", "Account")">Criar conta</a>
@@ -174,9 +170,9 @@
         </section>
     </div>
 </main>
-<footer class="w-full bg-surface-container-low border-t border-surface-container-high/60">
+<footer class="w-full bg-surface-container-low border-t border-outline-variant/60">
     <div class="max-w-7xl mx-auto px-6 lg:px-12 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-        <span class="font-body-sm text-body-sm text-on-surface-variant">© @DateTime.Now.Year Vélion. Gerenciamento de Negócios.</span>
+        <span class="font-body-sm text-body-sm text-on-surface-variant">© @DateTime.Now.Year Vélion Gerenciamento de Negócios.</span>
         <nav class="flex items-center gap-5" aria-label="Links legais">
             <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/termos">Termos de Uso</a>
             <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/privacidade">Privacidade</a>

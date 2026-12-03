@@ -1,100 +1,82 @@
 ﻿@{
     Layout = "_MarketingLayout";
     ViewData["Title"] = "Política de Privacidade";
-    ViewData["Description"] = "Como a Vélion Gerenciamento de Negócios coleta, usa, armazena e protege dados pessoais, em conformidade com a LGPD.";
+    ViewData["Description"] = "Como o VelionOS coleta, utiliza, armazena e protege os dados tratados na plataforma em conformidade com a LGPD.";
 }
 
 <section class="w-full py-space-xl bg-surface">
     <div class="max-w-4xl mx-auto px-margin-mobile md:px-margin">
-        <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold block">Transparência &amp; LGPD</span>
-        <h1 class="font-display text-display-mobile lg:text-display text-on-surface tracking-tight mt-space-xs">Política de Privacidade</h1>
+        <div class="flex items-center gap-space-sm pb-space-xs border-b border-outline-variant/60 max-w-xs">
+            <span class="font-label-sm text-label-sm text-primary font-bold tracking-widest uppercase tabular-nums">01 /</span>
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Transparência &amp; LGPD</span>
+        </div>
+        <h1 class="font-display text-display-mobile lg:text-display text-on-surface tracking-tight mt-space-sm">Política de Privacidade</h1>
         <p class="font-body-lg text-body-lg text-on-surface-variant mt-space-sm">
-            Esta política explica quais dados pessoais a Vélion trata, com quais finalidades, por quanto tempo e como você pode exercer os seus direitos como titular.
+            Esta política explica quais dados pessoais são tratados no VelionOS, com quais finalidades são utilizados e como o titular pode exercer seus direitos previstos na legislação.
         </p>
         <p class="font-body-sm text-body-sm text-outline mt-space-xs">
             Lei Geral de Proteção de Dados (Lei nº 13.709/2018)
         </p>
 
-        <div class="mt-space-lg bg-surface-container-lowest rounded-xl p-space-lg md:p-space-xl shadow-sm border border-surface-container-high/60 space-y-space-md font-body-md text-body-md text-on-surface-variant">
+        <div class="mt-space-lg bg-surface-container-lowest rounded-xl p-space-lg md:p-space-xl border border-outline-variant/80 space-y-space-md font-body-md text-body-md text-on-surface-variant">
             <div>
-                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">1. Quem é o controlador</h2>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">1. Responsabilidade e canal de atendimento</h2>
                 <p>
-                    A <strong class="text-on-surface">Vélion Gerenciamento de Negócios</strong>, com sede na Av. Brigadeiro Faria Lima, 3477 — Itaim Bibi, São Paulo/SP, é a controladora dos dados pessoais tratados neste site e no Portal do Cliente.
-                </p>
-                <p class="mt-2">
-                    Encarregado de Proteção de Dados (DPO): <a class="text-primary font-semibold hover:underline" href="mailto:privacidade@velion.com.br">privacidade@velion.com.br</a>.
+                    A empresa operadora desta instância do <strong class="text-on-surface">VelionOS</strong> é responsável pelo tratamento dos dados informados no site institucional, na área de gestão e no Portal do Cliente. Dúvidas ou solicitações de titulares podem ser enviadas pelo <a class="text-primary font-semibold hover:underline" asp-controller="Home" asp-action="Contact">formulário de contato</a>.
                 </p>
             </div>
 
             <div>
-                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">2. Quais dados coletamos</h2>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">2. Dados tratados na plataforma</h2>
                 <ul class="list-disc pl-5 space-y-1">
-                    <li><strong class="text-on-surface">Formulário de contato:</strong> nome, e-mail corporativo, telefone/WhatsApp, empresa, área de interesse, mensagem, endereço IP e data/hora do envio.</li>
-                    <li><strong class="text-on-surface">Portal do Cliente e sistema:</strong> nome, e-mail, perfil de acesso e registros de autenticação.</li>
-                    <li><strong class="text-on-surface">Navegação:</strong> dados técnicos essenciais ao funcionamento e à segurança do site, como cookies de sessão e de proteção contra falsificação de requisição (CSRF).</li>
+                    <li><strong class="text-on-surface">Formulário de contato:</strong> nome, e-mail, telefone/WhatsApp, empresa, tema selecionado, mensagem e data/hora do envio.</li>
+                    <li><strong class="text-on-surface">Contas de acesso:</strong> nome completo, nome de usuário, e-mail, perfil de permissão atribuído, credencial protegida de forma irreversível e registros de confirmação ou redefinição de senha.</li>
+                    <li><strong class="text-on-surface">Operação comercial, financeira e fiscal:</strong> dados cadastrais de clientes (como CPF ou CNPJ validados), pedidos emitidos, pagamentos registrados e notas fiscais geradas pela empresa.</li>
                 </ul>
-                <p class="mt-2">
-                    Não solicitamos dados sensíveis (origem racial, convicção religiosa, dados de saúde, biometria etc.) por meio deste site.
-                </p>
             </div>
 
             <div>
                 <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">3. Finalidades e bases legais</h2>
                 <ul class="list-disc pl-5 space-y-1">
-                    <li><strong class="text-on-surface">Responder à sua solicitação de diagnóstico:</strong> consentimento (art. 7º, I) e procedimentos preliminares de contrato (art. 7º, V).</li>
-                    <li><strong class="text-on-surface">Executar contratos e operar o Portal do Cliente:</strong> execução de contrato (art. 7º, V).</li>
-                    <li><strong class="text-on-surface">Proteger o site, prevenir fraudes e manter registros de auditoria:</strong> legítimo interesse (art. 7º, IX) e cumprimento de obrigação legal (art. 7º, II).</li>
+                    <li><strong class="text-on-surface">Atendimento de solicitações enviadas pelo site:</strong> consentimento e procedimentos preliminares de atendimento (art. 7º, I e V da LGPD).</li>
+                    <li><strong class="text-on-surface">Gestão de clientes, pedidos, caixa, documentos fiscais e Portal do Cliente:</strong> execução contratual e cumprimento de obrigações legais (art. 7º, II e V).</li>
+                    <li><strong class="text-on-surface">Segurança das contas e prevenção a abusos:</strong> legítimo interesse na proteção do ambiente e dos usuários (art. 7º, IX).</li>
                 </ul>
             </div>
 
             <div>
-                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">4. Compartilhamento</h2>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">4. Cookies essenciais</h2>
                 <p>
-                    Não vendemos dados pessoais. Compartilhamos apenas o necessário com provedores de hospedagem, e-mail corporativo e segurança, sob dever contratual de confidencialidade, ou quando exigido por autoridade competente.
+                    A plataforma utiliza apenas cookies estritamente necessários para manter a sessão autenticada e proteger os formulários contra envios indevidos. Não utilizamos cookies publicitários nem rastreamento comportamental de terceiros.
                 </p>
             </div>
 
             <div>
-                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">5. Cookies</h2>
-                <p>
-                    Utilizamos apenas cookies essenciais: sessão autenticada e token antifraude. Não usamos cookies de publicidade ou de rastreamento comportamental neste site.
-                </p>
-            </div>
-
-            <div>
-                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">6. Prazo de retenção</h2>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">5. Retenção e descarte</h2>
                 <ul class="list-disc pl-5 space-y-1">
-                    <li><strong class="text-on-surface">Leads de contato:</strong> até 24 meses após a última interação, com rotina diária automática de exclusão após esse prazo (salvo obrigação legal ou relação contratual em curso).</li>
-                    <li><strong class="text-on-surface">Registros de acesso:</strong> 12 meses, conforme o Marco Civil da Internet (Lei nº 12.965/2014).</li>
-                    <li><strong class="text-on-surface">Documentos contratuais e fiscais:</strong> pelo prazo legal aplicável.</li>
+                    <li><strong class="text-on-surface">Contatos recebidos pelo formulário:</strong> mantidos pelo prazo necessário ao atendimento e removidos automaticamente após o período de retenção configurado.</li>
+                    <li><strong class="text-on-surface">Dados operacionais e fiscais:</strong> armazenados enquanto durar o vínculo com a empresa ou pelo prazo exigido pela legislação aplicável.</li>
                 </ul>
             </div>
 
             <div>
-                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">7. Seus direitos</h2>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">6. Medidas de proteção</h2>
                 <p>
-                    Você pode solicitar confirmação de tratamento, acesso, correção, anonimização, bloqueio, eliminação, portabilidade e revogação de consentimento pelo e-mail <a class="text-primary font-semibold hover:underline" href="mailto:privacidade@velion.com.br">privacidade@velion.com.br</a>, com resposta em até 15 dias corridos.
+                    Utilizamos conexão criptografada, proteção irreversível de senhas, links de confirmação de uso único, encerramento automático de sessões antigas após alteração de senha, bloqueio temporário contra tentativas excessivas de acesso e separação rigorosa de visibilidade entre perfis de usuários.
                 </p>
             </div>
 
             <div>
-                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">8. Segurança</h2>
+                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">7. Direitos do titular</h2>
                 <p>
-                    Adotamos HTTPS, controle de acesso por perfil, trilha de auditoria, hash BCrypt de senhas e chaves de sessão protegidas. Em caso de incidente relevante, comunicaremos os titulares e a ANPD nos prazos legais.
-                </p>
-            </div>
-
-            <div>
-                <h2 class="font-title-md text-title-md text-on-surface font-bold mb-1">9. Contato</h2>
-                <p>
-                    Dúvidas sobre privacidade: <a class="text-primary font-semibold hover:underline" href="mailto:privacidade@velion.com.br">privacidade@velion.com.br</a> ou (11) 3040-8800, de segunda a sexta, das 08h30 às 18h30.
+                    Você pode solicitar confirmação de tratamento, acesso, correção ou eliminação de dados pessoais enviando sua solicitação pelo <a class="text-primary font-semibold hover:underline" asp-controller="Home" asp-action="Contact">formulário de contato</a>.
                 </p>
             </div>
         </div>
 
         <div class="flex flex-wrap gap-space-md mt-space-lg">
             <a class="inline-flex items-center justify-center min-h-[44px] px-space-lg rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors gap-space-xs" asp-controller="Home" asp-action="Contact">
-                <span>Falar com um especialista</span>
+                <span>Ir para Contato</span>
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
             </a>
             <a class="inline-flex items-center justify-center min-h-[44px] px-space-lg rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" asp-controller="Home" asp-action="Index">

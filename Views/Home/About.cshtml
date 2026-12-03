@@ -1,441 +1,216 @@
 @{
-    // Design system "Sovereign Slate" — Metodologia & Sobre a Vélion (com abas interativas CSP-safe).
+    // Design system "Mineral Slate" — Como a Plataforma Opera no Dia a Dia (4 etapas interativas CSP-safe, sem jargões).
     ViewData["Title"] = "Metodologia & Sobre";
-    ViewData["Description"] = "Como estruturamos e mantemos o rigor corporativo em empresas em crescimento, sem burocracia desnecessária.";
+    ViewData["Description"] = "Como o VelionOS funciona no dia a dia: cadastro e perfis de acesso, base de clientes, pedidos e baixas financeiras, DANFE em PDF e Portal do Cliente.";
     ViewData["ActiveNav"] = "about";
     Layout = "_MarketingLayout";
 }
 
-<!-- Cabeçalho Editorial & Briefing -->
-<section class="relative w-full bg-surface-container-low px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl overflow-hidden">
-    <div class="absolute -right-24 -top-24 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
-    <div class="max-w-7xl mx-auto flex flex-col gap-space-lg relative z-10">
-        <div class="flex items-center gap-space-sm">
-            <span class="w-8 h-[2px] bg-primary" aria-hidden="true"></span>
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">Framework Estratégico Corporativo</span>
+<!-- Cabeçalho Editorial -->
+<section class="w-full bg-surface-container-low px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl border-b border-outline-variant/60">
+    <div class="max-w-7xl mx-auto flex flex-col gap-space-lg">
+        <div class="flex items-center gap-space-sm pb-space-xs border-b border-outline-variant/60 max-w-md">
+            <span class="font-label-sm text-label-sm text-primary font-bold tracking-widest uppercase tabular-nums">01 /</span>
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Como Funciona</span>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
             <div class="lg:col-span-7 flex flex-col gap-space-md">
                 <h1 class="font-display text-display-mobile lg:text-display text-on-surface tracking-tight">
-                    Nossa Metodologia de Atuação e Cadência de Governança
+                    Como a Plataforma Opera no Dia a Dia
                 </h1>
-                <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
-                    Nascemos com a premissa de aproximar boas práticas financeiras e de governança da realidade do empresário brasileiro — sem relatórios engavetados nem burocracia improdutiva.
+                <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
+                    O VelionOS conecta o atendimento comercial, o acompanhamento financeiro e a entrega ao cliente em quatro etapas objetivas — do cadastro validado até a emissão do DANFE em PDF e a consulta no Portal do Cliente.
                 </p>
                 <div class="pt-space-xs flex flex-wrap items-center gap-gutter-sm">
-                    <a class="inline-flex items-center justify-center min-h-[48px] px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container transition-colors gap-space-xs" href="/contato">
-                        <span>Conversar com os Sócios</span>
+                    <a class="inline-flex items-center justify-center min-h-[48px] px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-colors gap-space-xs" href="/Account/Register">
+                        <span>Criar Conta</span>
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
                     </a>
-                    <a class="inline-flex items-center justify-center min-h-[48px] px-space-lg rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm hover:bg-surface-container transition-colors" href="/servicos">
-                        <span>Explorar Especialidades</span>
+                    <a class="inline-flex items-center justify-center min-h-[48px] px-space-lg rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:border-primary transition-colors" href="/servicos">
+                        <span>Explorar Módulos</span>
                     </a>
                 </div>
             </div>
-            <div class="lg:col-span-5">
-                <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden shadow-lg bg-surface-container">
-                    <img class="w-full h-full object-cover" alt="Sala de reuniões executiva com diretores analisando indicadores" src="~/img/about-boardroom.jpg" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/70 via-transparent to-transparent" aria-hidden="true"></div>
-                    <div class="absolute bottom-space-md left-space-md right-space-md text-on-primary">
-                        <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary-fixed block">Sede Faria Lima · São Paulo</span>
-                        <span class="font-title-md text-title-md">Atuação presencial e acompanhamento recorrente</span>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Indicadores Executivos Objetivos -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-sm pt-space-md">
-            <div class="bg-surface p-space-md rounded-lg shadow-sm flex flex-col gap-space-xs">
-                <span class="font-label-sm text-label-sm text-on-surface-variant">Tempo Médio de Setup</span>
-                <span class="font-headline-sm text-headline-sm text-on-surface">30 a 45 dias</span>
-                <span class="font-body-sm text-body-sm text-primary">Sem parar a operação</span>
-            </div>
-            <div class="bg-surface p-space-md rounded-lg shadow-sm flex flex-col gap-space-xs">
-                <span class="font-label-sm text-label-sm text-on-surface-variant">Formalização &amp; Atas</span>
-                <span class="font-headline-sm text-headline-sm text-on-surface">100% Digital</span>
-                <span class="font-body-sm text-body-sm text-primary">Registro e alçadas claros</span>
-            </div>
-            <div class="bg-surface p-space-md rounded-lg shadow-sm flex flex-col gap-space-xs">
-                <span class="font-label-sm text-label-sm text-on-surface-variant">Segurança da Informação</span>
-                <span class="font-headline-sm text-headline-sm text-on-surface">NDA &amp; LGPD</span>
-                <span class="font-body-sm text-body-sm text-primary">Sigilo contratual estrito</span>
-            </div>
-            <div class="bg-surface p-space-md rounded-lg shadow-sm flex flex-col gap-space-xs">
-                <span class="font-label-sm text-label-sm text-on-surface-variant">Foco do Comitê</span>
-                <span class="font-headline-sm text-headline-sm text-on-surface">Caixa &amp; Margem</span>
-                <span class="font-body-sm text-body-sm text-primary">Decisões orientadas a dados</span>
+            <!-- Resumo Funcional -->
+            <div class="lg:col-span-5 bg-surface-container-lowest rounded-xl border border-outline-variant/80 p-space-lg">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold block mb-space-sm">Resumo da Experiência</span>
+                <dl class="divide-y divide-outline-variant/50 text-body-sm font-body-sm">
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <dt class="text-on-surface-variant">Contas e Acesso</dt>
+                        <dd class="font-semibold text-on-surface">Confirmação por link ou gestor</dd>
+                    </div>
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <dt class="text-on-surface-variant">Base de Clientes</dt>
+                        <dd class="font-semibold text-on-surface">CPF/CNPJ validado + consulta CNPJ</dd>
+                    </div>
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <dt class="text-on-surface-variant">Saídas e Documentos</dt>
+                        <dd class="font-semibold text-on-surface">DANFE em PDF e planilhas Excel</dd>
+                    </div>
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <dt class="text-on-surface-variant">Acompanhamento</dt>
+                        <dd class="font-semibold text-on-surface">Painel de Caixa e Portal do Cliente</dd>
+                    </div>
+                </dl>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Ciclo Operacional em 4 Fases -->
-<section class="w-full bg-surface px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl">
+<!-- 4 Etapas do Fluxo Operacional (Abas Interativas CSP-safe) -->
+<section class="w-full bg-surface px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl border-b border-outline-variant/60">
     <div class="max-w-7xl mx-auto flex flex-col gap-space-xl">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
             <div class="flex flex-col gap-space-xs">
-                <div class="flex items-center gap-space-xs">
-                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">account_tree</span>
-                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary">O Ciclo Operacional Vélion</span>
+                <div class="flex items-center gap-space-sm pb-space-xs border-b border-outline-variant/60 max-w-sm">
+                    <span class="font-label-sm text-label-sm text-primary font-bold tracking-widest uppercase tabular-nums">02 /</span>
+                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Passo a Passo</span>
                 </div>
-                <h2 class="font-headline-lg text-headline-lg text-on-surface">Estruturação em 4 Fases Progressivas</h2>
+                <h2 class="font-headline-lg text-headline-lg text-on-surface mt-1">4 Etapas do Fluxo Operacional</h2>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-md">
-                Alterne entre as etapas para inspecionar entregáveis executivos, papéis desempenhados e artefatos de governança produzidos.
+                Selecione uma etapa abaixo para entender o que a equipe faz e o que o sistema entrega automaticamente.
             </p>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm bg-surface-container-low p-space-xs rounded-xl shadow-sm" id="timeline-tabs" role="tablist">
-            <button aria-selected="true" class="phase-tab flex flex-col items-start gap-space-xs p-space-md rounded-lg text-left transition-all duration-200 bg-surface shadow-sm text-primary" data-phase="1" role="tab" type="button">
-                <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold opacity-75">Fase 01</span>
-                <span class="font-title-md text-title-md font-bold text-on-surface">Diagnóstico</span>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm bg-surface-container-low p-space-xs rounded-xl border border-outline-variant/70" id="timeline-tabs" role="tablist">
+            <button aria-selected="true" class="phase-tab flex flex-col items-start gap-space-xs p-space-md rounded-lg text-left transition-all duration-200 bg-surface-container-lowest shadow-sm text-primary border border-outline-variant/50" data-phase="1" role="tab" type="button">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold opacity-80 tabular-nums">Etapa 01</span>
+                <span class="font-title-md text-title-md font-bold text-on-surface">Cadastro e Perfis</span>
             </button>
-            <button aria-selected="false" class="phase-tab flex flex-col items-start gap-space-xs p-space-md rounded-lg text-left transition-all duration-200 text-on-surface-variant hover:bg-surface/60" data-phase="2" role="tab" type="button">
-                <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold opacity-75">Fase 02</span>
-                <span class="font-title-md text-title-md font-bold text-on-surface">Alçadas &amp; Ritos</span>
+            <button aria-selected="false" class="phase-tab flex flex-col items-start gap-space-xs p-space-md rounded-lg text-left transition-all duration-200 text-on-surface-variant hover:bg-surface-container-lowest/60" data-phase="2" role="tab" type="button">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold opacity-80 tabular-nums">Etapa 02</span>
+                <span class="font-title-md text-title-md font-bold text-on-surface">Base de Clientes</span>
             </button>
-            <button aria-selected="false" class="phase-tab flex flex-col items-start gap-space-xs p-space-md rounded-lg text-left transition-all duration-200 text-on-surface-variant hover:bg-surface/60" data-phase="3" role="tab" type="button">
-                <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold opacity-75">Fase 03</span>
-                <span class="font-title-md text-title-md font-bold text-on-surface">Acompanhamento</span>
+            <button aria-selected="false" class="phase-tab flex flex-col items-start gap-space-xs p-space-md rounded-lg text-left transition-all duration-200 text-on-surface-variant hover:bg-surface-container-lowest/60" data-phase="3" role="tab" type="button">
+                <span class="font-label-sm text-label-sm uppercase tracking-widest font-semibold opacity-80 tabular-nums">Etapa 03</span>
+                <span class="font-title-md text-title-md font-bold text-on-surface">Pedido e Baixas</span>
             </button>
-            <button aria-selected="false" class="phase-tab flex flex-col items-start gap-space-xs p-space-md rounded-lg text-left transition-all duration-200 text-on-surface-variant hover:bg-surface/60" data-phase="4" role="tab" type="button">
-                <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold opacity-75">Fase 04</span>
-                <span class="font-title-md text-title-md font-bold text-on-surface">Sustentabilidade</span>
+            <button aria-selected="false" class="phase-tab flex flex-col items-start gap-space-xs p-space-md rounded-lg text-left transition-all duration-200 text-on-surface-variant hover:bg-surface-container-lowest/60" data-phase="4" role="tab" type="button">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold opacity-80 tabular-nums">Etapa 04</span>
+                <span class="font-title-md text-title-md font-bold text-on-surface">DANFE, Excel e Portal</span>
             </button>
         </div>
 
-        <div class="relative min-h-[340px]" id="phase-panels-container">
-            <div class="phase-panel grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center" id="panel-phase-1" role="tabpanel">
-                <div class="lg:col-span-7 flex flex-col gap-space-md">
-                    <div class="flex items-center gap-space-xs">
-                        <span class="px-space-sm py-space-xs bg-primary/10 text-primary font-label-sm text-label-sm rounded-md">Passo Inicial · Semanas 1 a 3</span>
-                        <span class="text-on-surface-variant text-body-sm">Auditoria diagnóstica</span>
-                    </div>
-                    <h3 class="font-headline-md text-headline-md text-on-surface">Diagnóstico e Identificação de Vulnerabilidades</h3>
+        <div class="relative min-h-[300px]" id="phase-panels-container">
+            <!-- Etapa 1 -->
+            <div class="phase-panel grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start" id="panel-phase-1" role="tabpanel">
+                <div class="lg:col-span-6 flex flex-col gap-space-md">
+                    <span class="px-space-sm py-space-xs bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold rounded-md self-start">01 · Acesso e Permissões</span>
+                    <h3 class="font-headline-md text-headline-md text-on-surface">Cadastro e Perfis de Acesso</h3>
                     <p class="font-body-md text-body-md text-on-surface-variant">
-                        Análise profunda do fluxo financeiro, estrutura de despesas operacionais e mapeamento detalhado da cadeia de aprovação atual. Identificamos gargalos de liquidez e riscos antes de alterar rotinas.
+                        Cada integrante solicita acesso informando nome, e-mail e senha. Conforme a configuração da empresa, a conta é ativada por link enviado por e-mail, por aprovação do administrador ou de forma imediata.
                     </p>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
-                        <div class="flex items-start gap-space-sm bg-surface-container-low p-space-md rounded-lg">
-                            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-1" aria-hidden="true">account_balance_wallet</span>
-                            <div class="flex flex-col">
-                                <span class="font-label-md text-label-md text-on-surface font-semibold">Fluxo de Caixa Real</span>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant">Reclassificação analítica de contas e expurgo de assimetrias.</span>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-space-sm bg-surface-container-low p-space-md rounded-lg">
-                            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-1" aria-hidden="true">fact_check</span>
-                            <div class="flex flex-col">
-                                <span class="font-label-md text-label-md text-on-surface font-semibold">Cadeia de Aprovação</span>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant">Mapeamento de alçadas, limites de desembolso e atritos.</span>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-                <div class="lg:col-span-5 bg-surface-container p-space-lg rounded-2xl flex flex-col gap-space-md shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="font-label-md text-label-md font-semibold text-on-surface">Artefato Produzido: Fase 1</span>
-                        <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">assignment_turned_in</span>
+                <div class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant/80 overflow-hidden">
+                    <div class="px-space-md py-space-sm bg-surface-container-low border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider font-bold text-on-surface">
+                        Como o acesso é controlado
                     </div>
-                    <div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col gap-space-xs">
-                        <span class="font-label-sm text-label-sm text-primary uppercase">Dossiê Executivo</span>
-                        <span class="font-title-md text-title-md text-on-surface">Relatório de Vulnerabilidades Financeiras</span>
-                        <span class="font-body-sm text-body-sm text-on-surface-variant">Mapeamento de pontos críticos de controle, matriz de risco e plano de ação de 30 dias.</span>
-                    </div>
-                    <div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
-                        <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">verified</span>
-                        <span>Revisado em conjunto com Sócios e Diretoria Financeira</span>
-                    </div>
+                    <ul class="divide-y divide-outline-variant/50 text-body-sm font-body-sm">
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Ativação da conta</span><span class="text-primary font-semibold">Link único por e-mail ou aprovação</span></li>
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Redefinição de senha</span><span class="text-primary font-semibold">Encerra sessões antigas</span></li>
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Perfis disponíveis</span><span class="text-primary font-semibold">Administrador, Vendedor e Cliente</span></li>
+                    </ul>
                 </div>
             </div>
 
-            <div class="phase-panel hidden grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center" id="panel-phase-2" role="tabpanel">
-                <div class="lg:col-span-7 flex flex-col gap-space-md">
-                    <div class="flex items-center gap-space-xs">
-                        <span class="px-space-sm py-space-xs bg-primary/10 text-primary font-label-sm text-label-sm rounded-md">Implementação · Semanas 4 a 6</span>
-                        <span class="text-on-surface-variant text-body-sm">Institucionalização</span>
-                    </div>
-                    <h3 class="font-headline-md text-headline-md text-on-surface">Desenho de Alçadas &amp; Ritos de Decisão</h3>
+            <!-- Etapa 2 -->
+            <div class="phase-panel hidden grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start" id="panel-phase-2" role="tabpanel">
+                <div class="lg:col-span-6 flex flex-col gap-space-md">
+                    <span class="px-space-sm py-space-xs bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold rounded-md self-start">02 · Cadastro Comercial</span>
+                    <h3 class="font-headline-md text-headline-md text-on-surface">Base de Clientes e Consulta Cadastral</h3>
                     <p class="font-body-md text-body-md text-on-surface-variant">
-                        Implantação de comitês executivos objetivos, calendários com pautas previamente estruturadas e atas formais. O poder decisório passa a ser balizado por dados e limites pré-acordados.
+                        Ao cadastrar uma pessoa física ou empresa, o sistema confere o CPF ou CNPJ e permite preencher os dados cadastrais públicos da empresa automaticamente a partir do CNPJ informado.
                     </p>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
-                        <div class="flex items-start gap-space-sm bg-surface-container-low p-space-md rounded-lg">
-                            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-1" aria-hidden="true">account_tree</span>
-                            <div class="flex flex-col">
-                                <span class="font-label-md text-label-md text-on-surface font-semibold">Matriz de Alçadas</span>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant">Divisão clara entre gestores operacionais e conselho.</span>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-space-sm bg-surface-container-low p-space-md rounded-lg">
-                            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-1" aria-hidden="true">history_edu</span>
-                            <div class="flex flex-col">
-                                <span class="font-label-md text-label-md text-on-surface font-semibold">Atas Padronizadas</span>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant">Registro objetivo de deliberações, prazos e responsáveis.</span>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-                <div class="lg:col-span-5 bg-surface-container p-space-lg rounded-2xl flex flex-col gap-space-md shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="font-label-md text-label-md font-semibold text-on-surface">Artefato Produzido: Fase 2</span>
-                        <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">assignment_turned_in</span>
+                <div class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant/80 overflow-hidden">
+                    <div class="px-space-md py-space-sm bg-surface-container-low border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider font-bold text-on-surface">
+                        Benefícios no cadastro diário
                     </div>
-                    <div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col gap-space-xs">
-                        <span class="font-label-sm text-label-sm text-primary uppercase">Manual Operacional</span>
-                        <span class="font-title-md text-title-md text-on-surface">Regimento Interno e Matriz RACI</span>
-                        <span class="font-body-sm text-body-sm text-on-surface-variant">Manual prático de governança com definição de tetos de aprovação por centro de custo.</span>
-                    </div>
-                    <div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
-                        <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">lock</span>
-                        <span>Alinhado às melhores práticas de governança corporativa</span>
-                    </div>
+                    <ul class="divide-y divide-outline-variant/50 text-body-sm font-body-sm">
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Listagem organizada</span><span class="text-primary font-semibold">20 clientes por página com busca</span></li>
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Conferência automática</span><span class="text-primary font-semibold">Validação de CPF, CNPJ e e-mail</span></li>
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Ficha do cliente</span><span class="text-primary font-semibold">Total comprado, pago e em aberto</span></li>
+                    </ul>
                 </div>
             </div>
 
-            <div class="phase-panel hidden grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center" id="panel-phase-3" role="tabpanel">
-                <div class="lg:col-span-7 flex flex-col gap-space-md">
-                    <div class="flex items-center gap-space-xs">
-                        <span class="px-space-sm py-space-xs bg-primary/10 text-primary font-label-sm text-label-sm rounded-md">Operação Contínua · Mensal</span>
-                        <span class="text-on-surface-variant text-body-sm">Vigilância estratégica</span>
-                    </div>
-                    <h3 class="font-headline-md text-headline-md text-on-surface">Acompanhamento Contínuo e Análise de DRE</h3>
+            <!-- Etapa 3 -->
+            <div class="phase-panel hidden grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start" id="panel-phase-3" role="tabpanel">
+                <div class="lg:col-span-6 flex flex-col gap-space-md">
+                    <span class="px-space-sm py-space-xs bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold rounded-md self-start">03 · Operação e Caixa</span>
+                    <h3 class="font-headline-md text-headline-md text-on-surface">Ciclo do Pedido e Baixas Financeiras</h3>
                     <p class="font-body-md text-body-md text-on-surface-variant">
-                        Reuniões periódicas estruturadas com os sócios da Vélion para auditoria da DRE gerencial, indicadores de caixa, desvios orçamentários e recalibragem de metas.
+                        Cada pedido recebe numeração automática e calcula todos os itens sem erros manuais. No financeiro, a equipe registra pagamentos parciais ou integrais e acompanha os clientes com saldo pendente no painel.
                     </p>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
-                        <div class="flex items-start gap-space-sm bg-surface-container-low p-space-md rounded-lg">
-                            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-1" aria-hidden="true">analytics</span>
-                            <div class="flex flex-col">
-                                <span class="font-label-md text-label-md text-on-surface font-semibold">Auditoria da DRE Gerencial</span>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant">Margem de contribuição por unidade e linha de serviço.</span>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-space-sm bg-surface-container-low p-space-md rounded-lg">
-                            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-1" aria-hidden="true">monitoring</span>
-                            <div class="flex flex-col">
-                                <span class="font-label-md text-label-md text-on-surface font-semibold">Tração das Metas</span>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant">Monitoramento de indicadores e projeções de tesouraria.</span>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-                <div class="lg:col-span-5 bg-surface-container p-space-lg rounded-2xl flex flex-col gap-space-md shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="font-label-md text-label-md font-semibold text-on-surface">Artefato Produzido: Fase 3</span>
-                        <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">assignment_turned_in</span>
+                <div class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant/80 overflow-hidden">
+                    <div class="px-space-md py-space-sm bg-surface-container-low border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider font-bold text-on-surface">
+                        Do pedido à quitação
                     </div>
-                    <div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col gap-space-xs">
-                        <span class="font-label-sm text-label-sm text-primary uppercase">Caderno de Conselho</span>
-                        <span class="font-title-md text-title-md text-on-surface">Pack Mensal de Conselheiros</span>
-                        <span class="font-body-sm text-body-sm text-on-surface-variant">Síntese executiva com parecer técnico Vélion, desvios apurados e recomendações práticas.</span>
-                    </div>
-                    <div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
-                        <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">schedule</span>
-                        <span>Envio regular até o 5º dia útil de cada mês</span>
-                    </div>
+                    <ul class="divide-y divide-outline-variant/50 text-body-sm font-body-sm">
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Etapas do pedido</span><span class="text-primary font-semibold">Pendente → Em Produção → Concluído</span></li>
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Formas de recebimento</span><span class="text-primary font-semibold">Pix, Boleto, Cartão, Dinheiro, Transf.</span></li>
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Controle de inadimplência</span><span class="text-primary font-semibold">Painel direto de clientes devedores</span></li>
+                    </ul>
                 </div>
             </div>
 
-            <div class="phase-panel hidden grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center" id="panel-phase-4" role="tabpanel">
-                <div class="lg:col-span-7 flex flex-col gap-space-md">
-                    <div class="flex items-center gap-space-xs">
-                        <span class="px-space-sm py-space-xs bg-primary/10 text-primary font-label-sm text-label-sm rounded-md">Legado Institucional · 90+ Dias</span>
-                        <span class="text-on-surface-variant text-body-sm">Autonomia</span>
-                    </div>
-                    <h3 class="font-headline-md text-headline-md text-on-surface">Sustentabilidade &amp; Autonomia Operacional</h3>
+            <!-- Etapa 4 -->
+            <div class="phase-panel hidden grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start" id="panel-phase-4" role="tabpanel">
+                <div class="lg:col-span-6 flex flex-col gap-space-md">
+                    <span class="px-space-sm py-space-xs bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold rounded-md self-start">04 · Documentos e Entrega</span>
+                    <h3 class="font-headline-md text-headline-md text-on-surface">Emissão de DANFE, Exportações e Portal</h3>
                     <p class="font-body-md text-body-md text-on-surface-variant">
-                        Capacitação contínua do time interno do cliente para sustentar conciliação diária, fechamentos pontuais e cultura de prestação de contas, evitando dependência permanente.
+                        Pedidos concluídos ficam prontos para emitir Nota Fiscal com cálculo automático de impostos e geração de DANFE em PDF. A equipe também exporta planilhas em Excel e disponibiliza o Portal do Cliente.
                     </p>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
-                        <div class="flex items-start gap-space-sm bg-surface-container-low p-space-md rounded-lg">
-                            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-1" aria-hidden="true">groups</span>
-                            <div class="flex flex-col">
-                                <span class="font-label-md text-label-md text-on-surface font-semibold">Mentoria da Equipe</span>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant">Treinamento prático em conciliações e rotinas sem acúmulo.</span>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-space-sm bg-surface-container-low p-space-md rounded-lg">
-                            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-1" aria-hidden="true">shield</span>
-                            <div class="flex flex-col">
-                                <span class="font-label-md text-label-md text-on-surface font-semibold">Blindagem Institucional</span>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant">Processos documentados que protegem a empresa contra turnover.</span>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-                <div class="lg:col-span-5 bg-surface-container p-space-lg rounded-2xl flex flex-col gap-space-md shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="font-label-md text-label-md font-semibold text-on-surface">Artefato Produzido: Fase 4</span>
-                        <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">assignment_turned_in</span>
+                <div class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant/80 overflow-hidden">
+                    <div class="px-space-md py-space-sm bg-surface-container-low border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider font-bold text-on-surface">
+                        Saídas prontas para uso
                     </div>
-                    <div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col gap-space-xs">
-                        <span class="font-label-sm text-label-sm text-primary uppercase">Autonomia</span>
-                        <span class="font-title-md text-title-md text-on-surface">Playbook de Autogovernança</span>
-                        <span class="font-body-sm text-body-sm text-on-surface-variant">Documento normativo e checklists de fechamento prontos para uso contínuo pela equipe interna.</span>
-                    </div>
-                    <div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
-                        <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">verified</span>
-                        <span>Revisão semestral de aderência aos controles</span>
-                    </div>
+                    <ul class="divide-y divide-outline-variant/50 text-body-sm font-body-sm">
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">DANFE Simplificado</span><span class="text-primary font-semibold">Arquivo PDF pronto para impressão</span></li>
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Exportação de relatórios</span><span class="text-primary font-semibold">Planilhas em formato Excel (.xlsx)</span></li>
+                        <li class="px-space-md py-3 flex items-center justify-between gap-2"><span class="text-on-surface font-medium">Portal do Cliente</span><span class="text-primary font-semibold">Área autenticada dedicada</span></li>
+                    </ul>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Os Ritos de Governança na Prática -->
+<!-- Pilares do Produto -->
 <section class="w-full bg-surface-container-low px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl">
-    <div class="max-w-7xl mx-auto flex flex-col gap-space-xl">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end">
-            <div class="lg:col-span-8 flex flex-col gap-space-xs">
-                <div class="flex items-center gap-space-xs">
-                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">gavel</span>
-                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary">Rigor &amp; Execução</span>
-                </div>
-                <h2 class="font-headline-lg text-headline-lg text-on-surface">Os Ritos de Governança na Prática</h2>
-                <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
-                    Governança eficiente não vive de teorias ou pastas esquecidas. Ela se consolida na pontualidade, profundidade e disciplina dos ritos executivos.
-                </p>
-            </div>
-            <div class="lg:col-span-4 flex items-center justify-start lg:justify-end">
-                <div class="px-space-md py-space-sm bg-surface rounded-lg shadow-sm flex items-center gap-space-sm">
-                    <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
-                    <span class="font-label-sm text-label-sm text-on-surface font-semibold">Zero burocracia desnecessária</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-            <div class="bg-surface p-space-lg rounded-2xl shadow-sm flex flex-col justify-between gap-space-lg">
-                <div class="flex flex-col gap-space-md">
-                    <div class="flex items-center justify-between">
-                        <span class="px-space-sm py-space-xs bg-primary/10 text-primary font-label-sm text-label-sm rounded-md uppercase font-semibold">Mensal</span>
-                        <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">payments</span>
-                    </div>
-                    <div class="flex flex-col gap-space-xs">
-                        <h3 class="font-headline-md text-headline-md text-on-surface">Comitê de Caixa &amp; Finanças</h3>
-                        <p class="font-body-sm text-body-sm text-on-surface-variant">
-                            Análise minuciosa de fluxo de caixa, obrigações futuras, prazos médios de recebimento e pagamento (PMR/PMP) e variações atípicas.
-                        </p>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-space-sm bg-surface-container-low p-space-md rounded-xl">
-                    <div class="flex items-center justify-between text-body-sm font-body-sm"><span class="text-on-surface-variant">Participantes:</span><span class="font-semibold text-on-surface">Diretoria + Sócios Vélion</span></div>
-                    <div class="flex items-center justify-between text-body-sm font-body-sm"><span class="text-on-surface-variant">Duração Típica:</span><span class="font-semibold text-on-surface">90 minutos</span></div>
-                    <div class="flex items-center justify-between text-body-sm font-body-sm"><span class="text-on-surface-variant">Entregável:</span><span class="font-semibold text-primary">Ata de Alocação de Capital</span></div>
-                </div>
-            </div>
-
-            <div class="bg-surface p-space-lg rounded-2xl shadow-sm flex flex-col justify-between gap-space-lg">
-                <div class="flex flex-col gap-space-md">
-                    <div class="flex items-center justify-between">
-                        <span class="px-space-sm py-space-xs bg-secondary-container/40 text-on-secondary-container font-label-sm text-label-sm rounded-md uppercase font-semibold">Trimestral</span>
-                        <span class="material-symbols-outlined text-secondary text-[24px]" aria-hidden="true">corporate_fare</span>
-                    </div>
-                    <div class="flex flex-col gap-space-xs">
-                        <h3 class="font-headline-md text-headline-md text-on-surface">Comitê Estratégico &amp; Conselho</h3>
-                        <p class="font-body-sm text-body-sm text-on-surface-variant">
-                            Avaliação de resultados consolidados, decisões de investimento, reinvestimento de lucros e revisão do plano estratégico anual.
-                        </p>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-space-sm bg-surface-container-low p-space-md rounded-xl">
-                    <div class="flex items-center justify-between text-body-sm font-body-sm"><span class="text-on-surface-variant">Participantes:</span><span class="font-semibold text-on-surface">Sócios + Conselho + Vélion</span></div>
-                    <div class="flex items-center justify-between text-body-sm font-body-sm"><span class="text-on-surface-variant">Duração Típica:</span><span class="font-semibold text-on-surface">3 horas objetivas</span></div>
-                    <div class="flex items-center justify-between text-body-sm font-body-sm"><span class="text-on-surface-variant">Entregável:</span><span class="font-semibold text-secondary">Ata Deliberativa Formal</span></div>
-                </div>
-            </div>
-
-            <div class="bg-surface p-space-lg rounded-2xl shadow-sm flex flex-col justify-between gap-space-lg">
-                <div class="flex flex-col gap-space-md">
-                    <div class="flex items-center justify-between">
-                        <span class="px-space-sm py-space-xs bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm rounded-md uppercase font-semibold">Sob Demanda</span>
-                        <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">support_agent</span>
-                    </div>
-                    <div class="flex flex-col gap-space-xs">
-                        <h3 class="font-headline-md text-headline-md text-on-surface">Canal Direto Consultivo</h3>
-                        <p class="font-body-sm text-body-sm text-on-surface-variant">
-                            Acesso direto à liderança da Vélion para renegociações contratuais relevantes, decisões emergenciais de caixa ou estruturação de crédito.
-                        </p>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-space-sm bg-surface-container-low p-space-md rounded-xl">
-                    <div class="flex items-center justify-between text-body-sm font-body-sm"><span class="text-on-surface-variant">Atendimento:</span><span class="font-semibold text-on-surface">Prioritário em dia útil</span></div>
-                    <div class="flex items-center justify-between text-body-sm font-body-sm"><span class="text-on-surface-variant">Canal:</span><span class="font-semibold text-on-surface">Mesa Direta dos Sócios</span></div>
-                    <div class="flex items-center justify-between text-body-sm font-body-sm"><span class="text-on-surface-variant">Escopo:</span><span class="font-semibold text-primary">Parecer Técnico Objetivo</span></div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Liderança Executiva -->
-<section class="w-full bg-surface px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl">
     <div class="max-w-7xl mx-auto">
-        <div class="max-w-2xl mb-space-xl">
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">Comitê de Sócios</span>
-            <h2 class="font-headline-lg text-headline-lg text-on-surface mt-1">Quem conduz os projetos na linha de frente</h2>
-            <p class="font-body-md text-body-md text-on-surface-variant mt-2">
-                Sem repasse para equipes juniores: o mesmo corpo técnico que realiza o diagnóstico acompanha a implantação até a autonomia interna.
-            </p>
+        <div class="max-w-2xl mb-space-lg">
+            <div class="flex items-center gap-space-sm pb-space-xs border-b border-outline-variant/60 max-w-sm">
+                <span class="font-label-sm text-label-sm text-primary font-bold tracking-widest uppercase tabular-nums">03 /</span>
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Compromisso de Produto</span>
+            </div>
+            <h2 class="font-headline-lg text-headline-lg text-on-surface mt-1">Pilares do Produto</h2>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-            <article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm border border-surface-container-high/50">
-                <div class="h-64 overflow-hidden bg-surface-container">
-                    <img src="~/img/about-leader-eduardo.jpg" alt="Eduardo Albuquerque, Sócio de Finanças e Controladoria" class="w-full h-full object-cover object-top" />
-                </div>
-                <div class="p-space-lg">
-                    <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Finanças &amp; Controladoria</span>
-                    <h3 class="font-headline-sm text-headline-sm text-on-surface mt-1">Eduardo Albuquerque</h3>
-                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
-                        Condução de reestruturações de capital de giro, implantação de DRE gerencial e renegociação bancária em empresas industriais e de serviços.
-                    </p>
-                </div>
-            </article>
-            <article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm border border-surface-container-high/50">
-                <div class="h-64 overflow-hidden bg-surface-container">
-                    <img src="~/img/about-leader-beatriz.jpg" alt="Beatriz Menezes, Sócia de Governança e Processos" class="w-full h-full object-cover object-top" />
-                </div>
-                <div class="p-space-lg">
-                    <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Governança &amp; Ritos</span>
-                    <h3 class="font-headline-sm text-headline-sm text-on-surface mt-1">Beatriz Menezes</h3>
-                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
-                        Estruturação de conselhos consultivos, matrizes de alçada decisória e alinhamento societário em empresas familiares e em fase de expansão.
-                    </p>
-                </div>
-            </article>
-            <article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm border border-surface-container-high/50">
-                <div class="h-64 overflow-hidden bg-surface-container">
-                    <img src="~/img/about-leader-marcelo.jpg" alt="Marcelo Vasconcelos, Sócio de Eficiência Operacional" class="w-full h-full object-cover object-top" />
-                </div>
-                <div class="p-space-lg">
-                    <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Operações &amp; Custos</span>
-                    <h3 class="font-headline-sm text-headline-sm text-on-surface mt-1">Marcelo Vasconcelos</h3>
-                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
-                        Otimização de cadeia de suprimentos, revisão de contratos operacionais e implantação de indicadores de produtividade em chão de fábrica e logística.
-                    </p>
-                </div>
-            </article>
-        </div>
-    </div>
-</section>
 
-<!-- CTA Final -->
-<section class="w-full bg-surface-container-low px-margin-mobile md:px-margin lg:px-margin-desktop py-space-xl">
-    <div class="max-w-7xl mx-auto bg-primary text-on-primary p-space-lg md:p-space-xl rounded-2xl shadow-lg flex flex-col md:flex-row items-center justify-between gap-space-lg">
-        <div class="flex flex-col gap-space-xs max-w-2xl">
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary-fixed">Aplicação Prática</span>
-            <h2 class="font-headline-lg text-headline-lg text-on-primary">Pronto para instalar governança objetiva na sua operação?</h2>
-            <p class="font-body-md text-body-md text-on-primary-container">
-                Agende uma conversa confidencial de 45 minutos com nossos sócios e receba uma avaliação preliminar das prioridades financeiras e operacionais da empresa.
-            </p>
-        </div>
-        <div class="flex flex-col sm:flex-row items-center gap-space-md shrink-0 w-full md:w-auto">
-            <a class="w-full sm:w-auto inline-flex items-center justify-center font-label-md text-label-md bg-surface text-primary hover:bg-surface-container transition-colors px-space-lg py-space-md rounded-lg font-bold shadow-sm" href="/contato">
-                Agendar Reunião com Sócios
-            </a>
+        <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/80 divide-y divide-outline-variant/60">
+            <div class="p-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-md items-center">
+                <div class="lg:col-span-4 font-title-md text-title-md text-on-surface">Velocidade e Disponibilidade</div>
+                <div class="lg:col-span-8 font-body-sm text-body-sm text-on-surface-variant">
+                    Todos os estilos, fontes e recursos visuais são carregados localmente pela própria aplicação, garantindo abertura rápida e sem dependência de serviços externos de terceiros.
+                </div>
+            </div>
+            <div class="p-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-md items-center">
+                <div class="lg:col-span-4 font-title-md text-title-md text-on-surface">Proteção de Sessões e Dados</div>
+                <div class="lg:col-span-8 font-body-sm text-body-sm text-on-surface-variant">
+                    Sessões autenticadas com segurança, senhas protegidas de forma irreversível e bloqueio automático contra tentativas repetidas de acesso indevido.
+                </div>
+            </div>
+            <div class="p-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-md items-center">
+                <div class="lg:col-span-4 font-title-md text-title-md text-on-surface">Controle Claro por Nível de Acesso</div>
+                <div class="lg:col-span-8 font-body-sm text-body-sm text-on-surface-variant">
+                    Administradores acompanham toda a operação, vendedores acessam apenas os próprios clientes e pedidos, e clientes consultam suas entregas em ambiente privado.
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -456,11 +231,11 @@
                     const targetPhase = tab.getAttribute('data-phase');
                     tabs.forEach(function (t) {
                         t.setAttribute('aria-selected', 'false');
-                        t.classList.remove('bg-surface', 'shadow-sm', 'text-primary');
+                        t.classList.remove('bg-surface-container-lowest', 'shadow-sm', 'text-primary', 'border', 'border-outline-variant/50');
                         t.classList.add('text-on-surface-variant');
                     });
                     tab.setAttribute('aria-selected', 'true');
-                    tab.classList.add('bg-surface', 'shadow-sm', 'text-primary');
+                    tab.classList.add('bg-surface-container-lowest', 'shadow-sm', 'text-primary', 'border', 'border-outline-variant/50');
                     tab.classList.remove('text-on-surface-variant');
 
                     Object.keys(panels).forEach(function (key) {

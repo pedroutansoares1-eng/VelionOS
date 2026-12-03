@@ -1,30 +1,25 @@
 @model ContactRequest
 @{
-    // Design system "Sovereign Slate" — Contato & Diagnóstico Vélion.
-    // Formulário real vinculado a ContactRequest + POST /contato (HomeController.Contact).
-    ViewData["Title"] = "Contato & Diagnóstico";
-    ViewData["Description"] = "Fale com a Vélion: canais diretos, sede em São Paulo e formulário para diagnóstico inicial com nossos sócios.";
+    // Design system "Mineral Slate" — Contato VelionOS (linguagem clara de negócio).
+    // Formulário real vinculado a ContactRequest + POST /contato.
+    ViewData["Title"] = "Contato";
+    ViewData["Description"] = "Envie uma solicitação pelo formulário de contato do VelionOS ou acesse sua conta.";
     ViewData["ActiveNav"] = "contact";
     Layout = "_MarketingLayout";
     var success = TempData["ContactSuccess"] != null;
 }
 
 <!-- Faixa Superior Discreta -->
-<section class="w-full bg-surface-container-low py-space-sm">
+<section class="w-full bg-surface-container-low py-space-sm border-b border-outline-variant/60">
     <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop flex flex-wrap items-center justify-between gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
-        <div class="flex items-center gap-space-xs">
-            <span class="inline-block w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
-            <span class="uppercase tracking-wider">Atendimento Consultivo Direto</span>
+        <div class="flex items-center gap-space-sm">
+            <span class="font-bold text-primary tabular-nums">01 /</span>
+            <span class="uppercase tracking-wider">Formulário Oficial de Contato</span>
         </div>
         <div class="flex items-center gap-space-md">
             <span class="flex items-center gap-space-xs">
                 <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">verified_user</span>
-                <span>Sigilo LGPD &amp; NDA</span>
-            </span>
-            <span class="hidden sm:inline-block text-outline-variant">|</span>
-            <span class="hidden sm:flex items-center gap-space-xs">
-                <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">schedule</span>
-                <span>Retorno em até 24h úteis</span>
+                <span>Envio Seguro &amp; LGPD</span>
             </span>
         </div>
     </div>
@@ -33,35 +28,22 @@
 <!-- Cabeçalho Editorial -->
 <section class="w-full pt-space-xl pb-space-lg bg-surface">
     <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
-            <div class="max-w-3xl">
-                <div class="inline-flex items-center gap-space-xs bg-primary/10 text-primary px-space-sm py-space-xs rounded mb-space-sm">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
-                    <span class="font-label-sm text-label-sm tracking-wider uppercase font-semibold">Alinhamento Institucional &amp; Diretivo</span>
-                </div>
-                <h1 class="font-display text-display-mobile lg:text-display text-on-surface tracking-tight">
-                    Inicie um Diagnóstico Estratégico com Nossos Sócios
-                </h1>
-                <p class="font-body-lg text-body-lg text-on-surface-variant mt-space-sm max-w-2xl">
-                    Converse diretamente com sócios consultores sobre os desafios de caixa, processos ou governança da sua empresa. Sem intermediários comerciais.
-                </p>
+        <div class="max-w-3xl">
+            <div class="flex items-center gap-space-sm pb-space-xs border-b border-outline-variant/60 max-w-sm mb-space-sm">
+                <span class="font-label-sm text-label-sm text-primary font-bold tracking-widest uppercase tabular-nums">02 /</span>
+                <span class="font-label-sm text-label-sm tracking-wider uppercase text-on-surface-variant">Registro de Solicitação</span>
             </div>
-            <div class="bg-surface-container p-space-md rounded-xl max-w-sm flex items-start gap-space-md shadow-sm">
-                <div class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
-                </div>
-                <div>
-                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold block">Compromisso Vélion</span>
-                    <p class="font-body-sm text-body-sm text-on-surface mt-space-xs">
-                        Mesa técnica conduzida diretamente pelos sócios responsáveis pela implantação.
-                    </p>
-                </div>
-            </div>
+            <h1 class="font-display text-display-mobile lg:text-display text-on-surface tracking-tight">
+                Fale sobre a operação da sua empresa
+            </h1>
+            <p class="font-body-lg text-body-lg text-on-surface-variant mt-space-sm max-w-2xl">
+                Preencha o formulário abaixo e selecione a área correspondente para registrar seu contato diretamente na plataforma.
+            </p>
         </div>
     </div>
 </section>
 
-<!-- Grade Principal (7 Colunas Formulário / 5 Colunas Sede e Canais) -->
+<!-- Grade Principal (7 Colunas Formulário / 5 Colunas Como Funciona o Contato & Acesso) -->
 <section class="w-full pb-space-xl bg-surface">
     <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
@@ -70,28 +52,25 @@
             <div class="lg:col-span-7">
                 @if (success)
                 {
-                    <div class="bg-primary-fixed text-on-primary-fixed rounded-xl p-space-lg md:p-space-xl shadow-md flex items-start gap-space-md" role="status">
+                    <div class="bg-primary-fixed text-on-primary-fixed rounded-xl p-space-lg md:p-space-xl border border-primary/20 flex items-start gap-space-md" role="status">
                         <span class="material-symbols-outlined text-[28px] icon-fill" aria-hidden="true">check_circle</span>
                         <div>
                             <h2 class="font-title-md text-title-md font-bold">Solicitação Enviada com Sucesso</h2>
                             <p class="font-body-md text-body-md mt-1">
-                                Recebemos seus dados. Um dos sócios da Vélion analisará as informações e fará o retorno por WhatsApp ou e-mail corporativo.
+                                Seus dados foram conferidos e registrados com segurança na plataforma.
                             </p>
                         </div>
                     </div>
                 }
                 else
                 {
-                    <div class="bg-surface-container-lowest p-space-lg md:p-space-xl rounded-xl shadow-md border border-surface-container-high/60">
-                        <div class="flex items-center justify-between pb-space-md mb-space-lg bg-surface-container-low -mx-space-lg md:-mx-space-xl -mt-space-lg md:-mt-space-xl px-space-lg md:px-space-xl pt-space-lg rounded-t-xl">
+                    <div class="bg-surface-container-lowest p-space-lg md:p-space-xl rounded-xl border border-outline-variant/80">
+                        <div class="flex items-center justify-between pb-space-md mb-space-lg bg-surface-container-low -mx-space-lg md:-mx-space-xl -mt-space-lg md:-mt-space-xl px-space-lg md:px-space-xl pt-space-lg rounded-t-xl border-b border-outline-variant/60">
                             <div>
-                                <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest font-bold">Protocolo Executivo</span>
-                                <h2 class="font-headline-md text-headline-md text-on-surface">Agendamento de Diagnóstico</h2>
+                                <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest font-bold">Atendimento Digital</span>
+                                <h2 class="font-headline-md text-headline-md text-on-surface">Formulário de Contato</h2>
                             </div>
-                            <div class="text-right">
-                                <span class="font-label-sm text-label-sm text-on-surface-variant block">Sessão Inicial</span>
-                                <span class="font-headline-sm text-headline-sm text-secondary">45 min</span>
-                            </div>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Campos obrigatórios (*)</span>
                         </div>
 
                         <form asp-controller="Home" asp-action="Contact" method="post" novalidate class="js-contact-form flex flex-col gap-space-md">
@@ -102,15 +81,15 @@
                                     <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="Name">
                                         Nome completo <span class="text-error">*</span>
                                     </label>
-                                    <input class="w-full min-h-[44px] px-space-md rounded-lg bg-surface border border-surface-container-high text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline"
-                                           asp-for="Name" required aria-required="true" autocomplete="name" placeholder="Ex.: Carlos Eduardo Silveira" />
+                                    <input class="w-full min-h-[44px] px-space-md rounded-lg bg-surface border border-outline-variant text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline"
+                                           asp-for="Name" required aria-required="true" autocomplete="name" placeholder="Seu nome completo" />
                                     <span class="text-error font-label-sm text-label-sm" asp-validation-for="Name"></span>
                                 </div>
                                 <div class="flex flex-col gap-space-xs">
                                     <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="Email">
                                         E-mail corporativo <span class="text-error">*</span>
                                     </label>
-                                    <input class="w-full min-h-[44px] px-space-md rounded-lg bg-surface border border-surface-container-high text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline"
+                                    <input class="w-full min-h-[44px] px-space-md rounded-lg bg-surface border border-outline-variant text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline"
                                            asp-for="Email" type="email" required aria-required="true" autocomplete="email" placeholder="nome@suaempresa.com.br" />
                                     <span class="text-error font-label-sm text-label-sm" asp-validation-for="Email"></span>
                                 </div>
@@ -121,52 +100,52 @@
                                     <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="Phone">
                                         Telefone / WhatsApp com DDD <span class="text-error">*</span>
                                     </label>
-                                    <input class="w-full min-h-[44px] px-space-md rounded-lg bg-surface border border-surface-container-high text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline"
-                                           asp-for="Phone" type="tel" required aria-required="true" autocomplete="tel" placeholder="(11) 98765-4321" />
+                                    <input class="w-full min-h-[44px] px-space-md rounded-lg bg-surface border border-outline-variant text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline"
+                                           asp-for="Phone" type="tel" required aria-required="true" autocomplete="tel" placeholder="(00) 00000-0000" />
                                     <span class="text-error font-label-sm text-label-sm" asp-validation-for="Phone"></span>
                                 </div>
                                 <div class="flex flex-col gap-space-xs">
                                     <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="Company">
                                         Empresa / Razão Social <span class="text-error">*</span>
                                     </label>
-                                    <input class="w-full min-h-[44px] px-space-md rounded-lg bg-surface border border-surface-container-high text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline"
-                                           asp-for="Company" required aria-required="true" autocomplete="organization" placeholder="Nome do Grupo ou Empresa" />
+                                    <input class="w-full min-h-[44px] px-space-md rounded-lg bg-surface border border-outline-variant text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline"
+                                           asp-for="Company" required aria-required="true" autocomplete="organization" placeholder="Nome da empresa" />
                                     <span class="text-error font-label-sm text-label-sm" asp-validation-for="Company"></span>
                                 </div>
                             </div>
 
-                            <!-- Área de Apoio (valores exatos da whitelist do HomeController) -->
+                            <!-- Área de Apoio (valores exatos aceitos pelo sistema) -->
                             <div class="flex flex-col gap-space-xs mt-space-xs">
                                 <span class="font-label-md text-label-md text-on-surface font-semibold">
-                                    Principal desafio atual <span class="text-error">*</span>
+                                    Principal tema ou módulo de interesse <span class="text-error">*</span>
                                 </span>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-space-xs">
-                                    <label class="cursor-pointer flex items-center gap-space-sm p-space-md rounded-lg bg-surface hover:bg-surface-container transition-colors">
+                                    <label class="cursor-pointer flex items-center gap-space-sm p-space-md rounded-lg bg-surface border border-outline-variant/60 hover:bg-surface-container-low transition-colors">
                                         <input asp-for="Area" type="radio" required aria-required="true" value="Gestão Financeira &amp; Caixa" id="areaFin" class="w-4 h-4 accent-primary cursor-pointer shrink-0" />
                                         <span class="flex flex-col">
                                             <span class="font-label-md text-label-md text-on-surface font-semibold">Gestão Financeira &amp; Caixa</span>
-                                            <span class="font-body-sm text-body-sm text-on-surface-variant">DRE, liquidez e capital de giro</span>
+                                            <span class="font-body-sm text-body-sm text-on-surface-variant">Entradas, saídas, baixas e devedores</span>
                                         </span>
                                     </label>
-                                    <label class="cursor-pointer flex items-center gap-space-sm p-space-md rounded-lg bg-surface hover:bg-surface-container transition-colors">
+                                    <label class="cursor-pointer flex items-center gap-space-sm p-space-md rounded-lg bg-surface border border-outline-variant/60 hover:bg-surface-container-low transition-colors">
                                         <input asp-for="Area" type="radio" required aria-required="true" value="Organização de Processos" id="areaProc" class="w-4 h-4 accent-primary cursor-pointer shrink-0" />
                                         <span class="flex flex-col">
                                             <span class="font-label-md text-label-md text-on-surface font-semibold">Organização de Processos</span>
-                                            <span class="font-body-sm text-body-sm text-on-surface-variant">Eficiência operacional e alçadas</span>
+                                            <span class="font-body-sm text-body-sm text-on-surface-variant">Clientes, pedidos e perfis de acesso</span>
                                         </span>
                                     </label>
-                                    <label class="cursor-pointer flex items-center gap-space-sm p-space-md rounded-lg bg-surface hover:bg-surface-container transition-colors">
+                                    <label class="cursor-pointer flex items-center gap-space-sm p-space-md rounded-lg bg-surface border border-outline-variant/60 hover:bg-surface-container-low transition-colors">
                                         <input asp-for="Area" type="radio" required aria-required="true" value="Planejamento Estratégico" id="areaPlan" class="w-4 h-4 accent-primary cursor-pointer shrink-0" />
                                         <span class="flex flex-col">
                                             <span class="font-label-md text-label-md text-on-surface font-semibold">Planejamento Estratégico</span>
-                                            <span class="font-body-sm text-body-sm text-on-surface-variant">Expansão, orçamento e conselho</span>
+                                            <span class="font-body-sm text-body-sm text-on-surface-variant">Relatórios Excel, DANFE e Portal</span>
                                         </span>
                                     </label>
-                                    <label class="cursor-pointer flex items-center gap-space-sm p-space-md rounded-lg bg-surface hover:bg-surface-container transition-colors">
+                                    <label class="cursor-pointer flex items-center gap-space-sm p-space-md rounded-lg bg-surface border border-outline-variant/60 hover:bg-surface-container-low transition-colors">
                                         <input asp-for="Area" type="radio" required aria-required="true" value="Outro / Desafio Misto" id="areaOutro" class="w-4 h-4 accent-primary cursor-pointer shrink-0" />
                                         <span class="flex flex-col">
                                             <span class="font-label-md text-label-md text-on-surface font-semibold">Outro / Desafio Misto</span>
-                                            <span class="font-body-sm text-body-sm text-on-surface-variant">Reestruturação ou sucessão</span>
+                                            <span class="font-body-sm text-body-sm text-on-surface-variant">Dúvidas gerais sobre a plataforma</span>
                                         </span>
                                     </label>
                                 </div>
@@ -176,24 +155,24 @@
                             <div class="flex flex-col gap-space-xs">
                                 <div class="flex items-center justify-between">
                                     <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="Message">
-                                        Resumo do cenário
+                                        Mensagem ou contexto da operação
                                     </label>
                                     <span class="font-body-sm text-body-sm text-on-surface-variant">Opcional</span>
                                 </div>
-                                <textarea class="w-full p-space-md rounded-lg bg-surface border border-surface-container-high text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none placeholder:text-outline"
-                                          asp-for="Message" rows="3" placeholder="Compartilhe brevemente a prioridade atual ou o prazo desejado..."></textarea>
+                                <textarea class="w-full p-space-md rounded-lg bg-surface border border-outline-variant text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none placeholder:text-outline"
+                                          asp-for="Message" rows="3" placeholder="Descreva o volume de pedidos, equipe ou dúvida sobre a plataforma..."></textarea>
                                 <span class="text-error font-label-sm text-label-sm" asp-validation-for="Message"></span>
                             </div>
 
-                            <div class="flex items-center gap-space-sm bg-surface-container-low p-space-sm rounded-lg">
+                            <div class="flex items-center gap-space-sm bg-surface-container-low p-space-sm rounded-lg border border-outline-variant/50">
                                 <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">lock</span>
                                 <p class="font-body-sm text-body-sm text-on-surface-variant">
-                                    Dados tratados sob diretrizes da LGPD (Lei nº 13.709/2018) e sigilo profissional.
+                                    Dados tratados conforme a <a href="/privacidade" class="text-primary font-semibold hover:underline">Política de Privacidade</a> (LGPD · Lei nº 13.709/2018).
                                 </p>
                             </div>
 
-                            <button class="w-full min-h-[48px] bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg shadow-sm transition-colors flex items-center justify-center gap-space-sm" type="submit">
-                                <span>Solicitar Conversa Diagnóstica</span>
+                            <button class="w-full min-h-[48px] bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg transition-colors flex items-center justify-center gap-space-sm" type="submit">
+                                <span>Enviar Solicitação</span>
                                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
                             </button>
                         </form>
@@ -201,85 +180,56 @@
                 }
             </div>
 
-            <!-- Coluna Direita: Sede e Canais Diretos -->
+            <!-- Coluna Direita: Como funciona o envio + Acesso ao Sistema -->
             <div class="lg:col-span-5 flex flex-col gap-space-lg">
-                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-surface-container-high/60 flex flex-col gap-space-md">
-                    <div class="flex items-center justify-between">
-                        <span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest font-bold">Base Operacional</span>
-                        <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary bg-primary/10 px-2 py-0.5 rounded">
-                            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
-                            Sede Faria Lima
-                        </span>
+                <div class="bg-surface-container-lowest rounded-xl p-space-lg border border-outline-variant/80 flex flex-col gap-space-md">
+                    <div class="border-b border-outline-variant/60 pb-space-xs">
+                        <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest font-bold">Fluxo do Atendimento</span>
+                        <h2 class="font-headline-sm text-headline-sm text-on-surface mt-1">Como sua solicitação é tratada</h2>
                     </div>
-                    <div class="w-full h-44 rounded-lg overflow-hidden relative bg-surface-container">
-                        <img src="~/img/about-boardroom.jpg" alt="Sala de governança na sede Faria Lima em São Paulo" class="w-full h-full object-cover" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-inverse-surface/20 to-transparent flex items-end p-space-md">
-                            <span class="font-label-sm text-label-sm text-surface font-medium">Edifício Faria Lima · Sala de Governança</span>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-space-sm pt-space-xs">
-                        <div class="w-8 h-8 rounded bg-surface-container flex items-center justify-center shrink-0 mt-0.5">
-                            <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">domain</span>
-                        </div>
-                        <div>
-                            <span class="font-label-md text-label-md text-on-surface block font-bold">Escritório Central</span>
-                            <p class="font-body-md text-body-md text-on-surface-variant">
-                                Av. Brigadeiro Faria Lima, 3477 - 12º andar<br />
-                                Itaim Bibi, São Paulo - SP · CEP 04538-133
-                            </p>
-                        </div>
-                    </div>
-                    <div class="flex flex-col gap-space-sm pt-space-xs">
-                        <a class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface hover:bg-surface-container transition-colors group" href="tel:+551130408800">
-                            <div class="w-8 h-8 rounded bg-secondary/10 flex items-center justify-center text-secondary shrink-0">
-                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
+
+                    <ol class="divide-y divide-outline-variant/50 text-body-sm font-body-sm">
+                        <li class="py-3 flex items-start gap-3">
+                            <span class="font-label-sm text-label-sm font-bold text-primary tabular-nums mt-0.5">01</span>
+                            <div>
+                                <strong class="text-on-surface block">Conferência dos dados</strong>
+                                <span class="text-on-surface-variant">Os campos obrigatórios, o formato de e-mail e telefone e a área escolhida são validados antes do registro.</span>
                             </div>
-                            <div class="flex flex-col">
-                                <span class="font-label-sm text-label-sm text-on-surface-variant">Telefone Corporativo · Central</span>
-                                <span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary transition-colors">(11) 3040-8800 · 0800 720 4000</span>
+                        </li>
+                        <li class="py-3 flex items-start gap-3">
+                            <span class="font-label-sm text-label-sm font-bold text-primary tabular-nums mt-0.5">02</span>
+                            <div>
+                                <strong class="text-on-surface block">Proteção contra envios automáticos</strong>
+                                <span class="text-on-surface-variant">O formulário conta com proteção contra spam e bloqueia submissões repetidas fora dos limites de segurança.</span>
                             </div>
-                        </a>
-                        <a class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface hover:bg-surface-container transition-colors group" href="https://wa.me/5511988224000" target="_blank" rel="noopener noreferrer">
-                            <div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+                        </li>
+                        <li class="py-3 flex items-start gap-3">
+                            <span class="font-label-sm text-label-sm font-bold text-primary tabular-nums mt-0.5">03</span>
+                            <div>
+                                <strong class="text-on-surface block">Armazenamento e retenção LGPD</strong>
+                                <span class="text-on-surface-variant">As informações ficam guardadas com higienização e passam por descarte periódico após o prazo definido na política de privacidade.</span>
                             </div>
-                            <div class="flex flex-col">
-                                <span class="font-label-sm text-label-sm text-on-surface-variant">WhatsApp Corporativo</span>
-                                <span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary transition-colors">(11) 98822-4000</span>
-                            </div>
-                        </a>
-                        <a class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface hover:bg-surface-container transition-colors group" href="mailto:contato@velion.com.br">
-                            <div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
-                            </div>
-                            <div class="flex flex-col">
-                                <span class="font-label-sm text-label-sm text-on-surface-variant">E-mail Direto</span>
-                                <span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary transition-colors">contato@velion.com.br</span>
-                            </div>
-                        </a>
-                        <div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface">
-                            <div class="w-8 h-8 rounded bg-surface-container-high flex items-center justify-center text-on-surface shrink-0">
-                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
-                            </div>
-                            <div class="flex flex-col">
-                                <span class="font-label-sm text-label-sm text-on-surface-variant">Horário de Atendimento</span>
-                                <span class="font-body-md text-body-md text-on-surface font-semibold">Segunda a Sexta, das 08h30 às 18h30</span>
-                            </div>
-                        </div>
-                    </div>
+                        </li>
+                    </ol>
                 </div>
 
-                <div class="bg-surface-container-low p-space-lg rounded-xl shadow-sm">
-                    <div class="flex items-start gap-space-md">
-                        <div class="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">policy</span>
-                        </div>
-                        <div class="flex flex-col gap-space-xs">
-                            <span class="font-label-lg text-label-lg text-on-surface font-bold">Garantia Formal de Sigilo</span>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant">
-                                Disponibilizamos <strong>Acordo de Não Divulgação (NDA padrão)</strong> bilateral antes de qualquer troca de documentos ou demonstrativos financeiros.
-                            </p>
-                        </div>
+                <div class="bg-[#14191b] text-white rounded-xl p-space-lg flex flex-col gap-space-md">
+                    <div>
+                        <span class="font-label-sm text-label-sm uppercase tracking-wider text-[#7fc3b8] font-bold block">Acesso Direto à Plataforma</span>
+                        <h3 class="font-headline-sm text-headline-sm text-white mt-1">Já possui usuário ou deseja criar conta?</h3>
+                        <p class="font-body-sm text-body-sm text-white/75 mt-1">
+                            Acesse sua conta existente ou crie um novo cadastro para utilizar os módulos do VelionOS e o Portal do Cliente.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row lg:flex-col gap-space-sm">
+                        <a class="min-h-[44px] px-space-md rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 transition-colors" href="/Account/Login">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_open</span>
+                            <span>Entrar no Portal do Cliente</span>
+                        </a>
+                        <a class="min-h-[44px] px-space-md rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/20 font-label-md text-label-md font-semibold flex items-center justify-center gap-2 transition-colors" href="/Account/Register">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+                            <span>Criar Nova Conta</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -287,39 +237,39 @@
     </div>
 </section>
 
-<!-- FAQ Diagnóstico Inicial (details nativo — acessível e sem JS extra) -->
-<section class="w-full py-space-xl bg-surface-container-low">
+<!-- FAQ Funcional (details nativo — acessível e sem JS extra) -->
+<section class="w-full py-space-xl bg-surface-container-low border-t border-outline-variant/60">
     <div class="max-w-4xl mx-auto px-margin-mobile md:px-margin lg:px-margin-desktop">
         <div class="text-center mb-space-lg">
-            <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest font-bold block mb-space-xs">Esclarecimentos Objetivos</span>
-            <h2 class="font-headline-lg text-headline-lg text-on-surface">O Que Esperar do Primeiro Diagnóstico</h2>
+            <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest font-bold block mb-space-xs">Perguntas Frequentes</span>
+            <h2 class="font-headline-lg text-headline-lg text-on-surface">Sobre o Formulário e o Acesso ao VelionOS</h2>
         </div>
         <div class="flex flex-col gap-space-sm">
-            <details class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm" open>
+            <details class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/70" open>
                 <summary class="cursor-pointer list-none flex items-center justify-between gap-space-md font-title-md text-title-md text-on-surface font-bold">
-                    <span>01 · Quanto tempo dura o alinhamento inicial?</span>
+                    <span>01 · O que acontece após enviar o formulário?</span>
                     <span class="material-symbols-outlined text-secondary" aria-hidden="true">expand_more</span>
                 </summary>
                 <p class="mt-space-sm text-on-surface-variant font-body-md text-body-md">
-                    A sessão dura 45 minutos: 10 minutos para contexto societário e modelo de negócio, 25 minutos sobre gargalos operacionais/financeiros e 10 minutos para encaminhamento técnico.
+                    Seus dados são validados, higienizados e registrados junto com a área escolhida para direcionamento do atendimento.
                 </p>
             </details>
-            <details class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+            <details class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/70">
                 <summary class="cursor-pointer list-none flex items-center justify-between gap-space-md font-title-md text-title-md text-on-surface font-bold">
-                    <span>02 · É necessário enviar documentos contábeis antes?</span>
+                    <span>02 · Como funciona a criação de conta no sistema?</span>
                     <span class="material-symbols-outlined text-secondary" aria-hidden="true">expand_more</span>
                 </summary>
                 <p class="mt-space-sm text-on-surface-variant font-body-md text-body-md">
-                    Não. A primeira conversa é situacional. O compartilhamento de balancetes ou extratos só ocorre após assinatura do Acordo de Confidencialidade (NDA).
+                    Ao preencher seu nome, e-mail e senha na tela de cadastro, a conta é habilitada conforme a regra definida pela empresa (confirmação por link no e-mail, aprovação do administrador ou liberação imediata).
                 </p>
             </details>
-            <details class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+            <details class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/70">
                 <summary class="cursor-pointer list-none flex items-center justify-between gap-space-md font-title-md text-title-md text-on-surface font-bold">
-                    <span>03 · Quem participa da reunião pela Vélion?</span>
+                    <span>03 · Por quanto tempo os dados de contato são mantidos?</span>
                     <span class="material-symbols-outlined text-secondary" aria-hidden="true">expand_more</span>
                 </summary>
                 <p class="mt-space-sm text-on-surface-variant font-body-md text-body-md">
-                    Você conversa diretamente com um dos sócios da prática correspondente ao seu desafio (Finanças, Governança ou Operações), sem intermediação comercial.
+                    Conforme descrito na <a href="/privacidade" class="text-primary font-semibold hover:underline">Política de Privacidade</a>, os registros de contato passam por limpeza automática após o prazo de retenção definido.
                 </p>
             </details>
         </div>

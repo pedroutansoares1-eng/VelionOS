@@ -1,4 +1,4 @@
-/* Tailwind v4 — tokens do design system "Sovereign Slate" (mocks Stich).
+/* Tailwind v4 — Design System Vélion ("Mineral Slate").
    Build: node_modules/.bin/tailwindcss -i src/tw.css -o wwwroot/css/tw.css */
 @import "tailwindcss";
 
@@ -6,60 +6,61 @@
 @custom-variant dark (&:where([data-bs-theme="dark"], [data-bs-theme="dark"] *));
 
 @theme {
-  /* cores — cópia do tailwind.config dos mocks */
+  /* Superfícies neutras minerais e tinta carvão */
   --color-on-primary: #ffffff;
-  --color-inverse-surface: #2b303e;
-  --color-secondary-fixed: #d4e3ff;
-  --color-primary-fixed-dim: #6fd8c8;
-  --color-on-secondary-fixed-variant: #214875;
-  --color-primary-fixed: #8cf5e4;
-  --color-tertiary: #465e79;
-  --color-secondary: #3c608f;
-  --color-secondary-fixed-dim: #a5c8fe;
+  --color-inverse-surface: #1a2224;
+  --color-secondary-fixed: #e2e8ed;
+  --color-primary-fixed-dim: #7fc3b8;
+  --color-on-secondary-fixed-variant: #253b4d;
+  --color-primary-fixed: #cde7e2;
+  --color-tertiary: #4a5a68;
+  --color-secondary: #344e63;
+  --color-secondary-fixed-dim: #b4c3d0;
   --color-on-error: #ffffff;
-  --color-on-tertiary-container: #fdfcff;
-  --color-on-surface: #161b28;
-  --color-tertiary-fixed: #d1e4ff;
-  --color-secondary-container: #a5c8fe;
-  --color-on-secondary-container: #2f5482;
-  --color-surface-variant: #dee2f4;
-  --color-tertiary-container: #5f7693;
+  --color-on-tertiary-container: #ffffff;
+  --color-on-surface: #14191b;
+  --color-tertiary-fixed: #dfe5ea;
+  --color-secondary-container: #d8e1e8;
+  --color-on-secondary-container: #203445;
+  --color-surface-variant: #d6d8d2;
+  --color-tertiary-container: #5c6e7e;
   --color-primary: #00685d;
-  --color-outline-variant: #bcc9c6;
+  --color-outline-variant: #c8ccc7;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-dim: #d5d9eb;
-  --color-on-secondary-fixed: #001c39;
-  --color-outline: #6d7a77;
-  --color-surface: #faf8ff;
-  --color-tertiary-fixed-dim: #b0c9e8;
+  --color-surface-dim: #cbcdc6;
+  --color-on-secondary-fixed: #12202b;
+  --color-outline: #6c7375;
+  --color-surface: #fafaf8;
+  --color-tertiary-fixed-dim: #b8c4ce;
   --color-on-primary-container: #f4fffb;
   --color-on-secondary: #ffffff;
-  --color-surface-bright: #faf8ff;
-  --color-on-tertiary-fixed-variant: #314863;
-  --color-surface-container-low: #f2f3ff;
-  --color-on-primary-fixed-variant: #005048;
+  --color-surface-bright: #fafaf8;
+  --color-on-tertiary-fixed-variant: #313f4b;
+  --color-surface-container-low: #f4f4f1;
+  --color-on-primary-fixed-variant: #004e46;
   --color-on-primary-fixed: #00201c;
-  --color-surface-container: #e9edff;
-  --color-inverse-on-surface: #eef0ff;
-  --color-inverse-primary: #6fd8c8;
-  --color-error: #ba1a1a;
-  --color-tertiary-container: #5f7693;
-  --color-primary-container: #008376;
-  --color-surface-tint: #006a60;
-  --color-error-container: #ffdad6;
-  --color-on-tertiary-fixed: #011d35;
-  --color-background: #faf8ff;
-  --color-on-background: #161b28;
-  --color-on-surface-variant: #3d4947;
-  --color-surface-container-high: #e3e7fa;
+  --color-surface-container: #ecece8;
+  --color-inverse-on-surface: #f4f4f1;
+  --color-inverse-primary: #7fc3b8;
+  --color-error: #b3261e;
+  --color-primary-container: #004e46;
+  --color-surface-tint: #00685d;
+  --color-error-container: #f9dedc;
+  --color-on-tertiary-fixed: #141f28;
+  --color-background: #fafaf8;
+  --color-on-background: #14191b;
+  --color-on-surface-variant: #464e51;
+  --color-surface-container-high: #e2e3de;
   --color-on-tertiary: #ffffff;
-  --color-surface-container-highest: #dee2f4;
-  --color-on-error-container: #93000a;
+  --color-surface-container-highest: #d6d8d2;
+  --color-on-error-container: #410e0b;
 
-  /* raios do mock (sobrescrevem defaults do v4) */
-  --radius-lg: 0.25rem;
-  --radius-xl: 0.5rem;
-  --radius-full: 0.75rem;
+  /* Raios padronizados (corrige sobrescrita anterior de --radius-full) */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-full: 9999px;
 
   /* espaçamentos nomeados dos mocks */
   --spacing-margin: 1.5rem;
@@ -153,6 +154,10 @@
     font-variation-settings: "FILL" 0;
   }
   .icon-fill { font-variation-settings: "FILL" 1; }
+}
+
+@layer utilities {
+  .tabular-nums { font-variant-numeric: tabular-nums; }
 }
 
 @font-face {

@@ -2,7 +2,7 @@
 @using GestPro.Services
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
-    // Design system "Sovereign Slate" — Criar Conta Vélion (split-screen).
+    // Design system "Mineral Slate" — Criar Conta Vélion OS & Portal do Cliente (unificado com Login).
     Layout = null;
     var modoDeCadastro = PoliticaDeCadastro.Ler(Configuration);
 }
@@ -11,116 +11,90 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Criar conta — Vélion | Gerenciamento de Negócios</title>
+    <title>Criar conta — Vélion | Vélion OS &amp; Portal do Cliente</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="preload" href="~/fonts/hkg-700-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link href="~/css/fonts.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/tw.css" rel="stylesheet" asp-append-version="true" />
 </head>
-<body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col">
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between">
 <main class="w-full flex-1 flex flex-col">
-    <div class="w-full flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-57px)]">
-        <!-- Lado Esquerdo: Marca e Garantias -->
-        <div class="w-full lg:w-5/12 bg-primary text-on-primary p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
-            <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-primary-container/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
-            <div class="relative z-10 flex flex-col gap-6">
+    <div class="w-full flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-53px)]">
+        <!-- Painel Institucional Arquitetônico (lg:w-5/12 unificado com Login) -->
+        <aside class="w-full lg:w-5/12 bg-[#14191b] text-white p-8 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
+            <div class="flex flex-col gap-6">
                 <div class="flex items-center justify-between gap-4">
-                    <a href="/" class="flex items-center gap-3.5 text-on-primary hover:opacity-90 transition-opacity">
-                        <div class="w-11 h-11 rounded-xl bg-surface-container-lowest flex items-center justify-center p-1.5 shadow-sm">
-                            <img alt="Logotipo Vélion" class="w-full h-full object-contain" src="~/logo-vertice.svg" />
-                        </div>
+                    <a href="/" class="flex items-center gap-3 text-white hover:opacity-90 transition-opacity">
+                        <img alt="Logotipo Vélion" class="w-9 h-9 object-contain" src="~/logo-vertice.svg" />
                         <div class="flex flex-col">
-                            <span class="font-display text-headline-md tracking-tight font-bold text-on-primary leading-tight">Vélion</span>
-                            <span class="font-label-sm text-[11px] tracking-widest font-semibold uppercase text-primary-fixed-dim opacity-90">Gerenciamento de Negócios</span>
+                            <span class="font-title-md text-title-md font-bold tracking-tight text-white leading-none">Vélion</span>
+                            <span class="text-[11px] uppercase tracking-wider text-white/65 font-medium mt-1">Vélion OS &amp; Portal do Cliente</span>
                         </div>
                     </a>
-                    <a href="/" class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-primary-fixed hover:text-white transition-colors">
+                    <a href="/" class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-white/75 hover:text-white transition-colors px-3 py-1.5 rounded-lg border border-white/15">
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
                         <span>Site</span>
                     </a>
                 </div>
-                <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-on-primary-fixed-variant/40 text-primary-fixed text-label-sm font-medium">
-                    <span class="w-2 h-2 rounded-full bg-primary-fixed" aria-hidden="true"></span>
-                    <span>Acesso Corporativo</span>
-                </div>
-            </div>
-
-            <div class="relative z-10 my-10 flex flex-col gap-8">
-                <div class="space-y-3">
-                    <h2 class="font-display text-display-mobile lg:text-[40px] lg:leading-[48px] text-on-primary max-w-lg">
-                        Tudo o que sua equipe precisa para operar com ordem e clareza.
+                <div class="pt-4 border-t border-white/10">
+                    <span class="font-label-sm text-label-sm uppercase tracking-widest text-[#7fc3b8] font-semibold block mb-2">Cadastro Corporativo</span>
+                    <h2 class="font-headline-lg text-headline-lg font-bold text-white tracking-tight leading-snug">
+                        Centralize operações financeiras e ritos de governança em um único acesso.
                     </h2>
-                    <p class="font-body-md text-body-lg text-primary-fixed-dim/85 max-w-md">
-                        Centralize clientes, pedidos, fluxo financeiro e emissão de documentos fiscais em uma única operação.
+                    <p class="mt-3 text-white/75 font-body-md text-body-md leading-relaxed">
+                        Habilite seu usuário para acompanhar pedidos e recebíveis no Vélion OS ou consultar pareceres e atas no Portal do Cliente.
                     </p>
                 </div>
+            </div>
 
-                <div class="flex flex-col gap-3.5">
-                    <div class="p-4 rounded-xl bg-on-primary-fixed-variant/25 flex items-start gap-4">
-                        <div class="w-9 h-9 rounded-lg bg-surface-container-lowest/15 flex items-center justify-center shrink-0 text-primary-fixed">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitoring</span>
-                        </div>
-                        <div class="flex flex-col">
-                            <h3 class="font-label-lg text-label-md font-semibold text-on-primary">Painel financeiro consolidado</h3>
-                            <p class="font-body-sm text-body-sm text-primary-fixed-dim/80 leading-relaxed">
-                                Acompanhamento de recebíveis, devedores com aging e lançamentos em tempo real.
-                            </p>
-                        </div>
+            <div class="my-8 border-t border-b border-white/10 divide-y divide-white/10">
+                <div class="py-3.5 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[#7fc3b8] text-[20px] shrink-0 mt-0.5" aria-hidden="true">monitoring</span>
+                    <div>
+                        <p class="font-semibold text-white text-sm">Painel financeiro consolidado</p>
+                        <p class="text-xs text-white/70 mt-0.5">Acompanhamento de recebíveis, devedores com aging e lançamentos em tempo real.</p>
                     </div>
-                    <div class="p-4 rounded-xl bg-on-primary-fixed-variant/25 flex items-start gap-4">
-                        <div class="w-9 h-9 rounded-lg bg-surface-container-lowest/15 flex items-center justify-center shrink-0 text-primary-fixed">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
-                        </div>
-                        <div class="flex flex-col">
-                            <h3 class="font-label-lg text-label-md font-semibold text-on-primary">Ambiente blindado &amp; auditado</h3>
-                            <p class="font-body-sm text-body-sm text-primary-fixed-dim/80 leading-relaxed">
-                                Cookies assinados, senhas com BCrypt e ativação por link de confirmação.
-                            </p>
-                        </div>
+                </div>
+                <div class="py-3.5 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[#7fc3b8] text-[20px] shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+                    <div>
+                        <p class="font-semibold text-white text-sm">Ambiente auditado</p>
+                        <p class="text-xs text-white/70 mt-0.5">Cookies assinados, senhas com BCrypt e ativação por link de confirmação.</p>
                     </div>
-                    <div class="p-4 rounded-xl bg-on-primary-fixed-variant/25 flex items-start gap-4">
-                        <div class="w-9 h-9 rounded-lg bg-surface-container-lowest/15 flex items-center justify-center shrink-0 text-primary-fixed">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_tree</span>
-                        </div>
-                        <div class="flex flex-col">
-                            <h3 class="font-label-lg text-label-md font-semibold text-on-primary">Permissões por papel</h3>
-                            <p class="font-body-sm text-body-sm text-primary-fixed-dim/80 leading-relaxed">
-                                Administradores e vendedores acessam apenas os pedidos e lançamentos pertinentes.
-                            </p>
-                        </div>
+                </div>
+                <div class="py-3.5 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[#7fc3b8] text-[20px] shrink-0 mt-0.5" aria-hidden="true">account_tree</span>
+                    <div>
+                        <p class="font-semibold text-white text-sm">Permissões por papel</p>
+                        <p class="text-xs text-white/70 mt-0.5">Administradores e equipe comercial acessam apenas os pedidos e documentos pertinentes.</p>
                     </div>
                 </div>
             </div>
 
-            <div class="relative z-10 pt-6 border-t border-white/15 flex items-center justify-between text-label-sm text-primary-fixed-dim/80">
+            <div class="flex items-center justify-between text-xs text-white/65">
                 <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-sm text-primary-fixed" aria-hidden="true">lock</span>
+                    <span class="material-symbols-outlined text-[16px] text-[#7fc3b8]" aria-hidden="true">lock</span>
                     <span>Sessão criptografada · LGPD</span>
                 </div>
-                <span class="font-mono text-label-sm uppercase tracking-wider">BR</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider">BR</span>
             </div>
-        </div>
+        </aside>
 
-        <!-- Lado Direito: Formulário Real -->
-        <div class="w-full lg:w-7/12 bg-surface-container-lowest p-6 sm:p-10 lg:p-14 flex flex-col justify-between">
-            <div class="w-full flex items-center justify-between mb-8 pb-4 border-b border-surface-container-high/50">
-                <span class="inline-flex items-center gap-1.5 text-label-sm text-on-surface-variant font-medium">
-                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">person_add</span>
-                    <span>Cadastro de Acesso</span>
-                </span>
-                <div class="flex items-center gap-2 text-label-md">
-                    <span class="text-on-surface-variant">Já possui conta?</span>
-                    <a class="font-semibold text-primary hover:text-primary-container transition-colors py-1 px-2.5 rounded-lg hover:bg-surface-container-low" href="@Url.Action("Login", "Account")">
-                        Fazer login →
-                    </a>
+        <!-- Lado Direito: Formulário Real (lg:w-7/12 unificado) -->
+        <section class="w-full lg:w-7/12 bg-surface-container-lowest p-6 sm:p-10 lg:p-14 flex flex-col justify-center items-center">
+            <div class="w-full max-w-xl">
+                <div class="flex items-center justify-between mb-6 pb-4 border-b border-outline-variant/60">
+                    <span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-semibold">Cadastro de Acesso</span>
+                    <div class="flex items-center gap-2 text-label-md">
+                        <span class="text-on-surface-variant">Já possui conta?</span>
+                        <a class="font-semibold text-primary hover:underline" href="@Url.Action("Login", "Account")">Fazer login →</a>
+                    </div>
                 </div>
-            </div>
 
-            <div class="max-w-xl w-full mx-auto flex flex-col gap-6 my-auto">
-                <div class="space-y-1.5">
+                <div class="space-y-1.5 mb-6">
                     <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Crie sua conta de acesso</h1>
                     <p class="font-body-md text-body-md text-on-surface-variant">
-                        Preencha seus dados abaixo para habilitar seu acesso à plataforma.
+                        Preencha seus dados abaixo para habilitar seu acesso ao Vélion OS e Portal do Cliente.
                     </p>
                 </div>
 
@@ -131,8 +105,8 @@
                     <div class="flex flex-col gap-1.5">
                         <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="FullName">Nome completo</label>
                         <div class="relative flex items-center">
-                            <span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none text-[20px]" aria-hidden="true">person</span>
-                            <input asp-for="FullName" autocomplete="name" class="w-full h-12 pl-11 pr-4 bg-surface-container-low text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none transition-all" placeholder="Ex.: Marcelo Prado Oliveira" required autofocus />
+                            <span class="material-symbols-outlined absolute left-3.5 text-outline pointer-events-none text-[20px]" aria-hidden="true">person</span>
+                            <input asp-for="FullName" autocomplete="name" class="w-full h-12 pl-11 pr-4 bg-surface border border-outline-variant text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all" placeholder="Ex.: Marcelo Prado Oliveira" required autofocus />
                         </div>
                         <span asp-validation-for="FullName" class="text-error font-label-sm text-label-sm"></span>
                     </div>
@@ -140,8 +114,8 @@
                     <div class="flex flex-col gap-1.5">
                         <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="Email">E-mail corporativo</label>
                         <div class="relative flex items-center">
-                            <span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none text-[20px]" aria-hidden="true">alternate_email</span>
-                            <input asp-for="Email" autocomplete="email" class="w-full h-12 pl-11 pr-4 bg-surface-container-low text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none transition-all" placeholder="seu@email.com.br" required />
+                            <span class="material-symbols-outlined absolute left-3.5 text-outline pointer-events-none text-[20px]" aria-hidden="true">alternate_email</span>
+                            <input asp-for="Email" autocomplete="email" class="w-full h-12 pl-11 pr-4 bg-surface border border-outline-variant text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all" placeholder="seu@email.com.br" required />
                         </div>
                         <span asp-validation-for="Email" class="text-error font-label-sm text-label-sm"></span>
                     </div>
@@ -153,9 +127,9 @@
                                 <span class="text-label-sm text-outline font-normal">Mín. 8 dígitos</span>
                             </div>
                             <div class="relative flex items-center">
-                                <span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none text-[20px]" aria-hidden="true">key</span>
-                                <input id="reg-pass" asp-for="Password" autocomplete="new-password" class="w-full h-12 pl-11 pr-11 bg-surface-container-low text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none transition-all" placeholder="Crie uma senha forte" required />
-                                <button aria-label="Mostrar ou ocultar senha" class="absolute right-3 p-1.5 text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none" id="toggle-reg-pass" type="button">
+                                <span class="material-symbols-outlined absolute left-3.5 text-outline pointer-events-none text-[20px]" aria-hidden="true">key</span>
+                                <input id="reg-pass" asp-for="Password" autocomplete="new-password" class="w-full h-12 pl-11 pr-11 bg-surface border border-outline-variant text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all" placeholder="Crie uma senha forte" required />
+                                <button aria-label="Mostrar ou ocultar senha" class="absolute right-3 p-1.5 text-outline hover:text-on-surface transition-colors focus:outline-none" id="toggle-reg-pass" type="button">
                                     <span class="material-symbols-outlined text-[20px]" id="toggle-reg-pass-icon">visibility</span>
                                 </button>
                             </div>
@@ -165,9 +139,9 @@
                         <div class="flex flex-col gap-1.5">
                             <label class="font-label-md text-label-md text-on-surface font-semibold" asp-for="ConfirmPassword">Confirmar senha</label>
                             <div class="relative flex items-center">
-                                <span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none text-[20px]" aria-hidden="true">shield</span>
-                                <input id="reg-confirm-pass" asp-for="ConfirmPassword" autocomplete="new-password" class="w-full h-12 pl-11 pr-11 bg-surface-container-low text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none transition-all" placeholder="Repita a senha" required />
-                                <button aria-label="Mostrar ou ocultar confirmação" class="absolute right-3 p-1.5 text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none" id="toggle-reg-confirm" type="button">
+                                <span class="material-symbols-outlined absolute left-3.5 text-outline pointer-events-none text-[20px]" aria-hidden="true">shield</span>
+                                <input id="reg-confirm-pass" asp-for="ConfirmPassword" autocomplete="new-password" class="w-full h-12 pl-11 pr-11 bg-surface border border-outline-variant text-on-surface placeholder:text-outline text-body-md rounded-xl focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all" placeholder="Repita a senha" required />
+                                <button aria-label="Mostrar ou ocultar confirmação" class="absolute right-3 p-1.5 text-outline hover:text-on-surface transition-colors focus:outline-none" id="toggle-reg-confirm" type="button">
                                     <span class="material-symbols-outlined text-[20px]" id="toggle-reg-confirm-icon">visibility</span>
                                 </button>
                             </div>
@@ -175,45 +149,49 @@
                         </div>
                     </div>
 
-                    <button class="w-full min-h-[52px] bg-primary hover:bg-primary-container text-on-primary rounded-xl font-label-lg text-label-lg font-semibold flex items-center justify-center gap-3 shadow-sm transition-all mt-2" type="submit">
+                    <button class="w-full min-h-[50px] bg-primary hover:bg-primary-container text-on-primary rounded-xl font-label-lg text-label-lg font-semibold flex items-center justify-center gap-3 transition-colors mt-2" type="submit">
                         <span>Criar minha conta</span>
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
                     </button>
                 </form>
 
-                @if (modoDeCadastro == ModoDeCadastro.ConfirmacaoEmail)
-                {
-                    <p class="font-body-sm text-body-sm text-on-surface-variant text-center">
-                        <span class="material-symbols-outlined text-primary text-[16px] inline-block align-middle mr-1 icon-fill" aria-hidden="true">mail</span>
-                        Você receberá um link por e-mail para confirmar sua conta antes de entrar.
-                    </p>
-                }
-                else if (modoDeCadastro == ModoDeCadastro.AprovacaoAdmin)
-                {
-                    <p class="font-body-sm text-body-sm text-on-surface-variant text-center">
-                        <span class="material-symbols-outlined text-tertiary text-[16px] inline-block align-middle mr-1" aria-hidden="true">gavel</span>
-                        Seu acesso será liberado por um administrador após o cadastro.
-                    </p>
-                }
-                else
-                {
-                    <p class="font-body-sm text-body-sm text-on-surface-variant text-center">
-                        <span class="material-symbols-outlined text-primary text-[16px] inline-block align-middle mr-1 icon-fill" aria-hidden="true">verified</span>
-                        Seu acesso é liberado imediatamente após a conclusão do cadastro.
-                    </p>
-                }
-            </div>
-
-            <div class="pt-6 border-t border-surface-container-high/50 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
-                <span>Dados tratados conforme LGPD.</span>
-                <div class="flex items-center gap-4">
-                    <a href="/termos" class="hover:text-primary transition-colors">Termos</a>
-                    <a href="/privacidade" class="hover:text-primary transition-colors">Privacidade</a>
+                <div class="mt-5 pt-4 border-t border-outline-variant/60">
+                    @if (modoDeCadastro == ModoDeCadastro.ConfirmacaoEmail)
+                    {
+                        <p class="font-body-sm text-body-sm text-on-surface-variant text-center">
+                            <span class="material-symbols-outlined text-primary text-[16px] inline-block align-middle mr-1 icon-fill" aria-hidden="true">mail</span>
+                            Você receberá um link por e-mail para confirmar sua conta antes de entrar.
+                        </p>
+                    }
+                    else if (modoDeCadastro == ModoDeCadastro.AprovacaoAdmin)
+                    {
+                        <p class="font-body-sm text-body-sm text-on-surface-variant text-center">
+                            <span class="material-symbols-outlined text-secondary text-[16px] inline-block align-middle mr-1" aria-hidden="true">gavel</span>
+                            Seu acesso será liberado por um administrador após o cadastro.
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="font-body-sm text-body-sm text-on-surface-variant text-center">
+                            <span class="material-symbols-outlined text-primary text-[16px] inline-block align-middle mr-1 icon-fill" aria-hidden="true">verified</span>
+                            Seu acesso é liberado imediatamente após a conclusão do cadastro.
+                        </p>
+                    }
                 </div>
             </div>
-        </div>
+        </section>
     </div>
 </main>
+<footer class="w-full bg-surface-container-low border-t border-outline-variant/60">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        <span class="font-body-sm text-body-sm text-on-surface-variant">© @DateTime.Now.Year Vélion Gerenciamento de Negócios.</span>
+        <nav class="flex items-center gap-5" aria-label="Links legais">
+            <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/termos">Termos de Uso</a>
+            <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/privacidade">Privacidade</a>
+            <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/contato">Suporte</a>
+        </nav>
+    </div>
+</footer>
 <script nonce="@Context.Items["CspNonce"]">
     (function () {
         var togglePass = function (btnId, inputId, iconId) {

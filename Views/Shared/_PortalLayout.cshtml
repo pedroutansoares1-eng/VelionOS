@@ -55,8 +55,8 @@
             <div class="txt">
                 <span class="lbl">Organização ativa</span>
                 <strong>@orgName</strong>
+                <span class="pt-org-unit"><i class="fa-solid fa-industry" aria-hidden="true"></i> Unidade SP · Contrato Vigente</span>
             </div>
-            <i class="fa-solid fa-chevron-down"></i>
         </div>
 
         <nav class="pt-nav" aria-label="Navegação do portal">
@@ -135,8 +135,11 @@
         @* Landmark contentinfo: sem <footer>, o portal não tinha rodapé
            acessível (header/main/nav existiam). *@
         <footer class="pt-footer">
-            <div class="pt-content" style="max-width:none">
-                <span>Vélion Gerenciamento de Negócios · Portal do Cliente — ambiente demonstrativo.</span>
+            <div class="pt-footer-inner">
+                <div class="pt-footer-meta">
+                    <span class="pt-env-pill"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Ambiente Executivo · @orgName</span>
+                    <span>Vélion Gerenciamento de Negócios · Portal do Cliente</span>
+                </div>
                 <span class="pt-footer-links">
                     <a asp-controller="Home" asp-action="Privacy">Privacidade</a>
                     <a asp-controller="Home" asp-action="Terms">Termos</a>
