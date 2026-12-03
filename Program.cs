@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +12,8 @@ using GestPro.ModelBinding;
 using GestPro.Services;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using QuestPDF.Infrastructure;
+using System.Net;
+using System.Net.Sockets;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -40,6 +44,54 @@ catch (CultureNotFoundException)
 
 var builder = WebApplication.CreateBuilder(args);
 
+var appMode = AppModeOptions.Resolve(args, builder.Configuration);
+builder.Services.AddSingleton(appMode);
+
+static bool IsTestHostAssemblyLoaded() =>
+    AppDomain.CurrentDomain.GetAssemblies().Any(a =>
+        string.Equals(a.GetName().Name, "Microsoft.AspNetCore.TestHost", StringComparison.OrdinalIgnoreCase));
+
+if (appMode.IsLocal && !IsTestHostAssemblyLoaded())
+{
+    if (appMode.RequestedPort.HasValue)
+    {
+        builder.WebHost.UseUrls($"http://127.0.0.1:{appMode.RequestedPort.Value}");
+    }
+    else if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS"))
+        && string.IsNullOrWhiteSpace(builder.Configuration["urls"])
+        && !args.Any(a => a.StartsWith("--urls", StringComparison.OrdinalIgnoreCase)))
+    {
+        static string ResolveLocalListenUrl()
+        {
+            try
+            {
+                using var probe = new TcpListener(IPAddress.Loopback, 5255);
+                probe.Start();
+                probe.Stop();
+                return "http://127.0.0.1:5255";
+            }
+            catch (SocketException)
+            {
+                return "http://127.0.0.1:0";
+            }
+        }
+
+        builder.WebHost.UseUrls(ResolveLocalListenUrl());
+    }
+}
+
+if (appMode.IsLocal && string.IsNullOrWhiteSpace(builder.Configuration[PoliticaDeCadastro.ChaveDeConfiguracao]))
+{
+    var provedorLocal = EmailSenderSelector.Escolher(builder.Configuration);
+    var emailConfiguradoLocal = provedorLocal == ProvedorDeEmail.Brevo
+        ? !string.IsNullOrWhiteSpace(builder.Configuration["Brevo:ApiKey"] ?? Environment.GetEnvironmentVariable("Brevo__ApiKey"))
+        : !string.IsNullOrWhiteSpace(builder.Configuration["Smtp:Host"] ?? Environment.GetEnvironmentVariable("Smtp__Host"));
+    if (!emailConfiguradoLocal)
+    {
+        builder.Configuration[PoliticaDeCadastro.ChaveDeConfiguracao] = "aprovacaoadmin";
+    }
+}
+
 // Licença do QuestPDF configurada uma única vez (antes ficava em dois controllers).
 QuestPDF.Settings.License = LicenseType.Community;
 
@@ -66,21 +118,6 @@ builder.Services.AddControllersWithViews(options =>
     options.ModelBinderProviders.Insert(0, new MoedaModelBinderProvider());
 });
 builder.Services.AddMemoryCache();
-
-// Purge de leads (compromisso de retenção publicado em /privacidade).
-// Sem ele a política prometia 24 meses e a tabela só crescia com PII.
-builder.Services.AddHostedService<ContactLeadRetentionService>();
-
-// Portal do cliente: área com conteúdo de outra organização (a demo usa o Grupo
-// Apex). Antes bastava estar autenticado — o usuário "vendedor" abria o
-// dossiê, o valuation e os IPs da trilha de outra empresa. A policy restringe a
-// leitura a perfis de cliente/administrador e dá nome ao requisito, para que o
-// escopo por organização (claim "org") seja plugado aqui quando os dados reais
-// entrarem, sem caçar controller por controller.
-builder.Services.AddAuthorizationBuilder()
-    .AddPolicy("PortalCliente", policy => policy
-        .RequireAuthenticatedUser()
-        .RequireRole(nameof(Roles.Admin), "Cliente"));
 
 // O rate limiter precisa ser particionado por cliente: sem partição, TODAS as
 // requisições compartilham um único contador global e 10 logins por minuto
@@ -144,9 +181,6 @@ builder.Services.AddRateLimiter(options =>
     // Endpoint de relatório de CSP é anônimo e pode ser bombardeado por um
     // atacante para inundar os logs: limitamos a 60 req/min por IP.
     options.AddPolicy("csp-report", ctx => FixedPerClient(ctx, 60, TimeSpan.FromMinutes(1)));
-    // Formulário institucional é anônimo: limita spam/abuso sem atrapalhar um
-    // visitante legítimo (que raramente envia mais de uma solicitação).
-    options.AddPolicy("contact", ctx => FixedPerClient(ctx, 10, TimeSpan.FromMinutes(10)));
     // Retry-After em toda rejeição: sem ele o 429 não informa quando tentar de
     // novo e o UseStatusCodePagesWithReExecute caía no texto genérico do 429.
     // O middleware do ASP.NET já acrescenta o header quando a política declara
@@ -201,9 +235,9 @@ if (!string.IsNullOrWhiteSpace(dataProtectionCertPath))
     var certificate = X509CertificateLoader.LoadPkcs12FromFile(dataProtectionCertPath, certPassword);
     dataProtection.ProtectKeysWithCertificate(certificate);
 }
-// Fail-fast Produção: chaves no banco sem cifra permitem que um vazamento do
-// banco forje cookies de sessão. Mesma semântica do fail-fast do DATABASE_URL.
-else if (builder.Environment.IsProduction())
+// Fail-fast Produção (somente modo Web/Server): chaves no banco sem cifra permitem que
+// um vazamento do banco forje cookies de sessão. Mesma semântica do fail-fast do DATABASE_URL.
+else if (!appMode.IsLocal && builder.Environment.IsProduction())
 {
     throw new InvalidOperationException(
         "GESTPRO_DATAPROTECTION_CERT_BASE64 (ou CERT_PATH) não configurado em produção. A Data Protection "
@@ -247,10 +281,10 @@ var bootConnectionStringBruto = builder.Configuration.GetConnectionString("Defau
 // aceita chave=valor. A conversão acontece antes de qualquer uso.
 var bootConnectionString = ConexaoPostgres.Normalizar(bootConnectionStringBruto);
 
-// Sem nenhuma connection string em produção o app cairia num arquivo SQLite
-// local/efêmero, gravaria tudo nele e o /health ainda responderia "healthy" —
-// perdendo os dados no próximo deploy. Melhor falhar o boot explicitamente.
-if (builder.Environment.IsProduction() && string.IsNullOrWhiteSpace(bootConnectionString))
+// Sem nenhuma connection string em produção (modo Web/Server) o app cairia num
+// arquivo SQLite local/efêmero, gravaria tudo nele e o /health ainda responderia
+// "healthy" — perdendo os dados no próximo deploy. Melhor falhar o boot explicitamente.
+if (!appMode.IsLocal && builder.Environment.IsProduction() && string.IsNullOrWhiteSpace(bootConnectionString))
 {
     throw new InvalidOperationException(
         "Nenhuma connection string configurada em produção (ConnectionStrings:Default ou DATABASE_URL).");
@@ -275,7 +309,20 @@ builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
     }
     else
     {
-        options.UseSqlite(connectionString ?? "Data Source=gestpro.db")
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            if (appMode.IsLocal)
+            {
+                Directory.CreateDirectory(appMode.DataDirectory);
+                connectionString = $"Data Source={appMode.DbPath}";
+            }
+            else
+            {
+                connectionString = "Data Source=gestpro.db";
+            }
+        }
+
+        options.UseSqlite(connectionString)
             .AddInterceptors(SqlitePragmaConnectionInterceptor.Instance);
 
         // As migrations do repositório são scaffoldeadas contra o PostgreSQL,
@@ -311,7 +358,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.ExpireTimeSpan = sessionExpiry;
         options.SlidingExpiration = true;
         options.Cookie.HttpOnly = true;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SecurePolicy = appMode.IsLocal
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
         options.Cookie.SameSite = SameSiteMode.Lax;
 
         // Security stamp: a cada requisição o claim "SecurityStamp" é comparado
@@ -376,7 +425,7 @@ app.Logger.LogInformation("Banco de dados configurado: {Provider}",
     UsesPostgres(app.Configuration.GetConnectionString("Default")
         ?? Environment.GetEnvironmentVariable("DATABASE_URL")) ? "PostgreSQL" : "SQLite");
 
-if (builder.Environment.IsProduction() && !publicUrlConfigured)
+if (!appMode.IsLocal && builder.Environment.IsProduction() && !publicUrlConfigured)
 {
     app.Logger.LogCritical(
         "App:PublicUrl (App__PublicUrl) não está configurado. Os links de confirmação de e-mail e "
@@ -390,19 +439,33 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var dbLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbInitializer");
 
-    // Base de demonstracao (clientes, pedidos e lancamentos de exemplo) fora de Producao,
-    // a menos que seja habilitada de proposito com GESTPRO_SEED_DEMO=true.
-    var includeDemoData = app.Environment.IsDevelopment()
-        || string.Equals(Environment.GetEnvironmentVariable("GESTPRO_SEED_DEMO"), "true", StringComparison.OrdinalIgnoreCase);
+    var hasSeedPasswords =
+        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GESTPRO_ADMIN_PASSWORD"))
+        && !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GESTPRO_VENDEDOR_PASSWORD"));
 
-    DbInitializer.Initialize(context, includeDemoData, dbLogger);
+    if (appMode.IsLocal && !hasSeedPasswords)
+    {
+        await DbInitializer.MigrateAndPrepareAsync(context, dbLogger);
+    }
+    else
+    {
+        // Base de demonstracao (clientes, pedidos e lancamentos de exemplo) fora de Producao,
+        // a menos que seja habilitada de proposito com GESTPRO_SEED_DEMO=true.
+        var includeDemoData = app.Environment.IsDevelopment()
+            || string.Equals(Environment.GetEnvironmentVariable("GESTPRO_SEED_DEMO"), "true", StringComparison.OrdinalIgnoreCase);
+
+        DbInitializer.Initialize(context, includeDemoData, dbLogger);
+    }
 }
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
+    if (!appMode.IsLocal)
+    {
+        app.UseHsts();
+    }
 }
 
 // Resposta sem corpo não é resposta: rota inexistente, o NotFound() de um pedido
@@ -439,10 +502,13 @@ if (trustProxyHeaders)
     app.Logger.LogWarning(
         "Trust:ProxyHeaders=true — X-Forwarded-For é aceito de qualquer origem. " +
         "Só use atrás de um proxy do provedor; a chave do rate limiter e o " +
-        "ContactLeads.SourceIp passam a ser controláveis pelo cliente.");
+        "IP registrado nos logs passam a ser controláveis pelo cliente.");
 }
 app.UseForwardedHeaders(forwardedHeadersOptions);
-app.UseHttpsRedirection();
+if (!appMode.IsLocal)
+{
+    app.UseHttpsRedirection();
+}
 app.Use(async (context, next) =>
 {
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
@@ -570,6 +636,24 @@ app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks
             }),
             totalDuration = report.TotalDuration.TotalMilliseconds
         });
+    }
+});
+
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    var server = app.Services.GetService<IServer>();
+    var isTestServer = IsTestHostAssemblyLoaded()
+        || server?.GetType().Name.Contains("TestServer", StringComparison.OrdinalIgnoreCase) == true;
+    if (!appMode.IsLocal || !appMode.OpenBrowser || isTestServer)
+    {
+        return;
+    }
+
+    var addresses = server?.Features.Get<IServerAddressesFeature>()?.Addresses;
+    var url = LocalBrowserLauncher.ResolvePreferredUrl(addresses);
+    if (!string.IsNullOrWhiteSpace(url))
+    {
+        LocalBrowserLauncher.TryOpen(url, app.Logger);
     }
 });
 

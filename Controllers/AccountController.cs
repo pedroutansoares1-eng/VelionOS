@@ -23,8 +23,9 @@ namespace GestPro.Controllers
         private readonly IHostEnvironment _environment;
         private readonly IUserContext _userContext;
         private readonly ISignInService _signInService;
+        private readonly AppModeOptions _appMode;
 
-        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration, IHostEnvironment environment, IUserContext userContext, ISignInService signInService)
+        public AccountController(AppDbContext context, ILogger<AccountController> logger, IEmailSender emailSender, IConfiguration configuration, IHostEnvironment environment, IUserContext userContext, ISignInService signInService, AppModeOptions appMode)
         {
             _context = context;
             _logger = logger;
@@ -33,11 +34,22 @@ namespace GestPro.Controllers
             _environment = environment;
             _userContext = userContext;
             _signInService = signInService;
+            _appMode = appMode;
         }
 
+        private Task<bool> PrecisaDeSetupLocalAsync() =>
+            _appMode.IsLocal
+                ? _context.Users.AnyAsync().ContinueWith(t => !t.Result, TaskScheduler.Default)
+                : Task.FromResult(false);
+
         [HttpGet]
-        public IActionResult Login(string? returnUrl = null)
+        public async Task<IActionResult> Login(string? returnUrl = null)
         {
+            if (await PrecisaDeSetupLocalAsync())
+            {
+                return RedirectToAction("Index", "Setup");
+            }
+
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
                 return RedirectToAction("Index", "Dashboard");
@@ -52,6 +64,11 @@ namespace GestPro.Controllers
         [EnableRateLimiting("login")]
         public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
         {
+            if (await PrecisaDeSetupLocalAsync())
+            {
+                return RedirectToAction("Index", "Setup");
+            }
+
             ViewData["ReturnUrl"] = returnUrl;
 
             if (!ModelState.IsValid)
@@ -113,13 +130,26 @@ namespace GestPro.Controllers
         }
 
         [HttpGet]
-        public IActionResult Register() => View();
+        public async Task<IActionResult> Register()
+        {
+            if (await PrecisaDeSetupLocalAsync())
+            {
+                return RedirectToAction("Index", "Setup");
+            }
+
+            return View();
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         [EnableRateLimiting("register")]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
+            if (await PrecisaDeSetupLocalAsync())
+            {
+                return RedirectToAction("Index", "Setup");
+            }
+
             if (!ModelState.IsValid) return View(model);
             var email = model.Email.Trim().ToLowerInvariant();
             var emailKey = Normalization.Key(email);
@@ -300,8 +330,8 @@ namespace GestPro.Controllers
             return $"{local}{RandomNumberGenerator.GetInt32(10, 99)}";
         }
 
-        // Claims do cookie de sessão, compartilhados por Login e ChangePassword.
-        private static ClaimsIdentity CriarIdentidade(User user) => new(
+        // Claims do cookie de sessão, compartilhados por Login, Setup e ChangePassword.
+        internal static ClaimsIdentity CriarIdentidade(User user) => new(
         [
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.Username),
