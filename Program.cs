@@ -275,7 +275,8 @@ builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
     }
     else
     {
-        options.UseSqlite(connectionString ?? "Data Source=gestpro.db");
+        options.UseSqlite(connectionString ?? "Data Source=gestpro.db")
+            .AddInterceptors(SqlitePragmaConnectionInterceptor.Instance);
 
         // As migrations do repositório são scaffoldeadas contra o PostgreSQL,
         // então o snapshot carrega tipos de store do Npgsql ("character varying",

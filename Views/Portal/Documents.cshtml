@@ -1,5 +1,6 @@
 @{
     Layout = "_PortalLayout";
+    var ano = DateTime.Now.Year;
 }
 
 <div class="pt-page-head">
@@ -7,9 +8,8 @@
         <span class="pt-eyebrow"><i class="fa-solid fa-lock me-1"></i> Cofre Documental Vélion</span>
         <h1>Repositório de Documentos &amp; Relatórios Executivos</h1>
         <p>
-            Acervo executivo da organização. Neste ambiente de demonstração os arquivos são
-            conteúdo estático; a custódia digital e a trilha de acessos entram com a
-            integração real.
+            Acervo documental da <strong>Indústrias Apex S.A.</strong> com demonstrativos contábeis,
+            laudos técnicos, atas deliberativas e contratos indexados por nível de acesso.
         </p>
     </div>
     <div class="pt-page-actions">
@@ -36,7 +36,7 @@
                 <span class="pt-badge green"><i class="fa-solid fa-circle-check"></i> Auditado</span>
             </div>
             <span class="pt-badge gray" style="align-self:flex-start">Demonstrativo contábil</span>
-            <h4>DRE Gerencial Consolidado — Outubro 2024</h4>
+            <h4>DRE Gerencial Consolidado — Outubro @ano</h4>
             <p>Análise vertical e horizontal de custos industriais, margem de contribuição por SKU e EBITDA ajustado.</p>
             <div class="pt-doc-meta">
                 <span><i class="fa-solid fa-database me-1"></i>4,2 MB</span>
@@ -55,7 +55,7 @@
             </div>
             <span class="pt-badge gray" style="align-self:flex-start">M&amp;A / Avaliação de ativos</span>
             <h4>Laudo Preliminar de Valuation e Múltiplos de Mercado</h4>
-            <p>Modelagem via Fluxo de Caixa Descontado (DCF) e transações precedentes do setor metal-mecânico em 2024.</p>
+            <p>Modelagem via Fluxo de Caixa Descontado (DCF) e transações precedentes do setor metal-mecânico em @ano.</p>
             <div class="pt-doc-meta">
                 <span><i class="fa-solid fa-database me-1"></i>8,1 MB</span>
                 <span><i class="fa-regular fa-user me-1"></i>Dr. Henrique Sales</span>
@@ -76,7 +76,7 @@
             <p>Sumário de 42 lâminas com status de reestruturação de dívida, eficiência fabril e metas do Q4.</p>
             <div class="pt-doc-meta">
                 <span><i class="fa-solid fa-database me-1"></i>12,0 MB</span>
-                <span><i class="fa-solid fa-rotate me-1"></i>28/10/2024</span>
+                <span><i class="fa-solid fa-rotate me-1"></i>28/10/@ano</span>
             </div>
             <div class="pt-doc-actions">
                 <a class="pt-btn pt-btn-sm" asp-controller="Portal" asp-action="Dossier"><i class="fa-regular fa-eye"></i> Visualizar</a>
@@ -135,7 +135,7 @@
                     <input type="search" id="docSearch" placeholder="Buscar documento, categoria ou responsável..." aria-label="Buscar documentos" />
                 </div>
                 <div class="d-flex gap-2 align-items-center">
-                    <select class="form-select form-select-sm" id="docLevel" style="font-size:.72rem;border-radius:8px;width:auto" aria-label="Filtrar por sigilo">
+                    <select class="form-select form-select-sm" id="docLevel" style="font-size:.78rem;border-radius:8px;width:auto" aria-label="Filtrar por sigilo">
                         <option value="all">Todos os sigilos</option>
                         <option value="Conselho">Conselho</option>
                         <option value="Restrito">Restrito</option>
@@ -162,10 +162,10 @@
                         </tr>
                     </thead>
                     <tbody id="docTable">
-                        <tr data-level="Conselho" data-text="dre gerencial consolidado outubro 2024 auditoria financeira mariana vaz">
-                            <td><div class="file"><span class="ic"><i class="fa-regular fa-file-pdf"></i></span><div><strong>DRE Gerencial Consolidado — Outubro 2024</strong><span class="pt-hash">SHA256: 7f83b165…9d22</span></div></div></td>
+                        <tr data-level="Conselho" data-text="dre gerencial consolidado outubro @ano auditoria financeira mariana vaz">
+                            <td><div class="file"><span class="ic"><i class="fa-regular fa-file-pdf"></i></span><div><strong>DRE Gerencial Consolidado — Outubro @ano</strong><span class="pt-hash">SHA256: 7f83b165…9d22</span></div></div></td>
                             <td>Auditoria financeira</td>
-                            <td>29/10/2024</td>
+                            <td>29/10/@ano</td>
                             <td>Mariana Vaz</td>
                             <td>4,2 MB</td>
                             <td><span class="pt-badge red"><i class="fa-solid fa-lock"></i> Conselho</span></td>
@@ -174,7 +174,7 @@
                         <tr data-level="Restrito" data-text="laudo preliminar valuation múltiplos henrique sales m&a avaliação">
                             <td><div class="file"><span class="ic"><i class="fa-solid fa-chart-pie"></i></span><div><strong>Laudo Preliminar de Valuation e Múltiplos</strong><span class="pt-hash">SHA256: 3c99a011…14aa</span></div></div></td>
                             <td>M&amp;A / Avaliação</td>
-                            <td>25/10/2024</td>
+                            <td>25/10/@ano</td>
                             <td>Dr. Henrique Sales</td>
                             <td>8,1 MB</td>
                             <td><span class="pt-badge amber"><i class="fa-solid fa-shield"></i> Restrito</span></td>
@@ -183,7 +183,7 @@
                         <tr data-level="Conselho" data-text="apresentação executiva conselho administração board deck governança mariana vaz">
                             <td><div class="file"><span class="ic"><i class="fa-solid fa-display"></i></span><div><strong>Apresentação Executiva — Conselho de Administração</strong><span class="pt-hash">SHA256: 9e32ff00…bb11</span></div></div></td>
                             <td>Governança</td>
-                            <td>22/10/2024</td>
+                            <td>22/10/@ano</td>
                             <td>Mariana Vaz</td>
                             <td>12,0 MB</td>
                             <td><span class="pt-badge red"><i class="fa-solid fa-users"></i> Conselho</span></td>
@@ -192,16 +192,16 @@
                         <tr data-level="Executivo" data-text="mapa de processos pops linha b beatriz menezes manuais">
                             <td><div class="file"><span class="ic"><i class="fa-solid fa-ruler"></i></span><div><strong>Mapa de Processos e POPs — Linha B</strong><span class="pt-hash">SHA256: 55a1cd92…7e03</span></div></div></td>
                             <td>POPs &amp; Manuais</td>
-                            <td>20/10/2024</td>
+                            <td>20/10/@ano</td>
                             <td>Beatriz Menezes</td>
                             <td>2,4 MB</td>
                             <td><span class="pt-badge navy">Executivo</span></td>
                             <td><div class="acts"><a class="pt-iconbtn" asp-controller="Portal" asp-action="Dossier" aria-label="Visualizar"><i class="fa-regular fa-eye"></i></a><button class="pt-iconbtn" type="button" aria-label="Baixar" data-demo-action="Download demonstrativo: disponível na versão conectada ao repositório."><i class="fa-solid fa-download"></i></button><button class="pt-iconbtn" type="button" aria-label="Compartilhar" data-demo-action="Compartilhamento seguro disponível na versão conectada."><i class="fa-solid fa-share-nodes"></i></button></div></td>
                         </tr>
-                        <tr data-level="Executivo" data-text="ata de deliberação 2024-11 comitê executivo mariana vaz atas">
-                            <td><div class="file"><span class="ic"><i class="fa-solid fa-gavel"></i></span><div><strong>Ata de Deliberação #2024-11</strong><span class="pt-hash">SHA256: 0d42ea17…31c9</span></div></div></td>
+                        <tr data-level="Executivo" data-text="ata de deliberação @ano-11 comitê executivo mariana vaz atas">
+                            <td><div class="file"><span class="ic"><i class="fa-solid fa-gavel"></i></span><div><strong>Ata de Deliberação #@ano-11</strong><span class="pt-hash">SHA256: 0d42ea17…31c9</span></div></div></td>
                             <td>Atas &amp; Deliberações</td>
-                            <td>18/10/2024</td>
+                            <td>18/10/@ano</td>
                             <td>Mariana Vaz</td>
                             <td>640 KB</td>
                             <td><span class="pt-badge navy">Executivo</span></td>
@@ -210,25 +210,25 @@
                         <tr data-level="Restrito" data-text="contrato de fornecimento dow química contratos minutas eduardo albuquerque">
                             <td><div class="file"><span class="ic"><i class="fa-solid fa-file-signature"></i></span><div><strong>Contrato de Fornecimento — Dow Química</strong><span class="pt-hash">SHA256: b7e8a3f4…09de</span></div></div></td>
                             <td>Contratos &amp; Minutas</td>
-                            <td>15/10/2024</td>
+                            <td>15/10/@ano</td>
                             <td>Eduardo Albuquerque</td>
                             <td>1,8 MB</td>
                             <td><span class="pt-badge amber"><i class="fa-solid fa-shield"></i> Restrito</span></td>
                             <td><div class="acts"><a class="pt-iconbtn" asp-controller="Portal" asp-action="Dossier" aria-label="Visualizar"><i class="fa-regular fa-eye"></i></a><button class="pt-iconbtn" type="button" aria-label="Baixar" data-demo-action="Download demonstrativo: disponível na versão conectada ao repositório."><i class="fa-solid fa-download"></i></button><button class="pt-iconbtn" type="button" aria-label="Compartilhar" data-demo-action="Compartilhamento seguro disponível na versão conectada."><i class="fa-solid fa-share-nodes"></i></button></div></td>
                         </tr>
-                        <tr data-level="Executivo" data-text="relatório de eficiência logística marcelo castro neves diagnósticos">
+                        <tr data-level="Executivo" data-text="relatório de eficiência logística rafael castro neves diagnósticos">
                             <td><div class="file"><span class="ic"><i class="fa-solid fa-truck-fast"></i></span><div><strong>Relatório de Eficiência Logística</strong><span class="pt-hash">SHA256: 2f61b8c0…aa47</span></div></div></td>
                             <td>Diagnósticos</td>
-                            <td>10/10/2024</td>
-                            <td>Marcelo Castro Neves</td>
+                            <td>10/10/@ano</td>
+                            <td>Rafael Castro Neves</td>
                             <td>3,1 MB</td>
                             <td><span class="pt-badge navy">Executivo</span></td>
                             <td><div class="acts"><a class="pt-iconbtn" asp-controller="Portal" asp-action="Dossier" aria-label="Visualizar"><i class="fa-regular fa-eye"></i></a><button class="pt-iconbtn" type="button" aria-label="Baixar" data-demo-action="Download demonstrativo: disponível na versão conectada ao repositório."><i class="fa-solid fa-download"></i></button><button class="pt-iconbtn" type="button" aria-label="Compartilhar" data-demo-action="Compartilhamento seguro disponível na versão conectada."><i class="fa-solid fa-share-nodes"></i></button></div></td>
                         </tr>
-                        <tr data-level="Geral" data-text="balanço patrimonial auditado 2023 mariana vaz auditoria financeira">
-                            <td><div class="file"><span class="ic"><i class="fa-regular fa-file-lines"></i></span><div><strong>Balanço Patrimonial Auditado 2023</strong><span class="pt-hash">SHA256: 8ce1d3a5…f012</span></div></div></td>
+                        <tr data-level="Geral" data-text="balanço patrimonial auditado @(ano - 1) mariana vaz auditoria financeira">
+                            <td><div class="file"><span class="ic"><i class="fa-regular fa-file-lines"></i></span><div><strong>Balanço Patrimonial Auditado @(ano - 1)</strong><span class="pt-hash">SHA256: 8ce1d3a5…f012</span></div></div></td>
                             <td>Auditoria financeira</td>
-                            <td>30/09/2024</td>
+                            <td>30/09/@ano</td>
                             <td>Mariana Vaz</td>
                             <td>5,6 MB</td>
                             <td><span class="pt-badge green">Acesso geral</span></td>
@@ -239,7 +239,7 @@
             </div>
 
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-                <span style="font-size:.68rem;color:var(--pt-muted)" id="docEmpty" role="status" aria-live="polite" hidden>Nenhum documento corresponde ao filtro.</span>
+                <span style="font-size:.75rem;color:var(--pt-muted)" id="docEmpty" role="status" aria-live="polite" hidden>Nenhum documento corresponde ao filtro.</span>
                 <nav class="d-flex gap-1 ms-auto" aria-label="Paginação de documentos" id="docPager">
                     <button class="pt-btn pt-btn-sm" type="button" id="docPrev" aria-label="Página anterior" disabled><i class="fa-solid fa-chevron-left"></i></button>
                     <span class="d-flex gap-1" id="docPages"></span>
@@ -263,7 +263,7 @@
                     <span class="when">Hoje 14:32</span>
                     <div class="body">
                         <strong>Mariana Vaz</strong>
-                        <span>Visualizou DRE Gerencial — Out/2024</span>
+                        <span>Visualizou DRE Gerencial — Out/@ano</span>
                         <span class="ip">São Paulo / SP · sessão autenticada</span>
                     </div>
                 </div>
@@ -292,18 +292,14 @@
                     </div>
                 </div>
             </div>
-            <div class="pt-insight">
-                <i class="fa-solid fa-lock"></i>
-                <span>Trilha de acessos ilustrativa no ambiente de demonstração; reautenticação por nível será aplicada na versão conectada.</span>
-            </div>
         </section>
 
         <section class="pt-side-card">
             <span class="kicker">Integridade do acervo</span>
             <div class="d-grid gap-2 mt-2">
-                <div class="pt-subcard d-flex justify-content-between"><span style="font-size:.72rem;color:var(--pt-muted)">Arquivos verificados</span><strong style="font-size:.78rem">32 / 32</strong></div>
-                <div class="pt-subcard d-flex justify-content-between"><span style="font-size:.72rem;color:var(--pt-muted)">Última varredura</span><strong style="font-size:.78rem">Hoje, 09:15</strong></div>
-                <div class="pt-subcard d-flex justify-content-between"><span style="font-size:.72rem;color:var(--pt-muted)">Retenção legal</span><strong style="font-size:.78rem">10 anos</strong></div>
+                <div class="pt-subcard d-flex justify-content-between"><span style="font-size:.78rem;color:var(--pt-muted)">Arquivos verificados</span><strong class="tabular-nums" style="font-size:.8rem">32 / 32</strong></div>
+                <div class="pt-subcard d-flex justify-content-between"><span style="font-size:.78rem;color:var(--pt-muted)">Última varredura</span><strong class="tabular-nums" style="font-size:.8rem">Hoje, 09:15</strong></div>
+                <div class="pt-subcard d-flex justify-content-between"><span style="font-size:.78rem;color:var(--pt-muted)">Retenção legal</span><strong class="tabular-nums" style="font-size:.8rem">10 anos</strong></div>
             </div>
             <div class="pt-alert amber mt-3">
                 <span class="tag"><i class="fa-solid fa-triangle-exclamation"></i> Pendência</span>
@@ -334,7 +330,7 @@
                 </label>
                 <div class="mb-3">
                     <label class="form-label" style="font-size:.75rem;font-weight:700">Título do documento</label>
-                    <input class="form-control" placeholder="Ex.: Balanço Patrimonial — Novembro 2024" />
+                    <input class="form-control" placeholder="Ex.: Balanço Patrimonial — Novembro @ano" />
                 </div>
                 <div class="row g-2">
                     <div class="col-7">

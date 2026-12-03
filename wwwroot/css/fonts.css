@@ -1,18 +1,8 @@
 /* ============================================================
-   Vértice Negócios — fontes auto-hospedadas (latar premium)
+   Vélion Gerenciamento de Negócios — fontes auto-hospedadas
 
-   Motivado por dois defeitos medidos no browser-QA:
-   1. CLS 0,30 em /portal e /portal/projetos: o swap do webfont
-      remediava as métricas do fallback e deslocava todo o layout
-      (shift de 0,293 em t=466ms). Pré-carregando as faces do
-      above-the-fold, o woff2 chega antes da primeira pintura.
-   2. O CSS do Google era render-blocking de terceiro; auto-hospedar
-      mantém o princípio já documentado em Program.cs: nenhuma
-      dependência roda de CDN pública.
-
-   Gerado por tools/visual-gate/fonts.tmp.mjs — subset latin
-   (suficiente para pt-BR). Atualize rodando o script de novo se os
-   pesos mudarem.
+   100% locais em /fonts/*.woff2 (nenhuma requisição a CDNs externas).
+   Subset latin suficiente para pt-BR.
    ============================================================ */
 
 @font-face {

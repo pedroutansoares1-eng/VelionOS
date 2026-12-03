@@ -139,8 +139,7 @@ public partial class HomeController : Controller
             // método diz querer evitar. Mesmo padrão de Customers/Users.
             _logger.LogError(ex, "Falha ao persistir lead de contato ({Area}).", model.Area);
             ModelState.AddModelError(string.Empty,
-                "Não foi possível enviar sua solicitação agora. Tente novamente em alguns minutos " +
-                "ou ligue para (11) 3040-8800.");
+                "Não foi possível registrar sua solicitação no momento. Tente novamente em instantes.");
             return View(model);
         }
 

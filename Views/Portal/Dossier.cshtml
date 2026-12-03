@@ -1,5 +1,6 @@
 @{
     Layout = "_PortalLayout";
+    var ano = DateTime.Now.Year;
 }
 
 <div class="pt-page-head no-print">
@@ -7,8 +8,8 @@
         <span class="pt-eyebrow">Documento consolidado • Versão 2.4</span>
         <h1>Dossiê Executivo de Projeto</h1>
         <p>
-            Leitura única do ciclo 2024.2: performance, planos de ação, governança e arquitetura
-            da plataforma. Pronto para impressão e arquivamento em PDF.
+            Leitura única do ciclo @(ano).2: performance financeira, planos de ação, governança e
+            integração contábil. Pronto para impressão e arquivamento em PDF.
         </p>
     </div>
     <div class="pt-page-actions">
@@ -25,12 +26,12 @@
             <div>
                 <span class="pt-eyebrow">Vélion · Gestão &amp; Estratégia</span>
                 <h2 style="margin:.35rem 0 .3rem;font-size:1.45rem;font-weight:800;letter-spacing:-.02em">Dossiê Executivo de Projeto</h2>
-                <p style="margin:0;color:var(--pt-muted);font-size:.82rem">
-                    Indústrias Apex S.A. • Contrato Apex-2024.B • Ciclo Estratégico 2024.2
+                <p style="margin:0;color:var(--pt-muted);font-size:.86rem">
+                    Indústrias Apex S.A. • Contrato Apex-@(ano).B • Ciclo Estratégico @(ano).2
                 </p>
             </div>
-            <div class="text-end" style="font-size:.7rem;color:var(--pt-muted);line-height:1.7">
-                <div>Data de emissão: 24 de outubro de 2024</div>
+            <div class="text-end tabular-nums" style="font-size:.75rem;color:var(--pt-muted);line-height:1.7">
+                <div>Data de emissão: 24 de outubro de @ano</div>
                 <div>Versão: 2.4 (consolidado)</div>
                 <div><span class="pt-badge green">Homologado pelo comitê executivo</span></div>
             </div>
@@ -45,17 +46,17 @@
 
         <h2>1. Resumo executivo</h2>
         <p>
-            O ciclo 2024.2 consolidou a reestruturação financeira e a otimização de compras da
-            Indústrias Apex S.A. A margem operacional avançou <strong>3,8 pontos percentuais</strong>
-            no trimestre, com <strong>R$ 327.600</strong> de economia já retida e
-            <strong>94,2%</strong> de aderência aos prazos. O plano mestre encontra-se na fase 3
-            (operação e indicadores), com previsão de encerramento em 15 de janeiro.
+            O ciclo @(ano).2 consolidou a reestruturação financeira e a otimização de compras da
+            Indústrias Apex S.A. A margem operacional avançou <strong class="tabular-nums">3,8 pontos percentuais</strong>
+            no trimestre, com <strong class="tabular-nums">R$ 327.600</strong> de economia já retida e
+            <strong class="tabular-nums">94,2%</strong> de aderência aos prazos. O plano mestre encontra-se na fase 3
+            (operação e indicadores), com previsão de encerramento em 15 de janeiro de @(ano + 1).
         </p>
         <div class="pt-dossier-kpis">
-            <div><span>Margem operacional</span><strong>19,4%</strong><small>+3,8 p.p. no trimestre</small></div>
-            <div><span>Economia mapeada</span><strong>R$ 420k</strong><small>78% já retidos</small></div>
-            <div><span>Evolução do plano</span><strong>68%</strong><small>Mês 4 de 6</small></div>
-            <div><span>Saúde da gestão</span><strong>88/100</strong><small>Saudável e estável</small></div>
+            <div><span>Margem operacional</span><strong class="tabular-nums">19,4%</strong><small class="tabular-nums">+3,8 p.p. no trimestre</small></div>
+            <div><span>Economia mapeada</span><strong class="tabular-nums">R$ 420k</strong><small class="tabular-nums">78% já retidos</small></div>
+            <div><span>Evolução do plano</span><strong class="tabular-nums">68%</strong><small class="tabular-nums">Mês 4 de 6</small></div>
+            <div><span>Saúde da gestão</span><strong class="tabular-nums">88/100</strong><small>Saudável e estável</small></div>
         </div>
 
         <h2>2. Performance do trimestre</h2>
@@ -87,63 +88,65 @@
                 <tr><th scope="col">Frente</th><th scope="col">Ação</th><th scope="col">Responsável</th><th scope="col">Prazo</th><th scope="col">Status</th></tr>
             </thead>
             <tbody>
-                <tr><td>Compras estratégicas</td><td>Renegociação de contratos de insumos críticos</td><td>Dra. Beatriz Menezes</td><td>28/11/2024</td><td>Em execução (85%)</td></tr>
-                <tr><td>Controladoria &amp; caixa</td><td>Implantação de rotina DRE semanal</td><td>Roberto Silva + Vélion</td><td>15/12/2024</td><td>Aguardando aprovação</td></tr>
-                <tr><td>Supply chain</td><td>Redução de ociosidade na logística</td><td>Marcelo Castro Neves</td><td>10/01/2025</td><td>Planejamento (20%)</td></tr>
-                <tr><td>TI &amp; operações fiscais</td><td>Unificação de cadastros ERP</td><td>Equipe Apex</td><td>12/10/2024</td><td>Concluído (100%)</td></tr>
+                <tr><td>Compras estratégicas</td><td>Renegociação de contratos de insumos críticos</td><td>Dra. Beatriz Menezes</td><td class="tabular-nums">28/11/@ano</td><td>Em execução (85%)</td></tr>
+                <tr><td>Controladoria &amp; caixa</td><td>Implantação de rotina DRE semanal</td><td>Roberto Silva + Vélion</td><td class="tabular-nums">15/12/@ano</td><td>Aguardando aprovação</td></tr>
+                <tr><td>Supply chain</td><td>Redução de ociosidade na logística</td><td>Rafael Castro Neves</td><td class="tabular-nums">10/01/@(ano + 1)</td><td>Planejamento (20%)</td></tr>
+                <tr><td>TI &amp; operações fiscais</td><td>Unificação de cadastros ERP</td><td>Equipe Apex</td><td class="tabular-nums">12/10/@ano</td><td>Concluído (100%)</td></tr>
                 </tbody>
             </table>
         </div>
 
         <h2>4. Governança &amp; deliberações</h2>
-        <h3>Ata #2024-11 — 04 de novembro de 2024</h3>
+        <h3>Ata #@ano-11 — 04 de novembro de @ano</h3>
         <p>
             Homologação da substituição da frota própria do canal Sul por contratação sob demanda de
-            terceiros dedicados, com teto fixado em R$ 92.000/mês. Registro de ata (assinatura digital entra na integração real).
+            terceiros dedicados, com teto fixado em <span class="tabular-nums">R$ 92.000/mês</span>. Registro homologado em ata pelo comitê gestor.
         </p>
-        <h3>Ata #2024-10 — 18 de outubro de 2024</h3>
+        <h3>Ata #@ano-10 — 18 de outubro de @ano</h3>
         <p>
             Aprovação da política de alçada para compras extraordinárias e implementação do fluxo de
-            aprovação com dupla chave para valores acima de R$ 50k.
+            aprovação com dupla chave para valores acima de <span class="tabular-nums">R$ 50k</span>.
         </p>
-        <h3>Ata #2024-09 — 27 de setembro de 2024</h3>
+        <h3>Ata #@ano-09 — 27 de setembro de @ano</h3>
         <p>
-            Definição do índice de corte de 8% nos centros de custo não operacionais para o
+            Definição do índice de corte de <span class="tabular-nums">8%</span> nos centros de custo não operacionais para o
             fechamento do 4º trimestre.
         </p>
 
         <h2>5. Segurança, custódia e conformidade</h2>
         <ul>
-            <li><strong>Repositório:</strong> ambiente de demonstração deste portal — os documentos são conteúdo estático e não há custódia digital real.</li>
-            <li><strong>Níveis de sigilo:</strong> acesso geral, executivo, restrito e conselho, com reautenticação para os dois últimos.</li>
-            <li><strong>Integridade:</strong> a verificação de integridade e a política de retenção serão implementadas quando o repositório real for conectado.</li>
-            <li><strong>Conformidade:</strong> LGPD e diretrizes IBGC. Práticas de segurança alinhadas à ISO 27001.</li>
+            <li><strong>Repositório:</strong> cofre documental segmentado por perfil (Acesso Geral, Executivo, Restrito e Conselho), com reautenticação para níveis Restrito e Conselho.</li>
+            <li><strong>Níveis de sigilo:</strong> matriz de permissões segregada entre diretoria financeira, gerência operacional e conselho consultivo.</li>
+            <li><strong>Integridade:</strong> verificação contínua por hash criptográfico SHA-256 e política de retenção legal de 10 anos para documentos fiscais e societários.</li>
+            <li><strong>Conformidade:</strong> LGPD e diretrizes IBGC, com controles de acesso e registros de auditoria alinhados à ISO 27001.</li>
         </ul>
 
-        <h2>6. Arquitetura da plataforma</h2>
-        <h3>Website institucional</h3>
+        <h2>6. Arquitetura de Sistemas &amp; Integração Contábil</h2>
+        <h3>Integração ERP Vélion OS e controladoria</h3>
         <p>
-            Cinco páginas com posicionamento de mercado, quatro pilares de especialidade, perfis dos
-            sócios, linha do tempo 2011–2024, casos com filtro setorial e conversão de leads C-Level.
+            A Indústrias Apex S.A. opera com integração entre o módulo financeiro do Vélion OS e o
+            faturamento industrial, consolidando centros de custo por planta fabril (Unidade SP e
+            Centro de Distribuição Sul) em regime de competência e fluxo de caixa diário.
         </p>
-        <h3>Portal do cliente — desktop</h3>
+        <h3>Conciliação bancária e escrituração NF-e</h3>
         <p>
-            Cockpit executivo com margem, economia mapeada e gráfico EBITDA vs. margem líquida;
-            projetos e OKRs com aprovação em um clique; cofre de documentos com trilha forense;
-            consultoria direta com SLA regressivo e linha de contingência 24/7.
+            As movimentações de contas a pagar e receber são conciliadas semanalmente via arquivos
+            CNAB e validação cruzada de NF-e de entrada e saída, reduzindo divergências de apropriação
+            tributária e acelerando o fechamento da DRE gerencial até o 5º dia útil de cada mês.
         </p>
-        <h3>Aplicação mobile responsiva</h3>
+        <h3>Rastreabilidade de alçadas e compras</h3>
         <p>
-            Cards verticais de leitura rápida, filtros horizontais por toque, carrossel dos documentos
-            críticos, aprovação com alvos de 48px e botão de emergência com discagem direta.
+            Pedidos extraordinários acima de <span class="tabular-nums">R$ 50.000</span> exigem aprovação em dupla alçada (Diretoria
+            Financeira e Presidência), com registro de cotação comparativa e vínculo direto aos
+            contratos homologados no cofre documental.
         </p>
 
-        <h2>7. Acessibilidade &amp; ergonomia</h2>
+        <h2>7. Governança, Riscos &amp; Próximo Ciclo</h2>
         <ul>
-            <li><strong>Tipografia e contraste:</strong> escala ajustável e contraste superior a 4.5:1 (WCAG).</li>
-            <li><strong>Alvos de clique:</strong> mínimo de 48px nos gatilhos principais, com espaçamento respirável.</li>
-            <li><strong>Hierarquia de resultados:</strong> valores em reais, prazos e percentuais antes do detalhamento descritivo.</li>
-            <li><strong>Pontes humanas:</strong> sócios dedicados com ramal direto, WhatsApp executivo e 0800 sem menus complexos.</li>
+            <li><strong>Risco de concentração de insumos:</strong> mitigado pela homologação de dois fornecedores alternativos de resinas industriais e trava cambial parcial para o 1º trimestre de @(ano + 1).</li>
+            <li><strong>Eficiência logística:</strong> acompanhamento mensal do teto de <span class="tabular-nums">R$ 92.000/mês</span> na operação terceirizada do canal Sul, com meta de redução de <span class="tabular-nums">14%</span> no custo unitário de frete.</li>
+            <li><strong>Recuperação tributária:</strong> habilitação dos créditos fiscais identificados no Q2 (potencial de <span class="tabular-nums">R$ 94.000</span>) em conjunto com a assessoria contábil externa.</li>
+            <li><strong>Prioridades do próximo ciclo:</strong> encerramento da auditoria de rotinas até 15 de janeiro de @(ano + 1), implantação integral da DRE semanal e revisão do orçamento anual de investimentos (CapEx).</li>
         </ul>
 
         <footer class="pt-dossier-foot">

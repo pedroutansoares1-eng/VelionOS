@@ -10,11 +10,13 @@
     // Saudação pelo horário de Brasília via RelogioBrasil (TimeZoneInfo, com
     // queda para UTC-3) — antes era um offset fixo na própria view.
     var greeting = RelogioBrasil.Saudacao(RelogioBrasil.AgoraBrasilia());
+    var ano = DateTime.Now.Year;
+    var anoCurto = (ano % 100).ToString("D2");
 }
 
 <div class="pt-page-head">
     <div>
-        <span class="pt-eyebrow">Ciclo Ativo 2024 · Q3</span>
+        <span class="pt-eyebrow">Ciclo Ativo @ano · Q3</span>
         <h1>@greeting, @firstName.</h1>
         <p>
             Aqui está o resumo executivo atualizado para a <strong>Indústrias Apex S.A.</strong>
@@ -35,10 +37,10 @@
             <span class="lbl">Margem Operacional</span>
             <span class="ic"><i class="fa-solid fa-chart-line"></i></span>
         </div>
-        <div class="val">19,4%</div>
-        <div class="delta"><i class="fa-solid fa-arrow-trend-up"></i> +3,8 p.p.</div>
+        <div class="val tabular-nums">19,4%</div>
+        <div class="delta tabular-nums"><i class="fa-solid fa-arrow-trend-up"></i> +3,8 p.p.</div>
         <div class="pt-progress"><span style="width:92%"></span></div>
-        <div class="foot"><span>Meta Q3: 21,0%</span><strong>92% atingido</strong></div>
+        <div class="foot tabular-nums"><span>Meta Q3: 21,0%</span><strong>92% atingido</strong></div>
     </div>
 
     <div class="pt-kpi">
@@ -46,10 +48,10 @@
             <span class="lbl">Economia Mapeada</span>
             <span class="ic navy"><i class="fa-solid fa-piggy-bank"></i></span>
         </div>
-        <div class="val">R$ 420.000 <small>/ano</small></div>
-        <div class="delta" style="color:var(--pt-navy)">R$ 327.600 retidos</div>
+        <div class="val tabular-nums">R$ 420.000 <small>/ano</small></div>
+        <div class="delta tabular-nums" style="color:var(--pt-navy)">R$ 327.600 retidos</div>
         <div class="pt-progress navy"><span style="width:78%"></span></div>
-        <div class="foot"><span>Projeto de compras</span><strong>78% progresso</strong></div>
+        <div class="foot tabular-nums"><span>Projeto de compras</span><strong>78% progresso</strong></div>
     </div>
 
     <div class="pt-kpi">
@@ -57,10 +59,10 @@
             <span class="lbl">Entregáveis do Mês</span>
             <span class="ic"><i class="fa-solid fa-list-check"></i></span>
         </div>
-        <div class="val">5 <small>/ 6</small></div>
+        <div class="val tabular-nums">5 <small>/ 6</small></div>
         <div class="delta"><i class="fa-solid fa-circle-check"></i> No prazo</div>
         <div class="pt-progress"><span style="width:83%"></span></div>
-        <div class="foot"><span>1 ação sob validação</span><strong>83%</strong></div>
+        <div class="foot tabular-nums"><span>1 ação sob validação</span><strong>83%</strong></div>
     </div>
 
     <div class="pt-kpi">
@@ -68,7 +70,7 @@
             <span class="lbl">Saúde da Gestão</span>
             <span class="ic navy"><i class="fa-solid fa-heart-pulse"></i></span>
         </div>
-        <div class="val">88 <small>/ 100</small></div>
+        <div class="val tabular-nums">88 <small>/ 100</small></div>
         <div class="delta"><i class="fa-solid fa-shield-heart"></i> Excelente</div>
         <div class="pt-progress navy"><span style="width:88%"></span></div>
         <div class="foot"><span>Status</span><strong>Saudável e estável</strong></div>
@@ -90,22 +92,22 @@
             </div>
 
             <div class="pt-chart">
-                <svg aria-hidden="true" focusable="false" viewBox="0 0 760 240" role="img" aria-label="Gráfico de linhas: margem EBITDA sobe de 16,8% em maio para 21,9% em outubro; margem líquida sobe de 9,6% para 13,8%.">
+                <svg class="w-100 h-auto" focusable="false" viewBox="0 0 760 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfico de linhas: margem EBITDA sobe de 16,8% em maio de @ano para 21,9% em outubro de @ano; margem líquida sobe de 9,6% para 13,8%.">
                     <defs>
                         <linearGradient id="ebitdaFill" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#0e6f65" stop-opacity=".16" />
-                            <stop offset="100%" stop-color="#0e6f65" stop-opacity="0" />
+                            <stop offset="0%" stop-color="#00685d" stop-opacity=".16" />
+                            <stop offset="100%" stop-color="#00685d" stop-opacity="0" />
                         </linearGradient>
                     </defs>
 
-                    <g stroke="#eef0f7" stroke-width="1">
-                        <line x1="50" y1="30" x2="710" y2="30" />
-                        <line x1="50" y1="72.5" x2="710" y2="72.5" />
-                        <line x1="50" y1="115" x2="710" y2="115" />
-                        <line x1="50" y1="157.5" x2="710" y2="157.5" />
-                        <line x1="50" y1="200" x2="710" y2="200" />
+                    <g stroke="#e6e7e2" stroke-width="1">
+                        <line x1="54" y1="30" x2="710" y2="30" />
+                        <line x1="54" y1="72.5" x2="710" y2="72.5" />
+                        <line x1="54" y1="115" x2="710" y2="115" />
+                        <line x1="54" y1="157.5" x2="710" y2="157.5" />
+                        <line x1="54" y1="200" x2="710" y2="200" />
                     </g>
-                    <g fill="#8b93a3" font-size="12" font-family="'Source Sans 3', sans-serif">
+                    <g fill="#5c6674" font-size="13" font-family="'Source Sans 3', sans-serif">
                         <text x="4" y="34">24%</text>
                         <text x="4" y="76">19,5%</text>
                         <text x="4" y="119">15%</text>
@@ -113,32 +115,32 @@
                         <text x="4" y="204">6%</text>
                     </g>
 
-                    <path d="M50,98 L180,90 L310,86 L440,77 L570,64 L700,50 L700,200 L50,200 Z" fill="url(#ebitdaFill)" />
-                    <polyline points="50,98 180,90 310,86 440,77 570,64 700,50"
-                              fill="none" stroke="#0e6f65" stroke-width="2.5"
+                    <path d="M54,98 L184,90 L314,86 L444,77 L574,64 L700,50 L700,200 L54,200 Z" fill="url(#ebitdaFill)" />
+                    <polyline points="54,98 184,90 314,86 444,77 574,64 700,50"
+                              fill="none" stroke="#00685d" stroke-width="2.5"
                               stroke-linecap="round" stroke-linejoin="round" />
-                    <polyline points="50,166 180,160 310,157 440,149 570,138 700,126"
+                    <polyline points="54,166 184,160 314,157 444,149 574,138 700,126"
                               fill="none" stroke="#123c69" stroke-width="2"
                               stroke-dasharray="6 5" stroke-linecap="round" />
 
-                    <g fill="#0e6f65">
-                        <circle cx="50" cy="98" r="3.5" /><circle cx="180" cy="90" r="3.5" />
-                        <circle cx="310" cy="86" r="3.5" /><circle cx="440" cy="77" r="3.5" />
-                        <circle cx="570" cy="64" r="3.5" /><circle cx="700" cy="50" r="4.5" />
+                    <g fill="#00685d">
+                        <circle cx="54" cy="98" r="3.5" /><circle cx="184" cy="90" r="3.5" />
+                        <circle cx="314" cy="86" r="3.5" /><circle cx="444" cy="77" r="3.5" />
+                        <circle cx="574" cy="64" r="3.5" /><circle cx="700" cy="50" r="4.5" />
                     </g>
                     <g fill="#123c69">
-                        <circle cx="50" cy="166" r="3" /><circle cx="180" cy="160" r="3" />
-                        <circle cx="310" cy="157" r="3" /><circle cx="440" cy="149" r="3" />
-                        <circle cx="570" cy="138" r="3" /><circle cx="700" cy="126" r="3.5" />
+                        <circle cx="54" cy="166" r="3" /><circle cx="184" cy="160" r="3" />
+                        <circle cx="314" cy="157" r="3" /><circle cx="444" cy="149" r="3" />
+                        <circle cx="574" cy="138" r="3" /><circle cx="700" cy="126" r="3.5" />
                     </g>
 
-                    <g fill="#8b93a3" font-size="12" font-family="'Source Sans 3', sans-serif" text-anchor="middle">
-                        <text x="50" y="228">Mai 24</text>
-                        <text x="180" y="228">Jun 24</text>
-                        <text x="310" y="228">Jul 24</text>
-                        <text x="440" y="228">Ago 24</text>
-                        <text x="570" y="228">Set 24</text>
-                        <text x="700" y="228" fill="#0e6f65" font-weight="700">Out 24</text>
+                    <g fill="#5c6674" font-size="13" font-family="'Source Sans 3', sans-serif" text-anchor="middle">
+                        <text x="54" y="228">Mai @anoCurto</text>
+                        <text x="184" y="228">Jun @anoCurto</text>
+                        <text x="314" y="228">Jul @anoCurto</text>
+                        <text x="444" y="228">Ago @anoCurto</text>
+                        <text x="574" y="228">Set @anoCurto</text>
+                        <text x="700" y="228" fill="#00685d" font-weight="700">Out @anoCurto</text>
                     </g>
                 </svg>
             </div>
@@ -168,7 +170,7 @@
                         <h4>Modelagem de Novo Centro de Distribuição SP</h4>
                         <div class="sub">
                             <span><i class="fa-regular fa-user me-1"></i>Eduardo Albuquerque (Vélion)</span>
-                            <span><i class="fa-regular fa-calendar me-1"></i>28/Out/2024</span>
+                            <span class="tabular-nums"><i class="fa-regular fa-calendar me-1"></i>28/Out/@ano</span>
                         </div>
                     </div>
                     <span class="pt-badge amber">Em revisão</span>
@@ -181,7 +183,7 @@
                         <h4>Matriz de Riscos de Fornecedores Críticos</h4>
                         <div class="sub">
                             <span><i class="fa-regular fa-user me-1"></i>Carlos Nogueira (Líder Interno Supply)</span>
-                            <span><i class="fa-regular fa-calendar me-1"></i>04/Nov/2024</span>
+                            <span class="tabular-nums"><i class="fa-regular fa-calendar me-1"></i>04/Nov/@ano</span>
                         </div>
                     </div>
                     <span class="pt-badge navy">Aguardando validação</span>
@@ -194,7 +196,7 @@
                         <h4>Auditoria de Eficiência Fabril — Linha B</h4>
                         <div class="sub">
                             <span><i class="fa-regular fa-user me-1"></i>Equipe Vélion &amp; Eng. Roberto</span>
-                            <span><i class="fa-regular fa-calendar me-1"></i>11/Nov/2024</span>
+                            <span class="tabular-nums"><i class="fa-regular fa-calendar me-1"></i>11/Nov/@ano</span>
                         </div>
                     </div>
                     <span class="pt-badge teal">Em andamento</span>
@@ -264,15 +266,11 @@
             <div class="pt-alert amber mt-2">
                 <span class="tag"><i class="fa-solid fa-lightbulb"></i> Oportunidade · impacto médio</span>
                 <h4>Crédito Fiscal Tributário Q2</h4>
-                <p>Identificado potencial residual de recuperação no valor de R$ 94.000.</p>
+                <p>Identificado potencial residual de recuperação no valor de <span class="tabular-nums">R$ 94.000</span>.</p>
                 <a asp-controller="Portal" asp-action="Projects">Habilitar protocolo <i class="fa-solid fa-chevron-right"></i></a>
             </div>
 
-            <div class="d-flex align-items-center gap-2 mt-3" style="font-size:.62rem;color:var(--pt-muted)">
-                <i class="fa-solid fa-shield-halved"></i>
-                Ambiente de demonstração: a conexão com a plataforma será fechada na versão conectada.
-            </div>
-            <div class="d-flex flex-wrap gap-3 mt-2" style="font-size:.62rem">
+            <div class="pt-meta-links">
                 <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none">Termos de Sigilo</a>
                 <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none">Auditoria Externa</a>
                 <a asp-controller="Home" asp-action="Contact" class="text-decoration-none">Canal de Ouvidoria</a>
